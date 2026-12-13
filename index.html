@@ -1540,7 +1540,7 @@ const targetButton = document.querySelector(`.sub-member-list[data-district="${c
       const activeDistrict = districtName || window.currentDistrict || '成人牧區';
       const year = window.getSelectedScheduleYear ? window.getSelectedScheduleYear() : 2026;
       const quarter = window.getSelectedScheduleQuarter ? window.getSelectedScheduleQuarter() : 'Q3';
-      const meta = window.getQuarterMeta ? window.getQuarterMeta(year, quarter) : { label: '第三季', range: '7 月至 9 月', dates: Array(13) };
+      const meta = window.getQuarterMeta ? window.getQuarterMeta(year, quarter, activeDistrict) : { label: '第三季', range: '7 月至 9 月', dayLabel: activeDistrict === '成人牧區' ? '每週日' : '每週六', dates: Array(13) };
 
       const titleEl = document.getElementById('service-schedule-title');
       const subtitleEl = document.getElementById('service-schedule-subtitle');
@@ -1548,7 +1548,7 @@ const targetButton = document.querySelector(`.sub-member-list[data-district="${c
 
       // 1. 動態替換季度大表的標題文字
       if (titleEl) titleEl.textContent = `${year}年度 ${activeDistrict} ${meta.label}服事總體編排大表`;
-      if (subtitleEl) subtitleEl.textContent = `※ 適用 ${meta.range}共 ${meta.dates.length} 週輪值，下拉選單已全面連動【${activeDistrict}】會友資料庫`;
+      if (subtitleEl) subtitleEl.textContent = `※ 適用 ${meta.range}（${meta.dayLabel}）共 ${meta.dates.length} 週輪值，下拉選單已全面連動【${activeDistrict}】會友資料庫`;
       
       // 2. 同步替換本週焦點卡片上的小標籤與顏色
       if (badgeEl) {
@@ -1562,9 +1562,9 @@ const targetButton = document.querySelector(`.sub-member-list[data-district="${c
         }
       }
       
-      // 自動觸發：改完標題後，先依目前年度與季度產生日期列，再命令 B 大腦去 Firebase 撈名單
+      // 自動觸發：改完標題後，先依目前年度、季度與牧區聚會日產生日期列，再命令 B 大腦去 Firebase 撈名單
       if (typeof window.renderQuarterlyScheduleRows === 'function') {
-        window.renderQuarterlyScheduleRows(year, quarter);
+        window.renderQuarterlyScheduleRows(year, quarter, activeDistrict);
       }
       window.loadDistrictMembersToDropdowns(activeDistrict);
       if (typeof window.loadDistrictWeeklyFocusCard === 'function') {
@@ -1879,7 +1879,12 @@ window.getSelectedScheduleQuarter = function() {
     return el?.value || 'Q3';
 };
 
-window.getQuarterMeta = function(year, quarter) {
+window.getDistrictMeetingDay = function(district) {
+    // 成人牧區為每週日（0），青年牧區等為每週六（6）
+    return district === '成人牧區' ? 0 : 6;
+};
+
+window.getQuarterMeta = function(year, quarter, district) {
     const config = {
         Q1: { label: '第一季', range: '1 月至 3 月', startMonth: 0, endMonth: 2 },
         Q2: { label: '第二季', range: '4 月至 6 月', startMonth: 3, endMonth: 5 },
@@ -1887,13 +1892,15 @@ window.getQuarterMeta = function(year, quarter) {
         Q4: { label: '第四季', range: '10 月至 12 月', startMonth: 9, endMonth: 11 }
     };
     const info = config[quarter] || config.Q3;
+    const activeDistrict = district || (window.getActiveScheduleDistrict ? window.getActiveScheduleDistrict() : '成人牧區');
+    const targetDay = window.getDistrictMeetingDay(activeDistrict);
     const dates = [];
     const cursor = new Date(year, info.startMonth, 1);
     const endDate = new Date(year, info.endMonth + 1, 0);
 
-    // 找出該季度所有的星期六（與原本 2026 第三季 07/04–09/26 規格一致）
+    // 依牧區聚會星期（成人牧區：週日；青年牧區：週六）產生該季度所有日期
     while (cursor <= endDate) {
-        if (cursor.getDay() === 6) {
+        if (cursor.getDay() === targetDay) {
             const mm = String(cursor.getMonth() + 1).padStart(2, '0');
             const dd = String(cursor.getDate()).padStart(2, '0');
             dates.push(`${mm}/${dd}`);
@@ -1904,15 +1911,17 @@ window.getQuarterMeta = function(year, quarter) {
     return {
         label: info.label,
         range: info.range,
+        dayLabel: targetDay === 0 ? '每週日' : '每週六',
         dates: dates
     };
 };
 
-window.renderQuarterlyScheduleRows = function(year, quarter) {
+window.renderQuarterlyScheduleRows = function(year, quarter, district) {
     const tbody = document.querySelector('#quarterly-schedule-box tbody');
     if (!tbody) return;
 
-    const meta = window.getQuarterMeta(year, quarter);
+    const activeDistrict = district || (window.getActiveScheduleDistrict ? window.getActiveScheduleDistrict() : '成人牧區');
+    const meta = window.getQuarterMeta(year, quarter, activeDistrict);
     const colCount = Math.max(1, document.querySelectorAll('#quarterly-schedule-box thead th').length - 1);
 
     let rowsHtml = '';
@@ -2009,7 +2018,7 @@ window.saveAllServiceSchedule = async function() {
     const district = window.getActiveScheduleDistrict();
     const year = window.getSelectedScheduleYear();
     const quarter = window.getSelectedScheduleQuarter();
-    const meta = window.getQuarterMeta(year, quarter);
+    const meta = window.getQuarterMeta(year, quarter, district);
     const saveBtns = document.querySelectorAll('.btn-save-schedule');
     saveBtns.forEach((btn) => {
         btn.disabled = true;
@@ -2149,13 +2158,14 @@ window.clickQuarterlyScheduleBtn = function() {
 window.SERVICE_ROLES_ORDER = ['證道', '主領', '音投', '15分鐘破冰', '餐食', '招待', '禱告會'];
 window.currentHomeWeeklySchedule = null;
 
-window.getUpcomingSaturdayKey = function() {
+window.getUpcomingMeetingDateKey = function(district) {
+    const targetDay = window.getDistrictMeetingDay(district);
     const now = new Date();
-    const daysUntilSat = (6 - now.getDay() + 7) % 7;
-    const sat = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysUntilSat);
-    const y = sat.getFullYear();
-    const mm = String(sat.getMonth() + 1).padStart(2, '0');
-    const dd = String(sat.getDate()).padStart(2, '0');
+    const daysUntil = (targetDay - now.getDay() + 7) % 7;
+    const targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysUntil);
+    const y = targetDate.getFullYear();
+    const mm = String(targetDate.getMonth() + 1).padStart(2, '0');
+    const dd = String(targetDate.getDate()).padStart(2, '0');
     return `${y}/${mm}/${dd}`;
 };
 
@@ -2206,8 +2216,8 @@ window.fetchDistrictSchedulesGrouped = async function(district) {
     return grouped;
 };
 
-window.pickDefaultScheduleDateKey = function(grouped) {
-    const upcomingKey = window.getUpcomingSaturdayKey();
+window.pickDefaultScheduleDateKey = function(grouped, district) {
+    const upcomingKey = window.getUpcomingMeetingDateKey(district);
     const savedKeys = Object.keys(grouped).sort();
     if (!savedKeys.length) return upcomingKey;
     if (grouped[upcomingKey]) return upcomingKey;
@@ -2277,12 +2287,12 @@ window.loadHomeWeeklySchedule = async function(options = {}) {
         }
 
         const grouped = await window.fetchDistrictSchedulesGrouped(district);
-        const upcomingKey = window.getUpcomingSaturdayKey();
+        const upcomingKey = window.getUpcomingMeetingDateKey(district);
         const allKeys = Array.from(new Set([upcomingKey, ...Object.keys(grouped)])).sort();
 
         const selectedKey = (options.dateKey && allKeys.includes(options.dateKey))
             ? options.dateKey
-            : window.pickDefaultScheduleDateKey(grouped);
+            : window.pickDefaultScheduleDateKey(grouped, district);
 
         weekSelect.innerHTML = allKeys.map((k) => {
             const count = grouped[k] ? Object.keys(grouped[k]).length : 0;
@@ -2363,7 +2373,7 @@ window.loadDistrictWeeklyFocusCard = async function(districtName) {
     const district = districtName || window.getActiveScheduleDistrict();
     try {
         const grouped = await window.fetchDistrictSchedulesGrouped(district);
-        const selectedKey = window.pickDefaultScheduleDateKey(grouped);
+        const selectedKey = window.pickDefaultScheduleDateKey(grouped, district);
         const weekData = grouped[selectedKey] || {};
 
         if (dateLabelEl) {
