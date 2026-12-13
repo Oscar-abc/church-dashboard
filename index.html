@@ -146,46 +146,32 @@
 
             <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex flex-col justify-between">
                 <div>
-                    <div class="flex justify-between items-center mb-6">
+                    <div class="flex justify-between items-start gap-2 mb-4">
                         <h3 class="font-bold text-lg flex items-center text-slate-800">
-                            <span class="mr-2 text-xl">📋</span> 本週主日服事輪值表
+                            <span class="mr-2 text-xl">📋</span> 本週服事輪值表
                         </h3>
-                        <span class="bg-amber-50 text-amber-700 text-xs font-semibold px-2.5 py-1 rounded-full border border-amber-100">
-                            本週主日 09:30
+                        <span id="home-schedule-date-badge" class="bg-amber-50 text-amber-700 text-xs font-semibold px-2.5 py-1 rounded-full border border-amber-100 shrink-0">
+                            載入中...
                         </span>
                     </div>
 
-                    <div class="space-y-4 mb-6">
-                        <div class="flex items-center justify-between border-b border-dashed border-slate-100 pb-2">
-                            <span class="text-slate-400 text-sm">本週講員</span>
-                            <span class="font-semibold text-slate-700 mr-auto ml-6">張茂松 牧師</span>
-                            <span class="bg-green-50 text-green-700 text-xs px-2 py-0.5 rounded-md font-medium border border-green-100">已確認</span>
-                        </div>
+                    <div class="flex items-center gap-2 mb-4">
+                        <select id="home-schedule-district-select" onchange="window.loadHomeWeeklySchedule({ district: this.value })" class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:border-pink-500 cursor-pointer">
+                            <option value="青年牧區">青年牧區</option>
+                            <option value="成人牧區">成人牧區</option>
+                            <option value="兒童牧區">兒童牧區</option>
+                        </select>
+                        <select id="home-schedule-week-select" onchange="window.loadHomeWeeklySchedule({ district: document.getElementById('home-schedule-district-select').value, dateKey: this.value })" class="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:border-pink-500 cursor-pointer">
+                            <option value="">讀取排班週次中...</option>
+                        </select>
+                    </div>
 
-<!-- 1. 主日主領 -->
-      <div class="flex items-center justify-between border-b border-dashed border-slate-100 pb-2">
-        <span class="text-slate-400 text-sm">主日主領</span>
-        <span class="font-semibold text-slate-700 mr-auto ml-6">陳冠宏 門徒</span>
-        <span class="bg-green-50 text-green-700 text-xs px-2 py-0.5 rounded-md font-medium border border-green-100">已確認</span>
-      </div>
-
-      <!-- 2. 敬拜司琴 -->
-      <div class="flex items-center justify-between border-b border-dashed border-slate-100 pb-2">
-        <span class="text-slate-400 text-sm">敬拜司琴</span>
-        <span class="font-semibold text-slate-700 mr-auto ml-6">林美惠 姊妹</span>
-        <span class="bg-green-50 text-green-700 text-xs px-2 py-0.5 rounded-md font-medium border border-green-100">已確認</span>
-      </div>
-
-      <!-- 3. 音控/投影 -->
-      <div class="flex items-center justify-between pb-2">
-        <span class="text-slate-400 text-sm">音控/投影</span>
-        <span class="font-semibold text-slate-700 mr-auto ml-6">李明翰 兄弟</span>
-        <span class="bg-red-50 text-red-600 text-xs px-2 py-0.5 rounded-md font-medium border border-red-100">未確認</span>
-      </div>
+                    <div id="home-weekly-schedule-list" class="space-y-3 mb-6">
+                        <div class="text-center text-xs text-slate-400 py-8">正在從雲端載入服事輪值表...</div>
                     </div>
                 </div>
 
-                <button class="w-full bg-[#e62e8a] hover:bg-[#c91a73] text-white py-3 rounded-2xl font-medium transition flex items-center justify-center space-x-2 shadow-sm shadow-pink-100">
+                <button type="button" id="btn-home-line-notify" onclick="window.handleHomeLineNotifyClick()" class="w-full bg-[#e62e8a] hover:bg-[#c91a73] text-white py-3 rounded-2xl font-medium transition flex items-center justify-center space-x-2 shadow-sm shadow-pink-100 cursor-pointer">
                     <span>💬 一鍵 LINE 提醒通知同工</span>
                 </button>
             </div>
@@ -449,7 +435,10 @@
 <!-- ==================================================== -->
 <div id="weekly-schedule-card" class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 max-w-2xl mx-auto transition-all">
   <div class="flex items-center justify-between mb-4 border-b border-slate-50 pb-3">
-    <h3 class="text-lg font-bold text-slate-800">📋 本週服事輪值</h3>
+    <div class="flex items-center gap-2">
+      <h3 class="text-lg font-bold text-slate-800">📋 本週服事輪值</h3>
+      <span id="weekly-focus-date-label" class="text-xs text-slate-400 font-medium"></span>
+    </div>
     <!-- 🎯 加上 id="current-pastoral-tag"，讓 JS 動態變更「成人牧區」或「青年牧區」字樣與顏色 -->
     <span id="current-pastoral-tag" class="text-xs bg-amber-100 text-amber-700 font-semibold px-2.5 py-0.5 rounded-full">成人牧區</span>
   </div>
@@ -1038,6 +1027,9 @@
 document.addEventListener('DOMContentLoaded', function() {
 // 🚀 網頁開機/重新整理終極防線：一開機就立刻讓服事表全自動硬接線，並回填目前牧區的雲端資料！
     setTimeout(() => {
+        if (typeof window.loadHomeWeeklySchedule === 'function') {
+            window.loadHomeWeeklySchedule({ autoDetectDistrict: true });
+        }
         if (typeof window.activateServiceScheduleListeners === 'function') {
             // 開機預設先去幫目前主牧區（如成人牧區）把資料抓回來擺好！
             window.activateServiceScheduleListeners(window.currentDistrict || '成人牧區');
@@ -1138,6 +1130,10 @@ function switchView(viewId) {
 
   const target = document.getElementById(viewId);
   if (target) target.classList.remove('hidden');
+
+  if (viewId === 'view-home' && typeof window.loadHomeWeeklySchedule === 'function') {
+    window.loadHomeWeeklySchedule();
+  }
 }
 
 // 🎯 緊接著貼在 switchView 的 } 正下方：
@@ -1153,6 +1149,9 @@ window.toggleScheduleView = function(viewType) {
     if (quarterlyBox) quarterlyBox.classList.add('hidden');
     btnWeekly.className = "bg-white text-slate-800 px-5 py-2 rounded-lg text-sm font-semibold shadow-sm border border-slate-200/50 transition-all focus:outline-none";
     btnQuarterly.className = "text-slate-600 hover:text-slate-950 px-5 py-2 rounded-lg text-sm font-medium transition-all focus:outline-none";
+    if (typeof window.loadDistrictWeeklyFocusCard === 'function') {
+      window.loadDistrictWeeklyFocusCard(window.getActiveScheduleDistrict ? window.getActiveScheduleDistrict() : window.currentDistrict);
+    }
   } else {
     if (weeklyCard) weeklyCard.classList.add('hidden');
     if (quarterlyBox) quarterlyBox.classList.remove('hidden');
@@ -1568,6 +1567,9 @@ const targetButton = document.querySelector(`.sub-member-list[data-district="${c
         window.renderQuarterlyScheduleRows(year, quarter);
       }
       window.loadDistrictMembersToDropdowns(activeDistrict);
+      if (typeof window.loadDistrictWeeklyFocusCard === 'function') {
+        window.loadDistrictWeeklyFocusCard(activeDistrict);
+      }
     };
 
     // 【核心大腦 B】負責去 Firebase 撈取該牧區名單，並塞滿大表所有的下拉選單
@@ -2050,6 +2052,12 @@ window.saveAllServiceSchedule = async function() {
         window.scheduleHasUnsavedChanges = false;
         const nowStr = new Date().toLocaleTimeString('zh-TW', { hour12: false });
         window.updateScheduleSaveStatus(`✅ 已儲存至雲端（${nowStr}）`, 'text-emerald-600 font-medium');
+        if (typeof window.loadDistrictWeeklyFocusCard === 'function') {
+            window.loadDistrictWeeklyFocusCard(district);
+        }
+        if (typeof window.loadHomeWeeklySchedule === 'function') {
+            window.loadHomeWeeklySchedule({ district: district });
+        }
         alert(`✅ 【${year}年度 ${district} ${meta.label}】服事總表已成功儲存至雲端！（已安排 ${assignedCount} 格）`);
     } catch (err) {
         console.error('批次儲存服事表失敗:', err);
@@ -2133,6 +2141,260 @@ window.clickQuarterlyScheduleBtn = function() {
             window.activateServiceScheduleListeners(dist);
         }
     }, 100);
+};
+
+// =================================================================
+// 🔗 首頁「本週服事輪值表」＆ 牧區「本週服事焦點」即時連動 Firebase
+// =================================================================
+window.SERVICE_ROLES_ORDER = ['證道', '主領', '音投', '15分鐘破冰', '餐食', '招待', '禱告會'];
+window.currentHomeWeeklySchedule = null;
+
+window.getUpcomingSaturdayKey = function() {
+    const now = new Date();
+    const daysUntilSat = (6 - now.getDay() + 7) % 7;
+    const sat = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysUntilSat);
+    const y = sat.getFullYear();
+    const mm = String(sat.getMonth() + 1).padStart(2, '0');
+    const dd = String(sat.getDate()).padStart(2, '0');
+    return `${y}/${mm}/${dd}`;
+};
+
+window.extractScheduleDateKey = function(docId, data) {
+    if (!data || !data.date) return null;
+    const yearMatch = String(docId || '').match(/^(\d{4})_/);
+    const year = data.year || (yearMatch ? Number(yearMatch[1]) : 2026);
+    const [m, d] = String(data.date).split('/');
+    if (!m || !d) return null;
+    return `${year}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
+};
+
+window.fetchDistrictSchedulesGrouped = async function(district) {
+    const firestore = firebase.firestore();
+    const [schedSnap, teamSnap] = await Promise.all([
+        firestore.collection('service_schedules').where('district', '==', district).get(),
+        firestore.collection('service_teams').where('district', '==', district).get()
+    ]);
+
+    const memberMap = {};
+    teamSnap.forEach((doc) => {
+        const m = doc.data();
+        memberMap[doc.id] = `${m.name || ''} ${m.role || '會友'}`.trim();
+    });
+
+    const grouped = {};
+    schedSnap.forEach((doc) => {
+        const data = doc.data();
+        const dateKey = window.extractScheduleDateKey(doc.id, data);
+        if (!dateKey || !data.role || !data.name) return;
+
+        let displayName = data.label || '';
+        if (!displayName) {
+            if (data.name === 'preacher_2') displayName = '外聘講員';
+            else displayName = memberMap[data.name] || data.name;
+        }
+
+        if (!grouped[dateKey]) grouped[dateKey] = {};
+        grouped[dateKey][data.role] = {
+            docId: doc.id,
+            role: data.role,
+            value: data.name,
+            displayName: displayName,
+            confirmed: Boolean(data.confirmed)
+        };
+    });
+
+    return grouped;
+};
+
+window.pickDefaultScheduleDateKey = function(grouped) {
+    const upcomingKey = window.getUpcomingSaturdayKey();
+    const savedKeys = Object.keys(grouped).sort();
+    if (!savedKeys.length) return upcomingKey;
+    if (grouped[upcomingKey]) return upcomingKey;
+
+    const nextUpcoming = savedKeys.find((k) => k >= upcomingKey);
+    return nextUpcoming || savedKeys[savedKeys.length - 1];
+};
+
+window.toggleScheduleConfirmStatus = async function(docId, currentConfirmed) {
+    if (!docId) return;
+    try {
+        await firebase.firestore().collection('service_schedules').doc(docId).set({
+            confirmed: !currentConfirmed,
+            confirmedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+
+        const district = document.getElementById('home-schedule-district-select')?.value || window.getActiveScheduleDistrict();
+        const dateKey = document.getElementById('home-schedule-week-select')?.value;
+        window.loadHomeWeeklySchedule({ district, dateKey });
+        if (typeof window.loadDistrictWeeklyFocusCard === 'function') {
+            window.loadDistrictWeeklyFocusCard(district);
+        }
+    } catch (err) {
+        console.error('更新確認狀態失敗:', err);
+        alert('更新確認狀態失敗，請檢查網路。');
+    }
+};
+
+window.goToDistrictQuarterlySchedule = function(district) {
+    const targetDist = district || '青年牧區';
+    window.currentDistrict = targetDist;
+    if (typeof window.refreshServiceScheduleHeader === 'function') {
+        window.refreshServiceScheduleHeader(targetDist);
+    }
+    if (typeof switchView === 'function') {
+        switchView('view-service-schedule');
+    }
+    if (typeof window.clickQuarterlyScheduleBtn === 'function') {
+        window.clickQuarterlyScheduleBtn();
+    }
+};
+
+window.loadHomeWeeklySchedule = async function(options = {}) {
+    const listEl = document.getElementById('home-weekly-schedule-list');
+    const districtSelect = document.getElementById('home-schedule-district-select');
+    const weekSelect = document.getElementById('home-schedule-week-select');
+    const badgeEl = document.getElementById('home-schedule-date-badge');
+    if (!listEl || !districtSelect || !weekSelect) return;
+
+    let district = options.district || districtSelect.value || '青年牧區';
+
+    try {
+        // 首次開機自動偵測哪個牧區已經有排班資料，避免首頁看起來空白
+        if (options.autoDetectDistrict) {
+            const anySnap = await firebase.firestore().collection('service_schedules').limit(30).get();
+            let detected = null;
+            anySnap.forEach((doc) => {
+                const d = doc.data();
+                if (!detected && d && d.name && d.district) detected = d.district;
+            });
+            if (detected) {
+                district = detected;
+                districtSelect.value = detected;
+            }
+        } else if (options.district) {
+            districtSelect.value = district;
+        }
+
+        const grouped = await window.fetchDistrictSchedulesGrouped(district);
+        const upcomingKey = window.getUpcomingSaturdayKey();
+        const allKeys = Array.from(new Set([upcomingKey, ...Object.keys(grouped)])).sort();
+
+        const selectedKey = (options.dateKey && allKeys.includes(options.dateKey))
+            ? options.dateKey
+            : window.pickDefaultScheduleDateKey(grouped);
+
+        weekSelect.innerHTML = allKeys.map((k) => {
+            const count = grouped[k] ? Object.keys(grouped[k]).length : 0;
+            const suffix = k === upcomingKey ? '（本週）' : '';
+            const statusTag = count > 0 ? `・已排 ${count} 項` : '・尚未排班';
+            return `<option value="${k}" ${k === selectedKey ? 'selected' : ''}>${k}${suffix}${statusTag}</option>`;
+        }).join('');
+
+        if (badgeEl) {
+            const [, mm, dd] = selectedKey.split('/');
+            badgeEl.textContent = `${mm}/${dd} ${district}`;
+        }
+
+        const weekData = grouped[selectedKey] || {};
+        const items = window.SERVICE_ROLES_ORDER.map((role) => {
+            const entry = weekData[role];
+            return {
+                role: role,
+                docId: entry?.docId || '',
+                displayName: entry?.displayName || '',
+                confirmed: entry ? entry.confirmed : false
+            };
+        });
+
+        window.currentHomeWeeklySchedule = {
+            district: district,
+            dateKey: selectedKey,
+            items: items
+        };
+
+        const assignedCount = items.filter((i) => i.displayName).length;
+        if (assignedCount === 0) {
+            listEl.innerHTML = `
+                <div class="text-center py-6 bg-slate-50/70 rounded-2xl border border-dashed border-slate-200 px-4">
+                    <p class="text-sm font-medium text-slate-600 mb-1">${selectedKey}【${district}】尚未排班</p>
+                    <p class="text-xs text-slate-400 mb-3">排好班表並按下「💾 儲存班表」後，這裡會自動同步顯示</p>
+                    <button type="button" onclick="window.goToDistrictQuarterlySchedule('${district}')" class="bg-white hover:bg-pink-50 text-pink-600 border border-pink-200 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer">
+                        前往排班 ➔
+                    </button>
+                </div>
+            `;
+            return;
+        }
+
+        listEl.innerHTML = items.map((item, idx) => {
+            const borderCls = idx < items.length - 1 ? 'border-b border-dashed border-slate-100 pb-2' : 'pb-1';
+            if (!item.displayName) {
+                return `
+                    <div class="flex items-center justify-between ${borderCls}">
+                        <span class="text-slate-400 text-sm w-20 shrink-0">${item.role}</span>
+                        <span class="text-slate-300 text-sm mr-auto ml-4">未指定</span>
+                        <span class="bg-slate-50 text-slate-400 text-xs px-2 py-0.5 rounded-md font-medium border border-slate-100">待安排</span>
+                    </div>
+                `;
+            }
+            const statusBtn = item.confirmed
+                ? `<button type="button" onclick="window.toggleScheduleConfirmStatus('${item.docId}', true)" title="點擊切換確認狀態" class="bg-green-50 hover:bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-md font-medium border border-green-100 transition-colors cursor-pointer">已確認</button>`
+                : `<button type="button" onclick="window.toggleScheduleConfirmStatus('${item.docId}', false)" title="點擊切換確認狀態" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-md font-medium border border-red-100 transition-colors cursor-pointer">未確認</button>`;
+            return `
+                <div class="flex items-center justify-between ${borderCls}">
+                    <span class="text-slate-400 text-sm w-20 shrink-0">${item.role}</span>
+                    <span class="font-semibold text-slate-700 text-sm mr-auto ml-4">${item.displayName}</span>
+                    ${statusBtn}
+                </div>
+            `;
+        }).join('');
+    } catch (err) {
+        console.error('載入首頁本週服事輪值表失敗:', err);
+        listEl.innerHTML = '<div class="text-center text-xs text-red-500 py-6">載入服事輪值表失敗，請重新整理再試。</div>';
+    }
+};
+
+window.loadDistrictWeeklyFocusCard = async function(districtName) {
+    const container = document.getElementById('focus-items-container');
+    const dateLabelEl = document.getElementById('weekly-focus-date-label');
+    if (!container) return;
+
+    const district = districtName || window.getActiveScheduleDistrict();
+    try {
+        const grouped = await window.fetchDistrictSchedulesGrouped(district);
+        const selectedKey = window.pickDefaultScheduleDateKey(grouped);
+        const weekData = grouped[selectedKey] || {};
+
+        if (dateLabelEl) {
+            dateLabelEl.textContent = `（${selectedKey}）`;
+        }
+
+        container.innerHTML = window.SERVICE_ROLES_ORDER.map((role, idx) => {
+            const entry = weekData[role];
+            const borderCls = idx < window.SERVICE_ROLES_ORDER.length - 1 ? 'border-b border-dashed border-slate-100' : '';
+            const nameHtml = entry?.displayName
+                ? `<span class="text-sm font-bold text-slate-800">${entry.displayName}</span>`
+                : `<span class="text-sm font-medium text-slate-400">未指定 📥</span>`;
+            return `
+                <div class="flex items-center justify-between py-3 ${borderCls}">
+                    <span class="text-sm font-semibold text-slate-500">${role}</span>
+                    ${nameHtml}
+                </div>
+            `;
+        }).join('');
+    } catch (err) {
+        console.error('載入本週服事焦點失敗:', err);
+    }
+};
+
+window.handleHomeLineNotifyClick = function() {
+    const data = window.currentHomeWeeklySchedule;
+    if (!data || !data.items.some((i) => i.displayName)) {
+        alert('目前所選週次尚未安排服事同工，請先至「服事表」排班並按下「儲存班表」。');
+        return;
+    }
+    alert(`已成功連動【${data.dateKey} ${data.district}】雲端服事表！下一步就能直接串接 LINE 通知這份名單。`);
 };
 
 window.switchServiceTeamDistrict = function(districtName) {
