@@ -22,6 +22,7 @@
       #btn-view-weekly,
       #btn-view-quarterly,
       button,
+      .no-print,
       #weekly-schedule-card {
         display: none !important;
       }
@@ -500,13 +501,26 @@
 </div>
 
   <div id="quarterly-schedule-box" class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 hidden transition-all">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 border-b border-slate-50 pb-4">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 border-b border-slate-50 pb-4">
       <div>
         <h3 id="service-schedule-title" class="text-lg font-bold text-slate-900">2026年度 第三季青年牧區服事總表</h3>
         <p id="service-schedule-subtitle" class="text-xs text-slate-400 mt-1">※ 適用 7 月至 9 月共 13 週輪值，所有下拉選單已動態連動會友名單</p>
       </div>
       <div class="flex items-center flex-wrap gap-2">
-        <span id="schedule-save-status" class="text-xs text-slate-400 mr-1"></span>
+        <div class="no-print flex items-center gap-2 mr-1">
+          <select id="schedule-year-select" onchange="window.onScheduleQuarterChange()" class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:border-pink-500 cursor-pointer">
+            <option value="2026" selected>2026 年度</option>
+            <option value="2027">2027 年度</option>
+            <option value="2028">2028 年度</option>
+          </select>
+          <select id="schedule-quarter-select" onchange="window.onScheduleQuarterChange()" class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:border-pink-500 cursor-pointer">
+            <option value="Q1">第一季（1月–3月）</option>
+            <option value="Q2">第二季（4月–6月）</option>
+            <option value="Q3" selected>第三季（7月–9月）</option>
+            <option value="Q4">第四季（10月–12月）</option>
+          </select>
+        </div>
+        <span id="schedule-save-status" class="no-print text-xs text-slate-400 mr-1"></span>
         <button type="button" onclick="window.saveAllServiceSchedule()" class="btn-save-schedule bg-[#e62e8a] hover:bg-[#c92477] text-white px-4 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition-colors flex items-center gap-1 cursor-pointer">💾 儲存班表</button>
         <button type="button" onclick="window.print()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer">🖨️ 列印班表</button>
       </div>
@@ -690,7 +704,7 @@
               </tbody>
             </table>
           </div>
-          <div class="mt-4 flex items-center justify-end gap-3">
+          <div class="no-print mt-4 flex items-center justify-end gap-3">
             <span id="schedule-save-status-bottom" class="text-xs text-slate-400"></span>
             <button type="button" onclick="window.saveAllServiceSchedule()" class="btn-save-schedule bg-[#e62e8a] hover:bg-[#c92477] text-white px-5 py-2 rounded-xl text-sm font-semibold shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer">💾 儲存班表</button>
           </div>
@@ -1525,14 +1539,17 @@ const targetButton = document.querySelector(`.sub-member-list[data-district="${c
     // 【核心大腦 A】負責切換導覽列、更新大表抬頭文字與標籤顏色
     window.refreshServiceScheduleHeader = function(districtName) {
       const activeDistrict = districtName || window.currentDistrict || '成人牧區';
-      
+      const year = window.getSelectedScheduleYear ? window.getSelectedScheduleYear() : 2026;
+      const quarter = window.getSelectedScheduleQuarter ? window.getSelectedScheduleQuarter() : 'Q3';
+      const meta = window.getQuarterMeta ? window.getQuarterMeta(year, quarter) : { label: '第三季', range: '7 月至 9 月', dates: Array(13) };
+
       const titleEl = document.getElementById('service-schedule-title');
       const subtitleEl = document.getElementById('service-schedule-subtitle');
       const badgeEl = document.querySelector('#weekly-schedule-card .text-amber-700') || document.querySelector('#weekly-schedule-card [class*="text-"]');
 
       // 1. 動態替換季度大表的標題文字
-      if (titleEl) titleEl.textContent = `2026年度 ${activeDistrict} 第三季服事總體編排大表`;
-      if (subtitleEl) subtitleEl.textContent = `※ 適用 7 月至 9 月共 13 週輪值，下拉選單已全面連動【${activeDistrict}】會友資料庫`;
+      if (titleEl) titleEl.textContent = `${year}年度 ${activeDistrict} ${meta.label}服事總體編排大表`;
+      if (subtitleEl) subtitleEl.textContent = `※ 適用 ${meta.range}共 ${meta.dates.length} 週輪值，下拉選單已全面連動【${activeDistrict}】會友資料庫`;
       
       // 2. 同步替換本週焦點卡片上的小標籤與顏色
       if (badgeEl) {
@@ -1546,7 +1563,10 @@ const targetButton = document.querySelector(`.sub-member-list[data-district="${c
         }
       }
       
-      // 自動觸發：改完標題後，立刻命令 B 大腦去 Firebase 撈名單
+      // 自動觸發：改完標題後，先依目前年度與季度產生日期列，再命令 B 大腦去 Firebase 撈名單
+      if (typeof window.renderQuarterlyScheduleRows === 'function') {
+        window.renderQuarterlyScheduleRows(year, quarter);
+      }
       window.loadDistrictMembersToDropdowns(activeDistrict);
     };
 
@@ -1841,8 +1861,93 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // =================================================================
-// 💾 季度服事表：自動標記欄位、整表批次儲存至 Firebase、雲端回填
+// 📅 季度服事表：年度／季度下拉選單、動態生成日期、整表儲存與雲端回填
 // =================================================================
+window.scheduleHasUnsavedChanges = false;
+window.lastAppliedScheduleYear = '2026';
+window.lastAppliedScheduleQuarter = 'Q3';
+
+window.getSelectedScheduleYear = function() {
+    const el = document.getElementById('schedule-year-select');
+    return parseInt(el?.value || '2026', 10);
+};
+
+window.getSelectedScheduleQuarter = function() {
+    const el = document.getElementById('schedule-quarter-select');
+    return el?.value || 'Q3';
+};
+
+window.getQuarterMeta = function(year, quarter) {
+    const config = {
+        Q1: { label: '第一季', range: '1 月至 3 月', startMonth: 0, endMonth: 2 },
+        Q2: { label: '第二季', range: '4 月至 6 月', startMonth: 3, endMonth: 5 },
+        Q3: { label: '第三季', range: '7 月至 9 月', startMonth: 6, endMonth: 8 },
+        Q4: { label: '第四季', range: '10 月至 12 月', startMonth: 9, endMonth: 11 }
+    };
+    const info = config[quarter] || config.Q3;
+    const dates = [];
+    const cursor = new Date(year, info.startMonth, 1);
+    const endDate = new Date(year, info.endMonth + 1, 0);
+
+    // 找出該季度所有的星期六（與原本 2026 第三季 07/04–09/26 規格一致）
+    while (cursor <= endDate) {
+        if (cursor.getDay() === 6) {
+            const mm = String(cursor.getMonth() + 1).padStart(2, '0');
+            const dd = String(cursor.getDate()).padStart(2, '0');
+            dates.push(`${mm}/${dd}`);
+        }
+        cursor.setDate(cursor.getDate() + 1);
+    }
+
+    return {
+        label: info.label,
+        range: info.range,
+        dates: dates
+    };
+};
+
+window.renderQuarterlyScheduleRows = function(year, quarter) {
+    const tbody = document.querySelector('#quarterly-schedule-box tbody');
+    if (!tbody) return;
+
+    const meta = window.getQuarterMeta(year, quarter);
+    const colCount = Math.max(1, document.querySelectorAll('#quarterly-schedule-box thead th').length - 1);
+
+    let rowsHtml = '';
+    meta.dates.forEach((dateStr) => {
+        let cellsHtml = `<td class="p-3.5 text-center font-bold bg-slate-50 sticky left-0 shadow-[2px_0_5px_rgba(0,0,0,0.05)] z-10 text-slate-900">${dateStr}</td>`;
+        for (let i = 0; i < colCount; i++) {
+            cellsHtml += `<td class="p-2"><select class="w-full bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-xs text-center focus:outline-none focus:border-pink-500"><option value="">未指定 🔽</option></select></td>`;
+        }
+        rowsHtml += `<tr class="hover:bg-slate-50/80 transition-colors">${cellsHtml}</tr>`;
+    });
+
+    tbody.innerHTML = rowsHtml;
+    window.lastAppliedScheduleYear = String(year);
+    window.lastAppliedScheduleQuarter = quarter;
+    window.scheduleHasUnsavedChanges = false;
+};
+
+window.onScheduleQuarterChange = function() {
+    const yearEl = document.getElementById('schedule-year-select');
+    const quarterEl = document.getElementById('schedule-quarter-select');
+    const newYear = yearEl?.value || '2026';
+    const newQuarter = quarterEl?.value || 'Q3';
+
+    if (window.scheduleHasUnsavedChanges) {
+        const ok = confirm('目前班表有尚未儲存的變更，切換年度或季度將會遺失未儲存的修改，確定要切換嗎？');
+        if (!ok) {
+            if (yearEl) yearEl.value = window.lastAppliedScheduleYear;
+            if (quarterEl) quarterEl.value = window.lastAppliedScheduleQuarter;
+            return;
+        }
+    }
+
+    const district = window.getActiveScheduleDistrict();
+    window.scheduleHasUnsavedChanges = false;
+    window.refreshServiceScheduleHeader(district);
+};
+
 window.getActiveScheduleDistrict = function() {
     if (window.currentDistrict) return window.currentDistrict;
     const titleEl = document.getElementById('service-schedule-title') || document.getElementById('service-team-district-title');
@@ -1855,7 +1960,7 @@ window.getActiveScheduleDistrict = function() {
 };
 
 window.updateScheduleSaveStatus = function(text, colorClass) {
-    const cls = `text-xs ${colorClass || 'text-slate-400'}`;
+    const cls = `no-print text-xs ${colorClass || 'text-slate-400'}`;
     ['schedule-save-status', 'schedule-save-status-bottom'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) {
@@ -1883,6 +1988,7 @@ window.tagServiceScheduleSelects = function() {
             if (dateText) select.setAttribute('data-date', dateText);
             select.setAttribute('data-role', roleText);
             select.onchange = () => {
+                window.scheduleHasUnsavedChanges = true;
                 window.updateScheduleSaveStatus('● 有尚未儲存的變更，排完後請按「儲存班表」', 'text-amber-600 font-medium');
             };
             taggedSelects.push(select);
@@ -1899,6 +2005,9 @@ window.saveAllServiceSchedule = async function() {
     }
 
     const district = window.getActiveScheduleDistrict();
+    const year = window.getSelectedScheduleYear();
+    const quarter = window.getSelectedScheduleQuarter();
+    const meta = window.getQuarterMeta(year, quarter);
     const saveBtns = document.querySelectorAll('.btn-save-schedule');
     saveBtns.forEach((btn) => {
         btn.disabled = true;
@@ -1922,9 +2031,11 @@ window.saveAllServiceSchedule = async function() {
             const label = value ? (select.options[select.selectedIndex]?.text || '') : '';
             if (value) assignedCount++;
 
-            const docId = `2026_${district}_${date.replace('/', '')}_${role}`;
+            const docId = `${year}_${district}_${date.replace('/', '')}_${role}`;
             const docRef = firestore.collection('service_schedules').doc(docId);
             batch.set(docRef, {
+                year: year,
+                quarter: quarter,
                 district: district,
                 date: date,
                 role: role,
@@ -1936,9 +2047,10 @@ window.saveAllServiceSchedule = async function() {
 
         await batch.commit();
 
+        window.scheduleHasUnsavedChanges = false;
         const nowStr = new Date().toLocaleTimeString('zh-TW', { hour12: false });
         window.updateScheduleSaveStatus(`✅ 已儲存至雲端（${nowStr}）`, 'text-emerald-600 font-medium');
-        alert(`✅ 【${district}】服事總表已成功儲存至雲端！（已安排 ${assignedCount} 格）`);
+        alert(`✅ 【${year}年度 ${district} ${meta.label}】服事總表已成功儲存至雲端！（已安排 ${assignedCount} 格）`);
     } catch (err) {
         console.error('批次儲存服事表失敗:', err);
         window.updateScheduleSaveStatus('❌ 儲存失敗，請再試一次', 'text-red-500 font-medium');
@@ -1954,6 +2066,7 @@ window.saveAllServiceSchedule = async function() {
 
 window.saveServiceScheduleChange = function(selectEl) {
     if (!selectEl) return;
+    window.scheduleHasUnsavedChanges = true;
     window.updateScheduleSaveStatus('● 有尚未儲存的變更，排完後請按「儲存班表」', 'text-amber-600 font-medium');
 };
 
@@ -1965,29 +2078,38 @@ window.activateServiceScheduleListeners = function(districtName) {
     if (!tableContainer) return;
 
     const district = districtName || window.getActiveScheduleDistrict();
+    const year = window.getSelectedScheduleYear();
+    const quarter = window.getSelectedScheduleQuarter();
+    const yearPrefix = `${year}_`;
     window.tagServiceScheduleSelects();
 
-    // 從 Firebase 撈出舊紀錄並自動填回選單
+    // 從 Firebase 撈出該牧區對應年度與季度的舊紀錄並自動填回選單
     firebase.firestore().collection('service_schedules')
         .where('district', '==', district)
         .get()
         .then((querySnapshot) => {
+            // 避免使用者快速切換年度／季度時被前一次非同步結果覆蓋
+            if (window.getSelectedScheduleYear() !== year || window.getSelectedScheduleQuarter() !== quarter) {
+                return;
+            }
             let restored = 0;
             querySnapshot.forEach((doc) => {
                 const data = doc.data();
-                if (!data.date || !data.role) return;
+                const matchesYear = data.year ? Number(data.year) === year : doc.id.startsWith(yearPrefix);
+                if (!matchesYear || !data.date || !data.role) return;
                 const matchedSelect = tableContainer.querySelector(`select[data-date="${data.date}"][data-role="${data.role}"]`);
                 if (matchedSelect && data.name) {
                     matchedSelect.value = data.name;
                     if (matchedSelect.value === data.name) restored++;
                 }
             });
+            window.scheduleHasUnsavedChanges = false;
             if (restored > 0) {
                 window.updateScheduleSaveStatus(`已從雲端載入 ${restored} 格已儲存排班`, 'text-slate-400');
             } else {
                 window.updateScheduleSaveStatus('', 'text-slate-400');
             }
-            console.log(`[舊資料完美回填完成] ${district} 共恢復 ${restored} 格服事安排`);
+            console.log(`[舊資料完美回填完成] ${year} ${quarter} ${district} 共恢復 ${restored} 格服事安排`);
         })
         .catch(err => console.error("回填服事表失敗:", err));
 };
@@ -2001,12 +2123,12 @@ window.clickQuarterlyScheduleBtn = function() {
         toggleScheduleView('quarterly');
     }
 
-    // 2. 確保下拉選單已載入並同步雲端已儲存排班
+    // 2. 確保標題、日期、下拉選單與雲端排班都同步完成
     setTimeout(() => {
         const dist = window.getActiveScheduleDistrict();
         const firstSelect = document.querySelector('#quarterly-schedule-box tbody select');
-        if (firstSelect && firstSelect.options.length <= 1 && typeof window.loadDistrictMembersToDropdowns === 'function') {
-            window.loadDistrictMembersToDropdowns(dist);
+        if (firstSelect && firstSelect.options.length <= 1 && typeof window.refreshServiceScheduleHeader === 'function') {
+            window.refreshServiceScheduleHeader(dist);
         } else if (typeof window.activateServiceScheduleListeners === 'function') {
             window.activateServiceScheduleListeners(dist);
         }
