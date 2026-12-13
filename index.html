@@ -81,10 +81,10 @@
 
 <body class="bg-[#f8fafc] text-slate-800 font-sans min-h-screen">
 
-<header class="bg-[#f4d160] shadow-sm px-6 py-3 flex items-center justify-between">
-  <div class="flex items-center space-x-3">
-    <img src="./src/assets/church-logo.png" alt="Logo" class="h-10 w-10 object-contain rounded-md" />
-    <h1 class="text-xl font-bold text-slate-800 tracking-wide">台中行道會教會系統</h1>
+<header class="bg-[#f4d160] shadow-sm px-4 md:px-6 py-3 flex items-center justify-between gap-2">
+  <div class="flex items-center space-x-2 md:space-x-3 min-w-0">
+    <img src="./src/assets/church-logo.png" alt="Logo" class="h-8 w-8 md:h-10 md:w-10 object-contain rounded-md shrink-0" />
+    <h1 class="text-base md:text-xl font-bold text-slate-800 tracking-wide whitespace-nowrap truncate">台中行道會教會系統</h1>
   </div>
 
 <nav class="hidden md:flex items-center space-x-1 font-medium">
@@ -129,16 +129,36 @@
 <a href="#" id="btn-calendar" class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">📅 行事曆</a>
     </nav>
 
-<button class="text-slate-700 hover:text-slate-900 relative p-1">
+<div class="flex items-center space-x-2 shrink-0">
+<button class="text-slate-700 hover:text-slate-900 relative p-1 shrink-0">
     <span class="text-xl">🔔</span>
     <span class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
 </button>
-            <div class="flex items-center bg-[#1e293b] text-white px-3 py-1.5 rounded-full text-sm space-x-2">
-                <div class="w-6 h-6 bg-pink-400 rounded-full flex items-center justify-center text-xs font-bold text-white">陳</div>
-                <span class="font-medium text-xs">管理者</span>
+            <div class="flex items-center bg-[#1e293b] text-white px-2.5 md:px-3 py-1.5 rounded-full text-sm space-x-1.5 md:space-x-2 shrink-0 whitespace-nowrap">
+                <div class="w-6 h-6 bg-pink-400 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0">陳</div>
+                <span class="font-medium text-xs whitespace-nowrap">管理者</span>
             </div>
         </div>
     </header>
+
+<!-- 📱 手機版專屬分頁切換列（僅於小螢幕顯示，電腦版自動隱藏） -->
+<div id="mobile-nav-bar" class="no-print md:hidden sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+  <div class="flex items-center gap-1.5 overflow-x-auto px-3 py-2.5">
+    <button type="button" data-mobile-tab="home" onclick="window.selectMobileMainTab('home')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#e62e8a] text-white transition-colors">首頁</button>
+    <button type="button" data-mobile-tab="成人牧區" onclick="window.selectMobileMainTab('成人牧區')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">成人牧區</button>
+    <button type="button" data-mobile-tab="青年牧區" onclick="window.selectMobileMainTab('青年牧區')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">青年牧區</button>
+    <button type="button" data-mobile-tab="兒童牧區" onclick="window.selectMobileMainTab('兒童牧區')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">兒童牧區</button>
+    <button type="button" data-mobile-tab="prayer" onclick="window.selectMobileMainTab('prayer')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">禱告會</button>
+    <button type="button" data-mobile-tab="calendar" onclick="window.selectMobileMainTab('calendar')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">📅 行事曆</button>
+  </div>
+  <div id="mobile-district-subtabs" class="hidden border-t border-slate-100 bg-slate-50/90 px-3 py-2">
+    <div class="grid grid-cols-3 gap-1.5">
+      <button type="button" data-mobile-subtab="members" onclick="window.selectMobileSubTab('members')" class="mobile-sub-tab py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition-colors">👥 會友名單</button>
+      <button type="button" data-mobile-subtab="teams" onclick="window.selectMobileSubTab('teams')" class="mobile-sub-tab py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition-colors">🤝 服事團隊</button>
+      <button type="button" data-mobile-subtab="schedule" onclick="window.selectMobileSubTab('schedule')" class="mobile-sub-tab py-1.5 rounded-lg text-xs font-semibold text-pink-600 bg-pink-50 border border-pink-200 transition-colors">📋 服事表</button>
+    </div>
+  </div>
+</div>
 
 <main id="view-home" class="max-w-7xl mx-auto p-6 space-y-6">
 
@@ -1121,12 +1141,14 @@ function switchView(viewId) {
   const calendar = document.getElementById('view-calendar');
   // 🔌 新增：抓取獨立服事表分頁的大樓
   const serviceSchedule = document.getElementById('view-service-schedule');
+  const serviceTeamView = document.getElementById('service-team-view');
 
   if (home) home.classList.add('hidden');
   if (member) member.classList.add('hidden');
   if (calendar) calendar.classList.add('hidden');
-  // 🔌 新增：切換頁面時，先把服事表也隱藏起來
+  // 🔌 新增：切換頁面時，先把服事表與服事團隊也隱藏起來
   if (serviceSchedule) serviceSchedule.classList.add('hidden');
+  if (serviceTeamView) serviceTeamView.classList.add('hidden');
 
   const target = document.getElementById(viewId);
   if (target) target.classList.remove('hidden');
@@ -1203,11 +1225,13 @@ window.toggleScheduleView = function(viewType) {
         document.getElementById('service-team-view')?.classList.add('hidden');
 
         currentDistrict = this.getAttribute('data-district') || '成人牧區';
+        window.currentDistrict = currentDistrict;
         const titleEl = document.getElementById('member-list-title');
         if (titleEl) titleEl.innerText = `${currentDistrict} 會友名單管理`;
 
         // 核心：從資料庫撈出該牧區的專屬名單！
         loadMembersFromFirebase(currentDistrict);
+        if (typeof window.syncMobileNavUI === 'function') window.syncMobileNavUI(currentDistrict, 'members');
 
         const menu = this.closest('.dropdown-menu');
         if (menu) menu.classList.add('hidden');
@@ -1227,11 +1251,13 @@ document.querySelectorAll('.sub-service-team').forEach(link => {
 
         // 設定目前牧區，並更新服事團隊的標題文字
         currentDistrict = this.getAttribute('data-district') || '成人牧區';
+        window.currentDistrict = currentDistrict;
         const titleEl = document.getElementById('service-team-district-title');
         if (titleEl) titleEl.innerText = `${currentDistrict} 服事團隊管理`;
 
         // 🎯 呼叫等等步驟 2 要寫的，專屬抓取服事團隊 Firebase 資料的函式
         loadServiceTeamMembers(currentDistrict);
+        if (typeof window.syncMobileNavUI === 'function') window.syncMobileNavUI(currentDistrict, 'teams');
 
         // 點擊後自動把下拉選單藏起來
         const menu = this.closest('.dropdown-menu');
@@ -2246,9 +2272,95 @@ window.toggleScheduleConfirmStatus = async function(docId, currentConfirmed) {
     }
 };
 
+window.mobileCurrentMainTab = 'home';
+window.mobileCurrentSubTab = 'schedule';
+
+window.syncMobileNavUI = function(mainTab, subTab) {
+    if (mainTab) window.mobileCurrentMainTab = mainTab;
+    if (subTab) window.mobileCurrentSubTab = subTab;
+
+    const isDistrict = ['成人牧區', '青年牧區', '兒童牧區'].includes(window.mobileCurrentMainTab);
+    document.querySelectorAll('.mobile-main-tab').forEach((btn) => {
+        const active = btn.getAttribute('data-mobile-tab') === window.mobileCurrentMainTab;
+        btn.className = active
+            ? 'mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#e62e8a] text-white shadow-sm transition-colors'
+            : 'mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors';
+    });
+
+    const subBar = document.getElementById('mobile-district-subtabs');
+    if (subBar) {
+        if (isDistrict) subBar.classList.remove('hidden');
+        else subBar.classList.add('hidden');
+    }
+
+    document.querySelectorAll('.mobile-sub-tab').forEach((btn) => {
+        const active = btn.getAttribute('data-mobile-subtab') === window.mobileCurrentSubTab;
+        btn.className = active
+            ? 'mobile-sub-tab py-1.5 rounded-lg text-xs font-semibold text-pink-600 bg-pink-50 border border-pink-200 transition-colors'
+            : 'mobile-sub-tab py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition-colors';
+    });
+};
+
+window.selectMobileMainTab = function(tabKey) {
+    if (tabKey === 'home') {
+        window.syncMobileNavUI('home');
+        switchView('view-home');
+        return;
+    }
+    if (tabKey === 'calendar') {
+        window.syncMobileNavUI('calendar');
+        switchView('view-calendar');
+        return;
+    }
+    if (tabKey === 'prayer') {
+        window.syncMobileNavUI('prayer');
+        alert('禱告會專屬頁面尚未建置，之後有需要隨時可以擴充！');
+        return;
+    }
+
+    // 選擇三大牧區之一
+    const district = tabKey;
+    currentDistrict = district;
+    window.currentDistrict = district;
+    const targetSub = window.mobileCurrentSubTab || 'schedule';
+    window.syncMobileNavUI(district, targetSub);
+    window.selectMobileSubTab(targetSub);
+};
+
+window.selectMobileSubTab = function(subKey) {
+    const district = ['成人牧區', '青年牧區', '兒童牧區'].includes(window.mobileCurrentMainTab)
+        ? window.mobileCurrentMainTab
+        : (window.currentDistrict || '成人牧區');
+
+    currentDistrict = district;
+    window.currentDistrict = district;
+    window.syncMobileNavUI(district, subKey);
+
+    if (subKey === 'members') {
+        switchView('view-member-list');
+        const titleEl = document.getElementById('member-list-title');
+        if (titleEl) titleEl.innerText = `${district} 會友名單管理`;
+        if (typeof loadMembersFromFirebase === 'function') loadMembersFromFirebase(district);
+    } else if (subKey === 'teams') {
+        switchView('service-team-view');
+        const titleEl = document.getElementById('service-team-district-title');
+        if (titleEl) titleEl.innerText = `${district} 服事團隊管理`;
+        if (typeof loadServiceTeamMembers === 'function') loadServiceTeamMembers(district);
+    } else {
+        if (typeof window.refreshServiceScheduleHeader === 'function') {
+            window.refreshServiceScheduleHeader(district);
+        }
+        switchView('view-service-schedule');
+    }
+};
+
 window.goToDistrictQuarterlySchedule = function(district) {
     const targetDist = district || '青年牧區';
+    currentDistrict = targetDist;
     window.currentDistrict = targetDist;
+    if (typeof window.syncMobileNavUI === 'function') {
+        window.syncMobileNavUI(targetDist, 'schedule');
+    }
     if (typeof window.refreshServiceScheduleHeader === 'function') {
         window.refreshServiceScheduleHeader(targetDist);
     }
