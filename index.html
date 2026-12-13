@@ -122,7 +122,7 @@
           <a href="#" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-t-md">聚會資訊</a>
 <a href="#" class="sub-member-list block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100" data-district="兒童牧區">會友名單</a>
 <a href="#" class="sub-service-team block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100" data-district="兒童牧區">服事團隊</a>
-<button type="button" onclick="window.currentDistrict='兒童牧區'; refreshServiceScheduleHeader('兒童牧區'); loadDistrictMembersToDropdowns('兒童牧區'); if(typeof fetchServiceTeams === 'function'){ fetchServiceTeams('兒童牧區'); }else if(typeof loadServiceTeams === 'function'){ loadServiceTeams('兒童牧區'); } switchView('district-admin');" class="sub-service-team block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">服事團隊</button>
+<button type="button" onclick="window.currentDistrict='兒童牧區'; refreshServiceScheduleHeader('兒童牧區'); loadDistrictMembersToDropdowns('兒童牧區'); if(typeof fetchServiceTeams === 'function'){ fetchServiceTeams('兒童牧區'); }else if(typeof loadServiceTeams === 'function'){ loadServiceTeams('兒童牧區'); } switchView('district-admin');" class="sub-service-team block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">服事表</button>
         </div>
       </div>
 <a href="#" class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">禱告會</a>
@@ -440,10 +440,7 @@
               class="bg-white text-slate-800 px-5 py-2 rounded-lg text-sm font-semibold shadow-sm border border-slate-200/50 transition-all focus:outline-none">
         📋 本週服事焦點
       </button>
-      <button id="btn-view-quarterly" onclick="toggleScheduleView('quarterly')" 
-              class="text-slate-600 hover:text-slate-950 px-5 py-2 rounded-lg text-sm font-medium transition-all focus:outline-none">
-        🗓️ 季度總體總覽 (三個月)
-      </button>
+<button id="btn-view-quarterly" onclick="window.clickQuarterlyScheduleBtn();" class="text-slate-600 hover:text-slate-900 px-5 py-2 rounded-lg text-sm font-medium transition-all focus:outline-none">📅 季度總體總覽（三個月）</button>
     </div>
   </div>
 
@@ -910,9 +907,10 @@
                         <option value="會友">會友</option>
                         <option value="同工">同工</option>
                         <option value="小組長">小組長</option>
-                        <option value="傳道">傳道</option>
-                        <option value="牧師">牧師</option>
-                        <option value="輔導">輔導</option>
+<option value="輔導">輔導</option>                        
+<option value="傳道">傳道</option>
+<option value="長老">長老</option>                       
+ <option value="牧師">牧師</option>
                     </select>
                 </div>
                 <div>
@@ -1092,6 +1090,13 @@ const nameEl = document.getElementById('st-input-name');
 
 // ⚡️ 終極防禦：確保網頁所有 HTML 元件全部載入完畢後，才啟動按鈕監聽，徹底防止點擊失效！
 document.addEventListener('DOMContentLoaded', function() {
+// 🚀 網頁開機/重新整理終極防線：一開機就立刻讓服事表全自動硬接線，並回填目前牧區的雲端資料！
+    setTimeout(() => {
+        if (typeof window.activateServiceScheduleListeners === 'function') {
+            // 開機預設先去幫目前主牧區（如成人牧區）把資料抓回來擺好！
+            window.activateServiceScheduleListeners(window.currentDistrict || '成人牧區');
+        }
+    }, 500); // 稍微延遲 500 毫秒，確保 Firebase 與前端 DOM 元素都已經初始化完畢
     // 1. 讓常規會友的桃紅色儲存按鈕復活
     document.getElementById('btn-save-member')?.addEventListener('click', function() {
         document.getElementById('form-add-member')?.requestSubmit();
@@ -1896,6 +1901,159 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 });
+
+// =================================================================
+// 💾 核心儲存功能：當服事表下拉選單改變時，立刻秒速寫入 Firebase
+// =================================================================
+window.saveServiceScheduleChange = function(selectEl) {
+    if (!selectEl) return;
+    
+    const date = selectEl.getAttribute('data-date'); 
+    const role = selectEl.getAttribute('data-role'); 
+    const value = selectEl.value;
+    
+    // ✨ 智力防護：如果 currentDistrict 剛好因為重新整理不見了，自動從畫面標題猜測目前牧區，或預設為成人牧區
+    let district = window.currentDistrict;
+    if (!district) {
+        const titleEl = document.getElementById('service-team-district-title');
+        if (titleEl && titleEl.textContent.includes('兒童')) district = '兒童牧區';
+        else if (titleEl && titleEl.textContent.includes('青年')) district = '青年牧區';
+        else district = '成人牧區';
+    }
+    
+    // 製作這一個格子的唯一 ID
+    const docId = `2026_${district}_${date.replace('/', '')}_${role}`;
+    
+    // 寫入雲端 Firestore
+    firebase.firestore().collection('service_schedules').doc(docId).set({
+        district: district,
+        date: date,
+        role: role,
+        name: value,
+        updatedAt: new Date()
+    }, { merge: true })
+    .then(() => {
+        console.log(`[雲端同步成功] ${date} ${role} ➔ ${value || '未指定'}`);   
+ })
+    .catch((err) => {
+        console.error("服事表儲存失敗:", err);
+        alert("網路同步失敗，請重新選取！");
+    });
+};
+
+// =================================================================
+// 🎯 自動接線與回填器：讓表格裡的每一格選單都通電，並自動撈取舊資料
+// =================================================================
+window.activateServiceScheduleListeners = function(districtName) {
+    const tableContainer = document.getElementById('service-schedule'); 
+    if (!tableContainer) return;
+    
+    const selects = tableContainer.querySelectorAll('select');
+    selects.forEach(select => {
+        // 確保點擊改變時，會自動觸發上面我們寫的儲存大腦
+        select.setAttribute('onchange', 'window.saveServiceScheduleChange(this)');
+    });
+    
+    // 從 Firebase 撈出舊紀錄並自動填回選單
+    firebase.firestore().collection('service_schedules')
+        .where('district', '==', districtName)
+        .get()
+        .then((querySnapshot) => {
+            querySnapshot.forEach((doc) => {
+                const data = doc.data();
+                const matchedSelect = tableContainer.querySelector(`select[data-date="${data.date}"][data-role="${data.role}"]`);
+                if (matchedSelect) {
+                    matchedSelect.value = data.name || '';
+                }
+            });
+            console.log(`[舊資料完美回填完成] 共恢復 ${querySnapshot.size} 格服事安排`);
+        })
+        .catch(err => console.error("回填服事表失敗:", err));
+};
+
+// =================================================================
+// 📊 服事團隊中央控制系統（徹底分開三個牧區的資料庫與獨立計數）
+// =================================================================
+// =================================================================
+// 📅 季度總覽按鈕實體點擊大腦：防迷路、防重新整理、防時序落差
+// =================================================================
+window.clickQuarterlyScheduleBtn = function() {
+    // 1. 先執行原本系統的切換顯示畫面
+    if (typeof toggleScheduleView === 'function') {
+        toggleScheduleView('quarterly');
+    }
+    
+    // 2. 延遲 150 毫秒等表格完全畫好，接著啟動智慧識別與雷射掃描
+    setTimeout(() => {
+        if (typeof window.activateServiceScheduleListeners === 'function') {
+            let dist = window.currentDistrict;
+            
+            // 如果記憶因為重新整理不見了，抬頭看一眼標題自動辨識
+            if (!dist) {
+                const titleEl = document.getElementById('service-team-district-title');
+                if (titleEl) {
+                    if (titleEl.textContent.includes('兒童')) dist = '兒童牧區';
+                    else if (titleEl.textContent.includes('青年')) dist = '青年牧區';
+                    else dist = '成人牧區';
+                }
+            }
+            
+            // 精準對齊該牧區，強行通電並從雲端撈回人員！
+            window.activateServiceScheduleListeners(dist || '成人牧區');
+        }
+    }, 150);
+};
+
+window.switchServiceTeamDistrict = function(districtName) {
+    const tbody = document.getElementById('service-team-table-body');
+    const badge = document.getElementById('st-count-badge');
+    const titleEl = document.getElementById('service-team-district-title');
+    
+    if (!tbody) return;
+    
+    if (titleEl) {
+        titleEl.textContent = `${districtName} 服事團隊管理`;
+    }
+    
+    tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-slate-500">正在即時同步名單...</td></tr>';
+    if (badge) badge.textContent = '共 0 人';
+    
+    firebase.firestore().collection('service_teams')
+        .where('district', '==', districtName)
+        .get()
+        .then((querySnapshot) => {
+            tbody.innerHTML = '';
+            if (querySnapshot.empty) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-center text-slate-500 py-4">暫無此牧區服事團隊數據。</td></tr>';
+                if (badge) badge.textContent = '共 0 人';
+                return;
+            }
+            querySnapshot.forEach((doc) => {
+                const member = doc.data();
+                tbody.innerHTML += `
+
+                    <tr class="border-b border-slate-100 hover:bg-slate-50 transition-colors text-sm">
+                        <td class="px-6 py-4 font-medium text-slate-900">${member.name || ''}</td>
+                        <td class="px-6 py-4 text-slate-600">${member.title || '姊妹'}</td>
+                        <td class="px-6 py-4 text-slate-600">${member.phone || ''}</td>
+                        <td class="px-6 py-4 text-slate-600">${member.group || ''}</td>
+                        <td class="px-6 py-4 text-slate-600">${member.role || '會友'}</td>
+                        <td class="px-6 py-4 text-slate-600">${member.status || '已受洗'}</td>
+                        <td class="px-6 py-4 text-slate-600">${member.progress || '無'}</td>
+                        <td class="px-6 py-4 text-center">
+                            <button onclick="deleteServiceTeam('${doc.id}')" class="text-red-500 hover:text-red-700 font-medium">刪除</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            if (badge) badge.textContent = `共 ${querySnapshot.size || 0} 人`;
+        })
+        .catch((error) => {
+            console.error("撈取服事團隊失敗:", error);
+            tbody.innerHTML = '<tr><td colspan="8" class="text-center text-red-500 py-4">數據載入失敗。</td></tr>';
+        });
+};
+
 </script>
 
 </body>
