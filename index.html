@@ -121,7 +121,7 @@
           <a href="#" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-t-md">聚會資訊</a>
 <a href="#" class="sub-member-list block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100" data-district="兒童牧區">會友名單</a>
 <a href="#" class="sub-service-team block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100" data-district="兒童牧區">服事團隊</a>
-<button type="button" onclick="window.currentDistrict='兒童牧區'; refreshServiceScheduleHeader('兒童牧區'); loadDistrictMembersToDropdowns('兒童牧區'); if(typeof fetchServiceTeams === 'function'){ fetchServiceTeams('兒童牧區'); }else if(typeof loadServiceTeams === 'function'){ loadServiceTeams('兒童牧區'); } switchView('district-admin');" class="sub-service-team block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">服事表</button>
+<button type="button" onclick="window.currentDistrict='兒童牧區'; refreshServiceScheduleHeader('兒童牧區'); switchView('view-service-schedule')" class="w-full text-left block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-b-md focus:outline-none">服事表</button>
         </div>
       </div>
 <a href="#" class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">禱告會</a>
@@ -502,10 +502,14 @@
   <div id="quarterly-schedule-box" class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 hidden transition-all">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 border-b border-slate-50 pb-4">
       <div>
-        <h3 class="text-lg font-bold text-slate-900">2026年度 第三季青年牧區服事總表</h3>
-        <p class="text-xs text-slate-400 mt-1">※ 適用 7 月至 9 月共 13 週輪值，所有下拉選單未來將動態連動會友名單</p>
+        <h3 id="service-schedule-title" class="text-lg font-bold text-slate-900">2026年度 第三季青年牧區服事總表</h3>
+        <p id="service-schedule-subtitle" class="text-xs text-slate-400 mt-1">※ 適用 7 月至 9 月共 13 週輪值，所有下拉選單已動態連動會友名單</p>
       </div>
-      <button onclick="window.print()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors">🖨️ 列印班表</button>
+      <div class="flex items-center flex-wrap gap-2">
+        <span id="schedule-save-status" class="text-xs text-slate-400 mr-1"></span>
+        <button type="button" onclick="window.saveAllServiceSchedule()" class="btn-save-schedule bg-[#e62e8a] hover:bg-[#c92477] text-white px-4 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition-colors flex items-center gap-1 cursor-pointer">💾 儲存班表</button>
+        <button type="button" onclick="window.print()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer">🖨️ 列印班表</button>
+      </div>
     </div>
 <!-- 矩陣大表格滾動容器 (翻轉版：Y軸日期、X軸職分) -->
 <!-- ==================================================== -->
@@ -685,6 +689,10 @@
 
               </tbody>
             </table>
+          </div>
+          <div class="mt-4 flex items-center justify-end gap-3">
+            <span id="schedule-save-status-bottom" class="text-xs text-slate-400"></span>
+            <button type="button" onclick="window.saveAllServiceSchedule()" class="btn-save-schedule bg-[#e62e8a] hover:bg-[#c92477] text-white px-5 py-2 rounded-xl text-sm font-semibold shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer">💾 儲存班表</button>
           </div>
   </div>
 </main>
@@ -1566,16 +1574,20 @@ const targetButton = document.querySelector(`.sub-member-list[data-district="${c
           rows.forEach((row) => {
             const selects = row.querySelectorAll('select');
             selects.forEach((select, index) => {
-              const currentValue = select.value;
               if (index === 0) {
                 select.innerHTML = preacherOptionsHtml;
               } else {
                 select.innerHTML = memberOptionsHtml;
               }
-              if (currentValue) select.value = currentValue; // 鎖定原選擇值
+              select.value = '';
             });
           });
           console.log(`🔗 成功將 ${activeDistrict} 的名單連動至服事表下拉選單！`);
+
+          // 選項灌完後，立刻標記欄位並從雲端回填該牧區已儲存的班表
+          if (typeof window.activateServiceScheduleListeners === 'function') {
+            window.activateServiceScheduleListeners(activeDistrict);
+          }
         })
         .catch((error) => {
           console.error("連動名單失敗:", error);
@@ -1829,77 +1841,157 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // =================================================================
-// 💾 核心儲存功能：當服事表下拉選單改變時，立刻秒速寫入 Firebase
+// 💾 季度服事表：自動標記欄位、整表批次儲存至 Firebase、雲端回填
 // =================================================================
+window.getActiveScheduleDistrict = function() {
+    if (window.currentDistrict) return window.currentDistrict;
+    const titleEl = document.getElementById('service-schedule-title') || document.getElementById('service-team-district-title');
+    if (titleEl) {
+        if (titleEl.textContent.includes('兒童')) return '兒童牧區';
+        if (titleEl.textContent.includes('青年')) return '青年牧區';
+        if (titleEl.textContent.includes('成人')) return '成人牧區';
+    }
+    return '成人牧區';
+};
+
+window.updateScheduleSaveStatus = function(text, colorClass) {
+    const cls = `text-xs ${colorClass || 'text-slate-400'}`;
+    ['schedule-save-status', 'schedule-save-status-bottom'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.textContent = text;
+            el.className = id === 'schedule-save-status' ? `${cls} mr-1` : cls;
+        }
+    });
+};
+
+window.tagServiceScheduleSelects = function() {
+    const tableContainer = document.getElementById('quarterly-schedule-box');
+    if (!tableContainer) return [];
+
+    const headers = Array.from(tableContainer.querySelectorAll('thead th'))
+        .slice(1)
+        .map((th) => th.textContent.trim());
+
+    const taggedSelects = [];
+    const rows = tableContainer.querySelectorAll('tbody tr');
+    rows.forEach((row) => {
+        const dateText = row.querySelector('td')?.textContent.trim() || '';
+        const selects = row.querySelectorAll('select');
+        selects.forEach((select, idx) => {
+            const roleText = headers[idx] || `職分${idx + 1}`;
+            if (dateText) select.setAttribute('data-date', dateText);
+            select.setAttribute('data-role', roleText);
+            select.onchange = () => {
+                window.updateScheduleSaveStatus('● 有尚未儲存的變更，排完後請按「儲存班表」', 'text-amber-600 font-medium');
+            };
+            taggedSelects.push(select);
+        });
+    });
+    return taggedSelects;
+};
+
+window.saveAllServiceSchedule = async function() {
+    const selects = window.tagServiceScheduleSelects();
+    if (!selects.length) {
+        alert('找不到服事表欄位，請重新整理後再試。');
+        return;
+    }
+
+    const district = window.getActiveScheduleDistrict();
+    const saveBtns = document.querySelectorAll('.btn-save-schedule');
+    saveBtns.forEach((btn) => {
+        btn.disabled = true;
+        btn.textContent = '⏳ 儲存中...';
+        btn.classList.add('opacity-70');
+    });
+    window.updateScheduleSaveStatus('正在儲存至雲端...', 'text-slate-500');
+
+    try {
+        const firestore = firebase.firestore();
+        const batch = firestore.batch();
+        const savedAt = firebase.firestore.FieldValue.serverTimestamp();
+        let assignedCount = 0;
+
+        selects.forEach((select) => {
+            const date = select.getAttribute('data-date');
+            const role = select.getAttribute('data-role');
+            if (!date || !role) return;
+
+            const value = select.value || '';
+            const label = value ? (select.options[select.selectedIndex]?.text || '') : '';
+            if (value) assignedCount++;
+
+            const docId = `2026_${district}_${date.replace('/', '')}_${role}`;
+            const docRef = firestore.collection('service_schedules').doc(docId);
+            batch.set(docRef, {
+                district: district,
+                date: date,
+                role: role,
+                name: value,
+                label: label,
+                updatedAt: savedAt
+            }, { merge: true });
+        });
+
+        await batch.commit();
+
+        const nowStr = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+        window.updateScheduleSaveStatus(`✅ 已儲存至雲端（${nowStr}）`, 'text-emerald-600 font-medium');
+        alert(`✅ 【${district}】服事總表已成功儲存至雲端！（已安排 ${assignedCount} 格）`);
+    } catch (err) {
+        console.error('批次儲存服事表失敗:', err);
+        window.updateScheduleSaveStatus('❌ 儲存失敗，請再試一次', 'text-red-500 font-medium');
+        alert('儲存失敗，請檢查網路或資料庫權限後再試一次。');
+    } finally {
+        saveBtns.forEach((btn) => {
+            btn.disabled = false;
+            btn.textContent = '💾 儲存班表';
+            btn.classList.remove('opacity-70');
+        });
+    }
+};
+
 window.saveServiceScheduleChange = function(selectEl) {
     if (!selectEl) return;
-    
-    const date = selectEl.getAttribute('data-date'); 
-    const role = selectEl.getAttribute('data-role'); 
-    const value = selectEl.value;
-    
-    // ✨ 智力防護：如果 currentDistrict 剛好因為重新整理不見了，自動從畫面標題猜測目前牧區，或預設為成人牧區
-    let district = window.currentDistrict;
-    if (!district) {
-        const titleEl = document.getElementById('service-team-district-title');
-        if (titleEl && titleEl.textContent.includes('兒童')) district = '兒童牧區';
-        else if (titleEl && titleEl.textContent.includes('青年')) district = '青年牧區';
-        else district = '成人牧區';
-    }
-    
-    // 製作這一個格子的唯一 ID
-    const docId = `2026_${district}_${date.replace('/', '')}_${role}`;
-    
-    // 寫入雲端 Firestore
-    firebase.firestore().collection('service_schedules').doc(docId).set({
-        district: district,
-        date: date,
-        role: role,
-        name: value,
-        updatedAt: new Date()
-    }, { merge: true })
-    .then(() => {
-        console.log(`[雲端同步成功] ${date} ${role} ➔ ${value || '未指定'}`);   
- })
-    .catch((err) => {
-        console.error("服事表儲存失敗:", err);
-        alert("網路同步失敗，請重新選取！");
-    });
+    window.updateScheduleSaveStatus('● 有尚未儲存的變更，排完後請按「儲存班表」', 'text-amber-600 font-medium');
 };
 
 // =================================================================
 // 🎯 自動接線與回填器：讓表格裡的每一格選單都通電，並自動撈取舊資料
 // =================================================================
 window.activateServiceScheduleListeners = function(districtName) {
-    const tableContainer = document.getElementById('service-schedule'); 
+    const tableContainer = document.getElementById('quarterly-schedule-box');
     if (!tableContainer) return;
-    
-    const selects = tableContainer.querySelectorAll('select');
-    selects.forEach(select => {
-        // 確保點擊改變時，會自動觸發上面我們寫的儲存大腦
-        select.setAttribute('onchange', 'window.saveServiceScheduleChange(this)');
-    });
-    
+
+    const district = districtName || window.getActiveScheduleDistrict();
+    window.tagServiceScheduleSelects();
+
     // 從 Firebase 撈出舊紀錄並自動填回選單
     firebase.firestore().collection('service_schedules')
-        .where('district', '==', districtName)
+        .where('district', '==', district)
         .get()
         .then((querySnapshot) => {
+            let restored = 0;
             querySnapshot.forEach((doc) => {
                 const data = doc.data();
+                if (!data.date || !data.role) return;
                 const matchedSelect = tableContainer.querySelector(`select[data-date="${data.date}"][data-role="${data.role}"]`);
-                if (matchedSelect) {
-                    matchedSelect.value = data.name || '';
+                if (matchedSelect && data.name) {
+                    matchedSelect.value = data.name;
+                    if (matchedSelect.value === data.name) restored++;
                 }
             });
-            console.log(`[舊資料完美回填完成] 共恢復 ${querySnapshot.size} 格服事安排`);
+            if (restored > 0) {
+                window.updateScheduleSaveStatus(`已從雲端載入 ${restored} 格已儲存排班`, 'text-slate-400');
+            } else {
+                window.updateScheduleSaveStatus('', 'text-slate-400');
+            }
+            console.log(`[舊資料完美回填完成] ${district} 共恢復 ${restored} 格服事安排`);
         })
         .catch(err => console.error("回填服事表失敗:", err));
 };
 
-// =================================================================
-// 📊 服事團隊中央控制系統（徹底分開三個牧區的資料庫與獨立計數）
-// =================================================================
 // =================================================================
 // 📅 季度總覽按鈕實體點擊大腦：防迷路、防重新整理、防時序落差
 // =================================================================
@@ -1908,26 +2000,17 @@ window.clickQuarterlyScheduleBtn = function() {
     if (typeof toggleScheduleView === 'function') {
         toggleScheduleView('quarterly');
     }
-    
-    // 2. 延遲 150 毫秒等表格完全畫好，接著啟動智慧識別與雷射掃描
+
+    // 2. 確保下拉選單已載入並同步雲端已儲存排班
     setTimeout(() => {
-        if (typeof window.activateServiceScheduleListeners === 'function') {
-            let dist = window.currentDistrict;
-            
-            // 如果記憶因為重新整理不見了，抬頭看一眼標題自動辨識
-            if (!dist) {
-                const titleEl = document.getElementById('service-team-district-title');
-                if (titleEl) {
-                    if (titleEl.textContent.includes('兒童')) dist = '兒童牧區';
-                    else if (titleEl.textContent.includes('青年')) dist = '青年牧區';
-                    else dist = '成人牧區';
-                }
-            }
-            
-            // 精準對齊該牧區，強行通電並從雲端撈回人員！
-            window.activateServiceScheduleListeners(dist || '成人牧區');
+        const dist = window.getActiveScheduleDistrict();
+        const firstSelect = document.querySelector('#quarterly-schedule-box tbody select');
+        if (firstSelect && firstSelect.options.length <= 1 && typeof window.loadDistrictMembersToDropdowns === 'function') {
+            window.loadDistrictMembersToDropdowns(dist);
+        } else if (typeof window.activateServiceScheduleListeners === 'function') {
+            window.activateServiceScheduleListeners(dist);
         }
-    }, 150);
+    }, 100);
 };
 
 window.switchServiceTeamDistrict = function(districtName) {
