@@ -2510,13 +2510,151 @@ window.loadDistrictWeeklyFocusCard = async function(districtName) {
     }
 };
 
+window.buildLineReminderMessage = function(data) {
+    if (!data) return '';
+    const dayNames = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+    let dayLabel = '';
+    const parts = String(data.dateKey || '').split('/').map(Number);
+    if (parts.length === 3 && !parts.some(isNaN)) {
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        dayLabel = `（${dayNames[dt.getDay()]}）`;
+    }
+
+    const assignedLines = (data.items || [])
+        .filter((item) => item.displayName)
+        .map((item) => {
+            const status = item.confirmed ? '✅ 已確認' : '⏳ 待確認';
+            return `• ${item.role}：${item.displayName}（${status}）`;
+        });
+
+    const lines = [
+        `【台中行道會・${data.district}】服事提醒 🙌`,
+        `📅 日期：${data.dateKey}${dayLabel}`,
+        '',
+        ...assignedLines,
+        '',
+        '🙏 感謝各位同工的擺上，請確認服事時間並預備心，願神賜福！'
+    ];
+    return lines.join('\n');
+};
+
 window.handleHomeLineNotifyClick = function() {
     const data = window.currentHomeWeeklySchedule;
     if (!data || !data.items.some((i) => i.displayName)) {
         alert('目前所選週次尚未安排服事同工，請先至「服事表」排班並按下「儲存班表」。');
         return;
     }
-    alert(`已成功連動【${data.dateKey} ${data.district}】雲端服事表！下一步就能直接串接 LINE 通知這份名單。`);
+
+    const modal = document.getElementById('modal-line-notify');
+    const titleEl = document.getElementById('line-modal-subtitle');
+    const textarea = document.getElementById('line-message-textarea');
+    const statusEl = document.getElementById('line-modal-status');
+
+    if (titleEl) titleEl.textContent = `${data.dateKey}・${data.district}`;
+    if (textarea) textarea.value = window.buildLineReminderMessage(data);
+    if (statusEl) {
+        statusEl.textContent = '';
+        statusEl.className = 'hidden text-xs rounded-xl px-3 py-2';
+    }
+    if (modal) modal.classList.remove('hidden');
+};
+
+window.closeLineNotifyModal = function() {
+    document.getElementById('modal-line-notify')?.classList.add('hidden');
+};
+
+window.setLineModalStatus = function(text, type) {
+    const statusEl = document.getElementById('line-modal-status');
+    if (!statusEl) return;
+    const styleMap = {
+        success: 'text-xs rounded-xl px-3 py-2 bg-emerald-50 text-emerald-700 border border-emerald-200',
+        warn: 'text-xs rounded-xl px-3 py-2 bg-amber-50 text-amber-700 border border-amber-200',
+        error: 'text-xs rounded-xl px-3 py-2 bg-red-50 text-red-600 border border-red-200',
+        info: 'text-xs rounded-xl px-3 py-2 bg-slate-100 text-slate-600 border border-slate-200'
+    };
+    statusEl.className = styleMap[type] || styleMap.info;
+    statusEl.textContent = text;
+};
+
+window.copyLineMessage = async function() {
+    const textarea = document.getElementById('line-message-textarea');
+    const text = textarea?.value?.trim();
+    if (!text) return;
+
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+        } else {
+            textarea.select();
+            document.execCommand('copy');
+        }
+        window.setLineModalStatus('✅ 已複製到剪貼簿！直接切到 LINE 群組貼上即可發送。', 'success');
+    } catch (err) {
+        console.error('複製失敗:', err);
+        window.setLineModalStatus('⚠️ 無法自動複製，請手動全選上方文字框複製。', 'warn');
+    }
+};
+
+window.openLineShare = async function() {
+    const textarea = document.getElementById('line-message-textarea');
+    const text = textarea?.value?.trim();
+    if (!text) {
+        alert('請先確認提醒文字內容！');
+        return;
+    }
+
+    // 同步複製一份到剪貼簿備用（電腦版若未登入網頁 LINE 可直接貼上）
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+        }
+    } catch (_) {}
+
+    const shareUrl = `https://line.me/R/share?text=${encodeURIComponent(text)}`;
+    window.open(shareUrl, '_blank', 'noopener,noreferrer');
+    window.setLineModalStatus('🟢 已開啟 LINE 分享視窗並同步複製文字！選擇教會同工群組後按傳送即可。', 'success');
+};
+
+window.sendLineOfficialPush = async function() {
+    const textarea = document.getElementById('line-message-textarea');
+    const btn = document.getElementById('btn-line-official-push');
+    const text = textarea?.value?.trim();
+    if (!text) {
+        alert('請先確認提醒文字內容！');
+        return;
+    }
+
+    const district = window.currentHomeWeeklySchedule?.district || '';
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ 正在透過 LINE 官方帳號推播...';
+    }
+    window.setLineModalStatus('正在連線 LINE 官方帳號發送至群組...', 'info');
+
+    try {
+        const resp = await fetch('/api/send-line', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: text, district: district })
+        });
+        const result = await resp.json().catch(() => ({}));
+
+        if (resp.ok && result.ok) {
+            window.setLineModalStatus('✅ 已成功透過 LINE 官方帳號自動推播到群組！', 'success');
+        } else if (result.notConfigured) {
+            window.setLineModalStatus('ℹ️ 尚未設定 LINE 官方帳號金鑰，目前可先用上方綠色「開啟 LINE 分享到群組」發送！', 'warn');
+        } else {
+            window.setLineModalStatus(`❌ ${result.message || '推播失敗，請稍後再試。'}`, 'error');
+        }
+    } catch (err) {
+        console.error('呼叫 /api/send-line 失敗:', err);
+        window.setLineModalStatus('❌ 連線推播伺服器失敗，可先使用上方「開啟 LINE 分享」或「複製文字」。', 'error');
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = '🚀 官方帳號自動推播至群組（方案二）';
+        }
+    }
 };
 
 window.switchServiceTeamDistrict = function(districtName) {
@@ -2570,6 +2708,45 @@ window.switchServiceTeamDistrict = function(districtName) {
 };
 
 </script>
+
+<!-- 💬 LINE 提醒預覽與發送彈出視窗 -->
+<div id="modal-line-notify" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4" onclick="if(event.target === this) window.closeLineNotifyModal()">
+  <div class="bg-white rounded-3xl shadow-xl border border-slate-100 max-w-lg w-full overflow-hidden">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/70">
+      <div>
+        <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+          <span>💬</span> LINE 服事提醒發送
+        </h3>
+        <p id="line-modal-subtitle" class="text-xs text-slate-400 mt-0.5"></p>
+      </div>
+      <button type="button" onclick="window.closeLineNotifyModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none px-2 py-1 cursor-pointer">&times;</button>
+    </div>
+
+    <div class="p-6 space-y-4">
+      <div>
+        <label for="line-message-textarea" class="block text-xs font-semibold text-slate-500 mb-1.5">提醒訊息內容（發送前可直接自由微調）</label>
+        <textarea id="line-message-textarea" rows="9" class="w-full border border-slate-200 rounded-2xl p-3.5 text-sm text-slate-700 bg-slate-50/60 focus:outline-none focus:border-pink-500 focus:bg-white leading-relaxed"></textarea>
+      </div>
+
+      <div id="line-modal-status" class="hidden text-xs rounded-xl px-3 py-2"></div>
+
+      <div class="space-y-2.5 pt-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" onclick="window.openLineShare()" class="w-full bg-[#06C755] hover:bg-[#05b04b] text-white py-2.5 px-4 rounded-xl text-sm font-semibold shadow-sm transition-colors cursor-pointer">
+            🟢 開啟 LINE 分享到群組
+          </button>
+          <button type="button" onclick="window.copyLineMessage()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 px-4 rounded-xl text-sm font-semibold transition-colors cursor-pointer">
+            📋 複製提醒文字
+          </button>
+        </div>
+
+        <button type="button" id="btn-line-official-push" onclick="window.sendLineOfficialPush()" class="w-full bg-[#e62e8a] hover:bg-[#c91a73] text-white py-2.5 px-4 rounded-xl text-sm font-semibold shadow-sm transition-colors cursor-pointer">
+          🚀 官方帳號自動推播至群組（方案二）
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
 
 </body>
 </html>
