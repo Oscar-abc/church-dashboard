@@ -559,13 +559,54 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="event-date" class="block text-xs font-semibold text-slate-600 mb-1.5">活動日期／時間</label>
-            <input type="text" id="event-date" placeholder="例如：2026/12/25 19:00" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500">
+            <label for="event-date-picker" class="block text-xs font-semibold text-slate-600 mb-1.5">活動日期</label>
+            <input type="date" id="event-date-picker" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500 cursor-pointer">
           </div>
           <div>
-            <label for="event-location" class="block text-xs font-semibold text-slate-600 mb-1.5">活動地點（選填）</label>
-            <input type="text" id="event-location" placeholder="例如：台中行道會 主堂" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500">
+            <label for="event-time-select" class="block text-xs font-semibold text-slate-600 mb-1.5">活動時間</label>
+            <select id="event-time-select" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500 cursor-pointer">
+              <option value="">不指定時間（僅顯示日期）</option>
+              <option value="06:00">06:00</option>
+              <option value="06:30">06:30</option>
+              <option value="07:00">07:00</option>
+              <option value="07:30">07:30</option>
+              <option value="08:00">08:00</option>
+              <option value="08:30">08:30</option>
+              <option value="09:00">09:00</option>
+              <option value="09:30">09:30</option>
+              <option value="10:00">10:00</option>
+              <option value="10:30">10:30</option>
+              <option value="11:00">11:00</option>
+              <option value="11:30">11:30</option>
+              <option value="12:00">12:00</option>
+              <option value="12:30">12:30</option>
+              <option value="13:00">13:00</option>
+              <option value="13:30">13:30</option>
+              <option value="14:00">14:00</option>
+              <option value="14:30">14:30</option>
+              <option value="15:00">15:00</option>
+              <option value="15:30">15:30</option>
+              <option value="16:00">16:00</option>
+              <option value="16:30">16:30</option>
+              <option value="17:00">17:00</option>
+              <option value="17:30">17:30</option>
+              <option value="18:00">18:00</option>
+              <option value="18:30">18:30</option>
+              <option value="19:00">19:00</option>
+              <option value="19:30">19:30</option>
+              <option value="20:00">20:00</option>
+              <option value="20:30">20:30</option>
+              <option value="21:00">21:00</option>
+              <option value="21:30">21:30</option>
+              <option value="22:00">22:00</option>
+              <option value="22:30">22:30</option>
+            </select>
           </div>
+        </div>
+
+        <div>
+          <label for="event-location" class="block text-xs font-semibold text-slate-600 mb-1.5">活動地點（選填）</label>
+          <input type="text" id="event-location" placeholder="例如：台中行道會 主堂" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500">
         </div>
 
         <div>
@@ -3985,13 +4026,56 @@ window.resetDistrictEventForm = function() {
     if (cancelBtn) cancelBtn.classList.add('hidden');
 };
 
+window.formatEventDateDisplay = function(rawDate, rawTime) {
+    if (!rawDate && !rawTime) return '';
+    let datePart = '';
+    if (rawDate) {
+        const parts = rawDate.split('-').map(Number);
+        if (parts.length === 3 && !parts.some(isNaN)) {
+            const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+            const dayNames = ['日', '一', '二', '三', '四', '五', '六'];
+            datePart = `${rawDate.replace(/-/g, '/')}（${dayNames[dt.getDay()]}）`;
+        } else {
+            datePart = rawDate.replace(/-/g, '/');
+        }
+    }
+    if (datePart && rawTime) return `${datePart} ${rawTime}`;
+    return datePart || rawTime;
+};
+
 window.editDistrictEvent = function(docId) {
     const ev = (window.districtEventsCache || []).find((x) => x.id === docId);
     if (!ev) return;
 
     document.getElementById('event-edit-id').value = ev.id;
     document.getElementById('event-title').value = ev.title || '';
-    document.getElementById('event-date').value = ev.eventDate || '';
+
+    let rawDate = ev.rawDate || '';
+    let rawTime = ev.rawTime || '';
+    if (!rawDate && ev.eventDate) {
+        const mDate = String(ev.eventDate).match(/(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
+        if (mDate) {
+            rawDate = `${mDate[1]}-${String(mDate[2]).padStart(2, '0')}-${String(mDate[3]).padStart(2, '0')}`;
+        }
+    }
+    if (!rawTime && ev.eventDate) {
+        const mTime = String(ev.eventDate).match(/(\d{2}:\d{2})/);
+        if (mTime) rawTime = mTime[1];
+    }
+
+    const dateEl = document.getElementById('event-date-picker');
+    const timeEl = document.getElementById('event-time-select');
+    if (dateEl) dateEl.value = rawDate;
+    if (timeEl) {
+        if (rawTime && !Array.from(timeEl.options).some((o) => o.value === rawTime)) {
+            const opt = document.createElement('option');
+            opt.value = rawTime;
+            opt.textContent = rawTime;
+            timeEl.appendChild(opt);
+        }
+        timeEl.value = rawTime;
+    }
+
     document.getElementById('event-location').value = ev.location || '';
     document.getElementById('event-description').value = ev.description || '';
     document.getElementById('event-link').value = ev.link || '';
@@ -4014,7 +4098,9 @@ window.submitDistrictEvent = async function(e) {
     const district = window.currentEditingEventDistrict || '成人牧區';
     const editId = document.getElementById('event-edit-id')?.value?.trim() || '';
     const title = document.getElementById('event-title')?.value?.trim() || '';
-    const eventDate = document.getElementById('event-date')?.value?.trim() || '';
+    const rawDate = document.getElementById('event-date-picker')?.value?.trim() || '';
+    const rawTime = document.getElementById('event-time-select')?.value?.trim() || '';
+    const eventDate = window.formatEventDateDisplay(rawDate, rawTime);
     const location = document.getElementById('event-location')?.value?.trim() || '';
     const description = document.getElementById('event-description')?.value?.trim() || '';
     const link = document.getElementById('event-link')?.value?.trim() || '';
@@ -4038,6 +4124,8 @@ window.submitDistrictEvent = async function(e) {
             await col.doc(editId).set({
                 district,
                 title,
+                rawDate,
+                rawTime,
                 eventDate,
                 location,
                 description,
@@ -4051,6 +4139,8 @@ window.submitDistrictEvent = async function(e) {
             await col.add({
                 district,
                 title,
+                rawDate,
+                rawTime,
                 eventDate,
                 location,
                 description,
