@@ -125,7 +125,7 @@
 <button type="button" onclick="window.currentDistrict='兒童牧區'; refreshServiceScheduleHeader('兒童牧區'); switchView('view-service-schedule')" class="w-full text-left block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-b-md focus:outline-none">服事表</button>
         </div>
       </div>
-<a href="#" class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">禱告會</a>
+<a href="#" id="btn-prayer" class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">禱告會</a>
 <a href="#" id="btn-calendar" class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">📅 行事曆</a>
     </nav>
 
@@ -250,33 +250,17 @@
                         <h3 class="font-bold text-lg flex items-center text-slate-800">
                             <span class="mr-2 text-xl">🙏</span> 今日守望代禱牆
                         </h3>
+                        <span id="home-prayer-count-badge" class="text-[11px] bg-pink-50 text-pink-600 px-2.5 py-0.5 rounded-full font-semibold">同步中</span>
                     </div>
 
-                    <div class="space-y-4">
-                        <div class="bg-slate-50 p-3.5 rounded-2xl relative">
-                            <div class="flex justify-between items-center mb-1">
-                                <span class="text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded font-semibold scale-90 origin-left">緊急代禱</span>
-                                <span class="text-[11px] text-slate-400">2小時前</span>
-                            </div>
-                            <p class="text-xs text-slate-600 leading-relaxed">
-                                <span class="text-orange-600 font-semibold">【大衛小組】</span>為成人牧區建國弟兄下週的手術順利與身體復原禱告，求神保守。
-                            </p>
-                        </div>
-
-                        <div class="bg-slate-50 p-3.5 rounded-2xl">
-                            <div class="flex justify-between items-center mb-1">
-                                <span class="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded font-semibold scale-90 origin-left">事工代禱</span>
-                                <span class="text-[11px] text-slate-400">今天上午</span>
-                            </div>
-                            <p class="text-xs text-slate-600 leading-relaxed">
-                                <span class="text-purple-600 font-semibold">【喜樂小組】</span>為暑期兒童聖經營的同工招募與教案籌備守護...
-                            </p>
-                        </div>
+                    <div id="home-prayer-wall-list" class="space-y-3.5 max-h-[380px] overflow-y-auto pr-1">
+                        <div class="text-center text-xs text-slate-400 py-8">正在從雲端載入今日代禱事項...</div>
                     </div>
                 </div>
 
-                <div class="text-right text-xs text-slate-400 mt-4 flex items-center justify-end space-x-1">
-                    <span>✨ 晨禱同工已同步</span>
+                <div class="text-right text-xs text-slate-400 mt-4 pt-3 border-t border-slate-50 flex items-center justify-between">
+                    <button type="button" onclick="window.openPrayerAdminView()" class="text-slate-400 hover:text-pink-600 transition-colors cursor-pointer">⚙️ 後台管理</button>
+                    <span id="home-prayer-sync-label">✨ 晨禱同工已同步</span>
                 </div>
             </div>
 
@@ -437,6 +421,99 @@
         </div>
 
     </main>
+
+<main id="view-prayer-wall" class="max-w-7xl mx-auto p-4 md:p-6 hidden">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+    <div>
+      <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+        <span>🙏</span> 禱告會・代禱事項管理後台
+      </h2>
+      <p class="text-xs text-slate-400 mt-1">在此新增、編輯或上下架代禱事項，設定為「前台顯示」的項目會即時同步到首頁「今日守望代禱牆」。</p>
+    </div>
+    <button type="button" onclick="window.returnToHomeFromPrayer()" class="self-start sm:self-auto bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition-colors cursor-pointer">
+      👀 返回首頁看前台顯示
+    </button>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- 左側：手動填寫／編輯代禱事項表單 -->
+    <div class="lg:col-span-5 bg-white rounded-3xl p-6 shadow-sm border border-slate-100 h-fit">
+      <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+        <h3 id="prayer-form-heading" class="font-bold text-base text-slate-800 flex items-center gap-1.5">
+          <span>✍️</span> 新增代禱事項
+        </h3>
+        <button type="button" id="btn-cancel-prayer-edit" onclick="window.resetPrayerForm()" class="hidden text-xs text-slate-400 hover:text-slate-600 cursor-pointer">取消編輯</button>
+      </div>
+
+      <form id="form-prayer-request" onsubmit="window.submitPrayerRequest(event)" class="space-y-4">
+        <input type="hidden" id="prayer-edit-id" value="">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="prayer-category" class="block text-xs font-semibold text-slate-600 mb-1.5">代禱分類</label>
+            <select id="prayer-category" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500">
+              <option value="緊急代禱">緊急代禱</option>
+              <option value="事工代禱">事工代禱</option>
+              <option value="醫治平安">醫治平安</option>
+              <option value="家庭職場">家庭職場</option>
+              <option value="感恩見證">感恩見證</option>
+            </select>
+          </div>
+          <div>
+            <label for="prayer-group" class="block text-xs font-semibold text-slate-600 mb-1.5">所屬小組／牧區（選填）</label>
+            <input type="text" id="prayer-group" placeholder="例如：大衛小組、青年牧區" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500">
+          </div>
+        </div>
+
+        <div>
+          <label for="prayer-content" class="block text-xs font-semibold text-slate-600 mb-1.5">代禱事項內容 <span class="text-red-500">*</span></label>
+          <textarea id="prayer-content" rows="5" required placeholder="請輸入代禱對象與代禱事項內容..." class="w-full border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500 leading-relaxed"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 pt-1">
+          <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+            <input type="checkbox" id="prayer-visible" checked class="w-4 h-4 rounded accent-[#e62e8a]">
+            <span>顯示於首頁前台代禱牆</span>
+          </label>
+          <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+            <input type="checkbox" id="prayer-pinned" class="w-4 h-4 rounded accent-[#e62e8a]">
+            <span>📌 置頂顯示</span>
+          </label>
+        </div>
+
+        <div class="pt-2 flex items-center gap-2">
+          <button type="submit" id="btn-submit-prayer" class="flex-1 bg-[#e62e8a] hover:bg-[#c92477] text-white py-2.5 px-4 rounded-xl text-sm font-semibold shadow-sm transition-colors cursor-pointer">
+            💾 儲存並發布至前台
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 右側：代禱事項後台管理清單 -->
+    <div class="lg:col-span-7 bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <h3 class="font-bold text-base text-slate-800">📋 代禱事項管理列表</h3>
+          <span id="prayer-admin-summary" class="text-xs bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full font-medium">載入中...</span>
+        </div>
+        <select id="prayer-admin-filter" onchange="window.renderPrayerAdminList()" class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:border-pink-500 cursor-pointer">
+          <option value="all">全部代禱</option>
+          <option value="visible">僅看前台顯示中</option>
+          <option value="hidden">僅看已隱藏</option>
+          <option value="緊急代禱">分類：緊急代禱</option>
+          <option value="事工代禱">分類：事工代禱</option>
+          <option value="醫治平安">分類：醫治平安</option>
+          <option value="家庭職場">分類：家庭職場</option>
+          <option value="感恩見證">分類：感恩見證</option>
+        </select>
+      </div>
+
+      <div id="prayer-admin-list" class="space-y-3">
+        <div class="text-center text-xs text-slate-400 py-12">正在從雲端讀取所有代禱事項...</div>
+      </div>
+    </div>
+  </div>
+</main>
 
 <main id="view-service-schedule" class="max-w-7xl mx-auto p-6 hidden">
   
@@ -1050,6 +1127,9 @@ document.addEventListener('DOMContentLoaded', function() {
         if (typeof window.loadHomeWeeklySchedule === 'function') {
             window.loadHomeWeeklySchedule({ autoDetectDistrict: true });
         }
+        if (typeof window.loadHomePrayerWall === 'function') {
+            window.loadHomePrayerWall();
+        }
         if (typeof window.activateServiceScheduleListeners === 'function') {
             // 開機預設先去幫目前主牧區（如成人牧區）把資料抓回來擺好！
             window.activateServiceScheduleListeners(window.currentDistrict || '成人牧區');
@@ -1142,19 +1222,25 @@ function switchView(viewId) {
   // 🔌 新增：抓取獨立服事表分頁的大樓
   const serviceSchedule = document.getElementById('view-service-schedule');
   const serviceTeamView = document.getElementById('service-team-view');
+  const prayerWallView = document.getElementById('view-prayer-wall');
 
   if (home) home.classList.add('hidden');
   if (member) member.classList.add('hidden');
   if (calendar) calendar.classList.add('hidden');
-  // 🔌 新增：切換頁面時，先把服事表與服事團隊也隱藏起來
+  // 🔌 新增：切換頁面時，先把服事表、服事團隊與代禱後台也隱藏起來
   if (serviceSchedule) serviceSchedule.classList.add('hidden');
   if (serviceTeamView) serviceTeamView.classList.add('hidden');
+  if (prayerWallView) prayerWallView.classList.add('hidden');
 
   const target = document.getElementById(viewId);
   if (target) target.classList.remove('hidden');
 
-  if (viewId === 'view-home' && typeof window.loadHomeWeeklySchedule === 'function') {
-    window.loadHomeWeeklySchedule();
+  if (viewId === 'view-home') {
+    if (typeof window.loadHomeWeeklySchedule === 'function') window.loadHomeWeeklySchedule();
+    if (typeof window.loadHomePrayerWall === 'function') window.loadHomePrayerWall();
+  }
+  if (viewId === 'view-prayer-wall' && typeof window.loadPrayerAdminList === 'function') {
+    window.loadPrayerAdminList();
   }
 }
 
@@ -1264,6 +1350,16 @@ document.querySelectorAll('.sub-service-team').forEach(link => {
         if (menu) menu.classList.add('hidden');
     });
 });
+
+    // 點擊「禱告會」➔ 進入代禱事項管理後台
+    const btnPrayer = document.getElementById('btn-prayer');
+    if (btnPrayer) {
+      btnPrayer.addEventListener('click', function(e) {
+        e.preventDefault();
+        switchView('view-prayer-wall');
+        if (typeof window.syncMobileNavUI === 'function') window.syncMobileNavUI('prayer');
+      });
+    }
 
     // 點擊「行事曆」
     const btnCalendar = document.getElementById('btn-calendar');
@@ -2314,7 +2410,7 @@ window.selectMobileMainTab = function(tabKey) {
     }
     if (tabKey === 'prayer') {
         window.syncMobileNavUI('prayer');
-        alert('禱告會專屬頁面尚未建置，之後有需要隨時可以擴充！');
+        switchView('view-prayer-wall');
         return;
     }
 
@@ -2654,6 +2750,356 @@ window.sendLineOfficialPush = async function() {
             btn.disabled = false;
             btn.textContent = '🚀 官方帳號自動推播至群組（方案二）';
         }
+    }
+};
+
+// =================================================================
+// 🙏 今日守望代禱牆：後台手動填寫／上下架／編輯／刪除 ＋ 首頁前台即時同步
+// =================================================================
+window.prayerRequestsCache = [];
+
+window.PRAYER_CATEGORY_STYLES = {
+    '緊急代禱': { badge: 'bg-orange-100 text-orange-700', groupText: 'text-orange-600' },
+    '事工代禱': { badge: 'bg-purple-100 text-purple-700', groupText: 'text-purple-600' },
+    '醫治平安': { badge: 'bg-emerald-100 text-emerald-700', groupText: 'text-emerald-600' },
+    '家庭職場': { badge: 'bg-sky-100 text-sky-700', groupText: 'text-sky-600' },
+    '感恩見證': { badge: 'bg-pink-100 text-pink-700', groupText: 'text-pink-600' }
+};
+
+window.escapeHtmlText = function(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+};
+
+window.formatPrayerRelativeTime = function(ts) {
+    if (!ts) return '剛剛';
+    const dt = typeof ts.toDate === 'function' ? ts.toDate() : new Date(ts);
+    if (isNaN(dt.getTime())) return '剛剛';
+
+    const diffMs = Date.now() - dt.getTime();
+    const diffMin = Math.floor(diffMs / 60000);
+    if (diffMin < 1) return '剛剛';
+    if (diffMin < 60) return `${diffMin} 分鐘前`;
+    const diffHr = Math.floor(diffMin / 60);
+    if (diffHr < 24) return `${diffHr} 小時前`;
+
+    const mm = String(dt.getMonth() + 1).padStart(2, '0');
+    const dd = String(dt.getDate()).padStart(2, '0');
+    const hh = String(dt.getHours()).padStart(2, '0');
+    const mi = String(dt.getMinutes()).padStart(2, '0');
+    return `${mm}/${dd} ${hh}:${mi}`;
+};
+
+window.sortPrayerItems = function(items) {
+    return [...items].sort((a, b) => {
+        if (Boolean(b.pinned) !== Boolean(a.pinned)) {
+            return b.pinned ? 1 : -1;
+        }
+        const ta = a.createdAt && typeof a.createdAt.toMillis === 'function' ? a.createdAt.toMillis() : (a.createdAtMs || 0);
+        const tb = b.createdAt && typeof b.createdAt.toMillis === 'function' ? b.createdAt.toMillis() : (b.createdAtMs || 0);
+        return tb - ta;
+    });
+};
+
+window.openPrayerAdminView = function() {
+    document.querySelectorAll('.nav-tab').forEach((t) => {
+        t.classList.remove('bg-[#e62e8a]', 'text-white');
+        t.classList.add('text-slate-700', 'hover:text-slate-900');
+    });
+    const btnPrayer = document.getElementById('btn-prayer');
+    if (btnPrayer) {
+        btnPrayer.classList.remove('text-slate-700', 'hover:text-slate-900');
+        btnPrayer.classList.add('bg-[#e62e8a]', 'text-white');
+    }
+    if (typeof window.syncMobileNavUI === 'function') window.syncMobileNavUI('prayer');
+    switchView('view-prayer-wall');
+};
+
+window.returnToHomeFromPrayer = function() {
+    document.querySelectorAll('.nav-tab').forEach((t) => {
+        t.classList.remove('bg-[#e62e8a]', 'text-white');
+        t.classList.add('text-slate-700', 'hover:text-slate-900');
+    });
+    const btnHome = document.getElementById('btn-home');
+    if (btnHome) {
+        btnHome.classList.remove('text-slate-700', 'hover:text-slate-900');
+        btnHome.classList.add('bg-[#e62e8a]', 'text-white');
+    }
+    if (typeof window.syncMobileNavUI === 'function') window.syncMobileNavUI('home');
+    switchView('view-home');
+};
+
+window.fetchAllPrayerRequests = async function() {
+    const snap = await firebase.firestore().collection('prayer_requests').get();
+    const list = [];
+    snap.forEach((doc) => {
+        list.push({ id: doc.id, ...doc.data() });
+    });
+    window.prayerRequestsCache = window.sortPrayerItems(list);
+    return window.prayerRequestsCache;
+};
+
+window.loadHomePrayerWall = async function() {
+    const listEl = document.getElementById('home-prayer-wall-list');
+    const badgeEl = document.getElementById('home-prayer-count-badge');
+    const syncEl = document.getElementById('home-prayer-sync-label');
+    if (!listEl) return;
+
+    try {
+        const allItems = await window.fetchAllPrayerRequests();
+        const visibleItems = allItems.filter((item) => item.visible !== false);
+
+        if (badgeEl) badgeEl.textContent = `共 ${visibleItems.length} 則`;
+        if (syncEl) syncEl.textContent = `✨ 晨禱同工已同步`;
+
+        if (!visibleItems.length) {
+            listEl.innerHTML = `
+                <div class="text-center py-8 bg-slate-50/70 rounded-2xl border border-dashed border-slate-200 px-4">
+                    <p class="text-sm font-medium text-slate-600 mb-1">目前尚未發布代禱事項</p>
+                    <p class="text-xs text-slate-400 mb-3">可至「禱告會」後台填寫代禱事項，發布後會自動顯示於此</p>
+                    <button type="button" onclick="window.openPrayerAdminView()" class="bg-white hover:bg-pink-50 text-pink-600 border border-pink-200 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer">
+                        前往填寫代禱 ➔
+                    </button>
+                </div>
+            `;
+            return;
+        }
+
+        listEl.innerHTML = visibleItems.map((item) => {
+            const cat = item.category || '緊急代禱';
+            const style = window.PRAYER_CATEGORY_STYLES[cat] || window.PRAYER_CATEGORY_STYLES['緊急代禱'];
+            const timeStr = window.formatPrayerRelativeTime(item.createdAt || item.createdAtMs);
+            const groupPrefix = item.group
+                ? `<span class="${style.groupText} font-semibold">【${window.escapeHtmlText(item.group)}】</span>`
+                : '';
+            const pinBadge = item.pinned ? '<span class="text-[11px] mr-1" title="置頂代禱">📌</span>' : '';
+            const safeContent = window.escapeHtmlText(item.content).replace(/\n/g, '<br>');
+
+            return `
+                <div class="bg-slate-50 p-3.5 rounded-2xl relative border border-slate-100/80">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <div class="flex items-center">
+                            ${pinBadge}
+                            <span class="text-xs ${style.badge} px-2 py-0.5 rounded font-semibold scale-90 origin-left">${window.escapeHtmlText(cat)}</span>
+                        </div>
+                        <span class="text-[11px] text-slate-400">${timeStr}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed break-words">
+                        ${groupPrefix}${safeContent}
+                    </p>
+                </div>
+            `;
+        }).join('');
+    } catch (err) {
+        console.error('載入首頁代禱牆失敗:', err);
+        if (badgeEl) badgeEl.textContent = '載入失敗';
+        listEl.innerHTML = '<div class="text-center text-xs text-red-500 py-6">載入代禱事項失敗，請重新整理再試。</div>';
+    }
+};
+
+window.loadPrayerAdminList = async function() {
+    const listEl = document.getElementById('prayer-admin-list');
+    if (!listEl) return;
+    listEl.innerHTML = '<div class="text-center text-xs text-slate-400 py-10">正在同步雲端代禱資料...</div>';
+
+    try {
+        await window.fetchAllPrayerRequests();
+        window.renderPrayerAdminList();
+    } catch (err) {
+        console.error('讀取後台代禱列表失敗:', err);
+        listEl.innerHTML = '<div class="text-center text-xs text-red-500 py-10">讀取失敗，請檢查網路或資料庫權限。</div>';
+    }
+};
+
+window.renderPrayerAdminList = function() {
+    const listEl = document.getElementById('prayer-admin-list');
+    const summaryEl = document.getElementById('prayer-admin-summary');
+    const filterVal = document.getElementById('prayer-admin-filter')?.value || 'all';
+    if (!listEl) return;
+
+    const allItems = window.prayerRequestsCache || [];
+    const visibleCount = allItems.filter((i) => i.visible !== false).length;
+    if (summaryEl) {
+        summaryEl.textContent = `共 ${allItems.length} 則（前台顯示 ${visibleCount} 則）`;
+    }
+
+    const filtered = allItems.filter((item) => {
+        if (filterVal === 'all') return true;
+        if (filterVal === 'visible') return item.visible !== false;
+        if (filterVal === 'hidden') return item.visible === false;
+        return item.category === filterVal;
+    });
+
+    if (!filtered.length) {
+        listEl.innerHTML = '<div class="text-center text-xs text-slate-400 py-12 bg-slate-50/60 rounded-2xl border border-dashed border-slate-200">目前沒有符合條件的代禱事項，請從左側表單新增。</div>';
+        return;
+    }
+
+    listEl.innerHTML = filtered.map((item) => {
+        const cat = item.category || '緊急代禱';
+        const style = window.PRAYER_CATEGORY_STYLES[cat] || window.PRAYER_CATEGORY_STYLES['緊急代禱'];
+        const isVisible = item.visible !== false;
+        const timeStr = window.formatPrayerRelativeTime(item.createdAt || item.createdAtMs);
+        const groupPrefix = item.group
+            ? `<span class="${style.groupText} font-semibold">【${window.escapeHtmlText(item.group)}】</span>`
+            : '';
+        const safeContent = window.escapeHtmlText(item.content).replace(/\n/g, '<br>');
+
+        const visibilityBtn = isVisible
+            ? `<button type="button" onclick="window.togglePrayerVisibility('${item.id}', true)" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer">👁️ 前台顯示中</button>`
+            : `<button type="button" onclick="window.togglePrayerVisibility('${item.id}', false)" class="bg-slate-100 hover:bg-slate-200 text-slate-500 border border-slate-200 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer">🙈 已隱藏</button>`;
+
+        return `
+            <div class="p-4 rounded-2xl border ${isVisible ? 'bg-slate-50/80 border-slate-200/80' : 'bg-slate-50/40 border-dashed border-slate-200 opacity-75'}">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-1.5">
+                        ${item.pinned ? '<span class="text-xs" title="置頂">📌</span>' : ''}
+                        <span class="text-xs ${style.badge} px-2 py-0.5 rounded font-semibold">${window.escapeHtmlText(cat)}</span>
+                        <span class="text-[11px] text-slate-400">${timeStr}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        ${visibilityBtn}
+                        <button type="button" onclick="window.editPrayerRequest('${item.id}')" class="bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer">✏️ 編輯</button>
+                        <button type="button" onclick="window.deletePrayerRequest('${item.id}')" class="bg-white hover:bg-red-50 text-red-500 border border-red-200 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer">🗑️ 刪除</button>
+                    </div>
+                </div>
+                <p class="text-sm text-slate-700 leading-relaxed break-words">
+                    ${groupPrefix}${safeContent}
+                </p>
+            </div>
+        `;
+    }).join('');
+};
+
+window.resetPrayerForm = function() {
+    document.getElementById('form-prayer-request')?.reset();
+    const editIdEl = document.getElementById('prayer-edit-id');
+    const headingEl = document.getElementById('prayer-form-heading');
+    const submitBtn = document.getElementById('btn-submit-prayer');
+    const cancelBtn = document.getElementById('btn-cancel-prayer-edit');
+    const visibleEl = document.getElementById('prayer-visible');
+
+    if (editIdEl) editIdEl.value = '';
+    if (visibleEl) visibleEl.checked = true;
+    if (headingEl) headingEl.innerHTML = '<span>✍️</span> 新增代禱事項';
+    if (submitBtn) submitBtn.textContent = '💾 儲存並發布至前台';
+    if (cancelBtn) cancelBtn.classList.add('hidden');
+};
+
+window.editPrayerRequest = function(docId) {
+    const item = (window.prayerRequestsCache || []).find((p) => p.id === docId);
+    if (!item) return;
+
+    document.getElementById('prayer-edit-id').value = item.id;
+    document.getElementById('prayer-category').value = item.category || '緊急代禱';
+    document.getElementById('prayer-group').value = item.group || '';
+    document.getElementById('prayer-content').value = item.content || '';
+    document.getElementById('prayer-visible').checked = item.visible !== false;
+    document.getElementById('prayer-pinned').checked = Boolean(item.pinned);
+
+    const headingEl = document.getElementById('prayer-form-heading');
+    const submitBtn = document.getElementById('btn-submit-prayer');
+    const cancelBtn = document.getElementById('btn-cancel-prayer-edit');
+    if (headingEl) headingEl.innerHTML = '<span>✏️</span> 編輯代禱事項';
+    if (submitBtn) submitBtn.textContent = '💾 更新代禱事項';
+    if (cancelBtn) cancelBtn.classList.remove('hidden');
+
+    document.getElementById('prayer-content')?.focus();
+};
+
+window.submitPrayerRequest = async function(e) {
+    if (e) e.preventDefault();
+
+    const editId = document.getElementById('prayer-edit-id')?.value?.trim() || '';
+    const category = document.getElementById('prayer-category')?.value || '緊急代禱';
+    const group = document.getElementById('prayer-group')?.value?.trim() || '';
+    const content = document.getElementById('prayer-content')?.value?.trim() || '';
+    const visible = Boolean(document.getElementById('prayer-visible')?.checked);
+    const pinned = Boolean(document.getElementById('prayer-pinned')?.checked);
+    const submitBtn = document.getElementById('btn-submit-prayer');
+
+    if (!content) {
+        alert('請填寫代禱事項內容！');
+        return;
+    }
+
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = '⏳ 儲存中...';
+    }
+
+    try {
+        const col = firebase.firestore().collection('prayer_requests');
+        if (editId) {
+            await col.doc(editId).set({
+                category,
+                group,
+                content,
+                visible,
+                pinned,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+            alert('✅ 代禱事項已更新並同步至前台！');
+        } else {
+            await col.add({
+                category,
+                group,
+                content,
+                visible,
+                pinned,
+                createdAtMs: Date.now(),
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            alert('✅ 新代禱事項已儲存並發布！');
+        }
+
+        window.resetPrayerForm();
+        await window.loadPrayerAdminList();
+        window.loadHomePrayerWall();
+    } catch (err) {
+        console.error('儲存代禱事項失敗:', err);
+        alert('儲存失敗，請檢查網路或資料庫權限。');
+    } finally {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = document.getElementById('prayer-edit-id')?.value ? '💾 更新代禱事項' : '💾 儲存並發布至前台';
+        }
+    }
+};
+
+window.togglePrayerVisibility = async function(docId, currentVisible) {
+    if (!docId) return;
+    try {
+        await firebase.firestore().collection('prayer_requests').doc(docId).set({
+            visible: !currentVisible,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        await window.loadPrayerAdminList();
+        window.loadHomePrayerWall();
+    } catch (err) {
+        console.error('切換代禱前台顯示狀態失敗:', err);
+        alert('更新顯示狀態失敗，請再試一次。');
+    }
+};
+
+window.deletePrayerRequest = async function(docId) {
+    if (!docId) return;
+    if (!confirm('確定要刪除這則代禱事項嗎？刪除後首頁前台也會同步移除。')) return;
+    try {
+        await firebase.firestore().collection('prayer_requests').doc(docId).delete();
+        if (document.getElementById('prayer-edit-id')?.value === docId) {
+            window.resetPrayerForm();
+        }
+        await window.loadPrayerAdminList();
+        window.loadHomePrayerWall();
+    } catch (err) {
+        console.error('刪除代禱事項失敗:', err);
+        alert('刪除失敗，請檢查網路。');
     }
 };
 
