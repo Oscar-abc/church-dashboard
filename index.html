@@ -10,6 +10,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
   <!-- ==================================================== -->
   <!-- 🖨️ 報表專用：列印最佳化樣式（只印大表、精準塞滿單一頁面） -->
@@ -552,8 +553,8 @@
       <p class="text-xs text-slate-400 mt-1">點選牧區進行現場聚會點名，即時累計出席人數並永久留存歷次聚會紀錄。</p>
     </div>
     <div class="flex items-center flex-wrap gap-2">
-      <button type="button" data-att-district="青年牧區" onclick="window.switchAttendanceDistrict('青年牧區')" class="att-district-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#e62e8a] text-white shadow-xs transition-colors cursor-pointer">青年牧區</button>
       <button type="button" data-att-district="成人牧區" onclick="window.switchAttendanceDistrict('成人牧區')" class="att-district-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer">成人牧區</button>
+      <button type="button" data-att-district="青年牧區" onclick="window.switchAttendanceDistrict('青年牧區')" class="att-district-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#e62e8a] text-white shadow-xs transition-colors cursor-pointer">青年牧區</button>
       <button type="button" data-att-district="兒童牧區" onclick="window.switchAttendanceDistrict('兒童牧區')" class="att-district-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer">兒童牧區</button>
     </div>
   </div>
@@ -564,9 +565,15 @@
       <button type="button" id="tab-att-checkin" onclick="window.switchAttendanceSubTab('checkin')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white shadow-sm transition-colors cursor-pointer">✅ 聚會點名表單</button>
       <button type="button" id="tab-att-history" onclick="window.switchAttendanceSubTab('history')" class="px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer">📊 歷史點名紀錄</button>
     </div>
-    <button type="button" onclick="window.openAttendanceRosterEditor()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer">
-      ⚙️ 編輯此牧區點名名單
-    </button>
+    <div class="flex items-center flex-wrap gap-2">
+      <input type="file" id="att-excel-file-input" accept=".xlsx,.xls,.csv" onchange="window.handleAttendanceExcelFile(this)" class="hidden">
+      <button type="button" onclick="document.getElementById('att-excel-file-input').click()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer">
+        📥 匯入 Excel
+      </button>
+      <button type="button" onclick="window.openAttendanceRosterEditor()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer">
+        ⚙️ 編輯此牧區點名名單
+      </button>
+    </div>
   </div>
 
   <!-- 頁籤 A：現場聚會點名表單 -->
@@ -663,6 +670,34 @@
     </div>
   </div>
 </main>
+
+<!-- 📥 Excel 匯入點名名單預覽確認彈出視窗 -->
+<div id="modal-att-excel-preview" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4" onclick="if(event.target === this) window.closeAttendanceExcelPreview()">
+  <div class="bg-white rounded-3xl shadow-xl border border-slate-100 max-w-md w-full overflow-hidden">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-emerald-50/70">
+      <div>
+        <h3 id="att-excel-preview-title" class="font-bold text-slate-800 text-base">📥 Excel 匯入名單預覽</h3>
+        <p id="att-excel-preview-subtitle" class="text-xs text-slate-500 mt-0.5">請確認辨識出的姓名無誤（也可直接手動微調）</p>
+      </div>
+      <button type="button" onclick="window.closeAttendanceExcelPreview()" class="text-slate-400 hover:text-slate-600 text-xl leading-none px-2 py-1 cursor-pointer">&times;</button>
+    </div>
+    <div class="p-6 space-y-4">
+      <textarea id="att-excel-preview-textarea" rows="11" class="w-full border border-slate-200 rounded-2xl p-3.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500 leading-relaxed"></textarea>
+      <div class="flex items-center justify-between text-xs text-slate-500">
+        <span id="att-excel-preview-count" class="font-semibold text-emerald-700">辨識到 0 位姓名</span>
+        <span>每行一位姓名</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" id="btn-att-excel-merge" onclick="window.confirmAttendanceExcelImport('merge')" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-3 rounded-xl text-xs font-bold shadow-sm transition-colors cursor-pointer">
+          ➕ 合併加入現有名單
+        </button>
+        <button type="button" id="btn-att-excel-replace" onclick="window.confirmAttendanceExcelImport('replace')" class="bg-[#e62e8a] hover:bg-[#c92477] text-white py-2.5 px-3 rounded-xl text-xs font-bold shadow-sm transition-colors cursor-pointer">
+          🔄 覆蓋取代現有名單
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- ⚙️ 編輯牧區點名名單彈出視窗 -->
 <div id="modal-att-roster-editor" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4" onclick="if(event.target === this) window.closeAttendanceRosterEditor()">
@@ -6564,6 +6599,165 @@ window.exportAttendanceHistoryCsv = function() {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+};
+
+window.extractNamesFromSheetRows = function(rows) {
+    if (!Array.isArray(rows) || !rows.length) return [];
+    const headerKeywords = ['姓名', '名字', '會友', '會友姓名', '成員', '同工', 'name'];
+    const skipWords = new Set(['姓名', '名字', '會友', '會友姓名', '成員', '同工', 'name', '編號', '序號', 'no', 'no.', 'id', '備註', '性別', '稱謂', '電話', '小組', '牧區', '職分']);
+
+    // 1. 嘗試在前 3 列找出包含「姓名／會友」關鍵字的欄位索引
+    let targetCol = -1;
+    let headerRowIdx = -1;
+    const scanLimit = Math.min(3, rows.length);
+    for (let r = 0; r < scanLimit; r++) {
+        const row = rows[r] || [];
+        for (let c = 0; c < row.length; c++) {
+            const cell = String(row[c] ?? '').trim().toLowerCase();
+            if (!cell) continue;
+            if (headerKeywords.some((kw) => cell.includes(kw))) {
+                targetCol = c;
+                headerRowIdx = r;
+                break;
+            }
+        }
+        if (targetCol !== -1) break;
+    }
+
+    // 2. 若沒有明確表頭，自動挑選第一個「非純數字」最多文字的欄位
+    if (targetCol === -1) {
+        const maxCols = Math.max(...rows.slice(0, 20).map((r) => (r ? r.length : 0)), 0);
+        let bestCol = 0;
+        let bestScore = -1;
+        for (let c = 0; c < maxCols; c++) {
+            let score = 0;
+            for (let r = 0; r < Math.min(rows.length, 30); r++) {
+                const val = String((rows[r] && rows[r][c]) ?? '').trim();
+                if (val && !/^\d+(\.\d+)?$/.test(val) && !skipWords.has(val.toLowerCase())) {
+                    score++;
+                }
+            }
+            if (score > bestScore) {
+                bestScore = score;
+                bestCol = c;
+            }
+        }
+        targetCol = bestCol;
+    }
+
+    const startRow = headerRowIdx !== -1 ? headerRowIdx + 1 : 0;
+    const names = [];
+    for (let r = startRow; r < rows.length; r++) {
+        const raw = String((rows[r] && rows[r][targetCol]) ?? '').trim();
+        if (!raw) continue;
+        if (skipWords.has(raw.toLowerCase())) continue;
+        if (/^\d+(\.\d+)?$/.test(raw)) continue;
+        names.push(raw);
+    }
+    return Array.from(new Set(names));
+};
+
+window.handleAttendanceExcelFile = function(inputEl) {
+    const file = inputEl?.files?.[0];
+    if (!file) return;
+
+    if (typeof XLSX === 'undefined') {
+        alert('Excel 解析元件尚未載入完成，請重新整理網頁後再試。');
+        inputEl.value = '';
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onerror = () => {
+        alert('讀取檔案失敗，請再試一次。');
+        inputEl.value = '';
+    };
+    reader.onload = (ev) => {
+        try {
+            const data = new Uint8Array(ev.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const firstSheetName = workbook.SheetNames[0];
+            if (!firstSheetName) {
+                alert('找不到工作表內容，請確認 Excel 檔案是否為空。');
+                return;
+            }
+            const sheet = workbook.Sheets[firstSheetName];
+            const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+            const names = window.extractNamesFromSheetRows(rows);
+
+            if (!names.length) {
+                alert('無法從這個檔案辨識出任何姓名，請確認 Excel 裡有「姓名」欄位或第一欄為名單。');
+                return;
+            }
+
+            const district = window.attendanceActiveDistrict || '青年牧區';
+            const modal = document.getElementById('modal-att-excel-preview');
+            const titleEl = document.getElementById('att-excel-preview-title');
+            const subEl = document.getElementById('att-excel-preview-subtitle');
+            const ta = document.getElementById('att-excel-preview-textarea');
+            const cntEl = document.getElementById('att-excel-preview-count');
+
+            if (titleEl) titleEl.textContent = `📥 匯入【${district}】點名名單`;
+            if (subEl) subEl.textContent = `來源檔案：${file.name}（工作表：${firstSheetName}）`;
+            if (ta) {
+                ta.value = names.join('\n');
+                ta.oninput = () => {
+                    const c = window.parseNameListText(ta.value).length;
+                    if (cntEl) cntEl.textContent = `辨識到 ${c} 位姓名`;
+                };
+            }
+            if (cntEl) cntEl.textContent = `辨識到 ${names.length} 位姓名`;
+            if (modal) modal.classList.remove('hidden');
+        } catch (err) {
+            console.error('解析 Excel 失敗:', err);
+            alert('解析 Excel 檔案失敗，請確認檔案格式為 .xlsx、.xls 或 .csv。');
+        } finally {
+            inputEl.value = '';
+        }
+    };
+    reader.readAsArrayBuffer(file);
+};
+
+window.closeAttendanceExcelPreview = function() {
+    document.getElementById('modal-att-excel-preview')?.classList.add('hidden');
+};
+
+window.confirmAttendanceExcelImport = async function(mode) {
+    const district = window.attendanceActiveDistrict || '青年牧區';
+    const ta = document.getElementById('att-excel-preview-textarea');
+    const importedNames = Array.from(new Set(window.parseNameListText(ta?.value || '')));
+    if (!importedNames.length) {
+        alert('名單不可為空！');
+        return;
+    }
+
+    const finalNames = mode === 'merge'
+        ? Array.from(new Set([...(window.attendanceCurrentRoster || []), ...importedNames]))
+        : importedNames;
+
+    const btnMerge = document.getElementById('btn-att-excel-merge');
+    const btnReplace = document.getElementById('btn-att-excel-replace');
+    if (btnMerge) btnMerge.disabled = true;
+    if (btnReplace) btnReplace.disabled = true;
+
+    try {
+        await firebase.firestore().collection('attendance_rosters').doc(district).set({
+            district,
+            names: finalNames,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        window.attendanceCurrentRoster = finalNames;
+        window.renderAttendanceRosterGrid();
+        window.closeAttendanceExcelPreview();
+        const modeText = mode === 'merge' ? '合併加入' : '覆蓋更新';
+        alert(`✅ 已成功從 Excel ${modeText}【${district}】點名名單（目前共 ${finalNames.length} 位）！`);
+    } catch (err) {
+        console.error('Excel 匯入儲存失敗:', err);
+        alert('儲存匯入名單失敗，請檢查網路或登入狀態。');
+    } finally {
+        if (btnMerge) btnMerge.disabled = false;
+        if (btnReplace) btnReplace.disabled = false;
+    }
 };
 
 window.openAttendanceRosterEditor = function() {
