@@ -1218,6 +1218,11 @@
 // ⚡️ 終極防禦：確保網頁所有 HTML 元件全部載入完畢後，才啟動按鈕監聽，徹底防止點擊失效！
 document.addEventListener('DOMContentLoaded', function() {
 // 🚀 網頁開機/重新整理終極防線：一開機就立刻讓服事表全自動硬接線，並回填目前牧區的雲端資料！
+    // 開機立刻將年度／季度下拉選單對齊當下日期
+    if (typeof window.initCurrentQuarterSelectors === 'function') {
+        window.initCurrentQuarterSelectors();
+    }
+
     setTimeout(() => {
         if (typeof window.loadHomeWeeklySchedule === 'function') {
             window.loadHomeWeeklySchedule({ autoDetectDistrict: true });
@@ -2113,18 +2118,42 @@ document.addEventListener('DOMContentLoaded', () => {
 // =================================================================
 // 📅 季度服事表：年度／季度下拉選單、動態生成日期、整表儲存與雲端回填
 // =================================================================
+window.getCurrentYearAndQuarter = function() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const qNum = Math.floor(now.getMonth() / 3) + 1;
+    return { year, quarter: `Q${qNum}` };
+};
+
+window.initCurrentQuarterSelectors = function() {
+    const { year, quarter } = window.getCurrentYearAndQuarter();
+    const yearEl = document.getElementById('schedule-year-select');
+    const quarterEl = document.getElementById('schedule-quarter-select');
+
+    if (yearEl) {
+        const years = [year - 1, year, year + 1, year + 2];
+        yearEl.innerHTML = years.map((y) => `<option value="${y}">${y} 年度</option>`).join('');
+        yearEl.value = String(year);
+    }
+    if (quarterEl) {
+        quarterEl.value = quarter;
+    }
+    window.lastAppliedScheduleYear = String(year);
+    window.lastAppliedScheduleQuarter = quarter;
+};
+
 window.scheduleHasUnsavedChanges = false;
-window.lastAppliedScheduleYear = '2026';
-window.lastAppliedScheduleQuarter = 'Q3';
+window.lastAppliedScheduleYear = String(window.getCurrentYearAndQuarter().year);
+window.lastAppliedScheduleQuarter = window.getCurrentYearAndQuarter().quarter;
 
 window.getSelectedScheduleYear = function() {
     const el = document.getElementById('schedule-year-select');
-    return parseInt(el?.value || '2026', 10);
+    return parseInt(el?.value || String(window.getCurrentYearAndQuarter().year), 10);
 };
 
 window.getSelectedScheduleQuarter = function() {
     const el = document.getElementById('schedule-quarter-select');
-    return el?.value || 'Q3';
+    return el?.value || window.getCurrentYearAndQuarter().quarter;
 };
 
 window.getDistrictMeetingDay = function(district) {
@@ -2139,7 +2168,7 @@ window.getQuarterMeta = function(year, quarter, district) {
         Q3: { label: '第三季', range: '7 月至 9 月', startMonth: 6, endMonth: 8 },
         Q4: { label: '第四季', range: '10 月至 12 月', startMonth: 9, endMonth: 11 }
     };
-    const info = config[quarter] || config.Q3;
+    const info = config[quarter] || config[window.getCurrentYearAndQuarter().quarter] || config.Q1;
     const activeDistrict = district || (window.getActiveScheduleDistrict ? window.getActiveScheduleDistrict() : '成人牧區');
     const targetDay = window.getDistrictMeetingDay(activeDistrict);
     const dates = [];
@@ -2171,14 +2200,27 @@ window.renderQuarterlyScheduleRows = function(year, quarter, district) {
     const activeDistrict = district || (window.getActiveScheduleDistrict ? window.getActiveScheduleDistrict() : '成人牧區');
     const meta = window.getQuarterMeta(year, quarter, activeDistrict);
     const colCount = Math.max(1, document.querySelectorAll('#quarterly-schedule-box thead th').length - 1);
+    const upcomingKey = typeof window.getUpcomingMeetingDateKey === 'function'
+        ? window.getUpcomingMeetingDateKey(activeDistrict)
+        : '';
 
     let rowsHtml = '';
     meta.dates.forEach((dateStr) => {
-        let cellsHtml = `<td class="p-3.5 text-center font-bold bg-slate-50 sticky left-0 shadow-[2px_0_5px_rgba(0,0,0,0.05)] z-10 text-slate-900">${dateStr}</td>`;
+        const fullKey = `${year}/${dateStr}`;
+        const isThisWeek = fullKey === upcomingKey;
+        const rowCls = isThisWeek ? 'bg-pink-50/50 hover:bg-pink-50/80 transition-colors' : 'hover:bg-slate-50/80 transition-colors';
+        const dateTdCls = isThisWeek
+            ? 'p-3.5 text-center font-bold bg-pink-50 sticky left-0 shadow-[2px_0_5px_rgba(0,0,0,0.05)] z-10 text-pink-700'
+            : 'p-3.5 text-center font-bold bg-slate-50 sticky left-0 shadow-[2px_0_5px_rgba(0,0,0,0.05)] z-10 text-slate-900';
+        const weekTag = isThisWeek
+            ? '<span class="block text-[10px] font-semibold text-pink-600 mt-0.5">本週</span>'
+            : '';
+
+        let cellsHtml = `<td data-row-date="${dateStr}" class="${dateTdCls}">${dateStr}${weekTag}</td>`;
         for (let i = 0; i < colCount; i++) {
             cellsHtml += `<td class="p-2"><select class="w-full bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-xs text-center focus:outline-none focus:border-pink-500"><option value="">未指定 🔽</option></select></td>`;
         }
-        rowsHtml += `<tr class="hover:bg-slate-50/80 transition-colors">${cellsHtml}</tr>`;
+        rowsHtml += `<tr data-row-date="${dateStr}" class="${rowCls}">${cellsHtml}</tr>`;
     });
 
     tbody.innerHTML = rowsHtml;
@@ -2240,7 +2282,8 @@ window.tagServiceScheduleSelects = function() {
     const taggedSelects = [];
     const rows = tableContainer.querySelectorAll('tbody tr');
     rows.forEach((row) => {
-        const dateText = row.querySelector('td')?.textContent.trim() || '';
+        const firstTd = row.querySelector('td');
+        const dateText = row.getAttribute('data-row-date') || firstTd?.getAttribute('data-row-date') || firstTd?.textContent.trim().slice(0, 5) || '';
         const selects = row.querySelectorAll('select');
         selects.forEach((select, idx) => {
             const roleText = headers[idx] || `職分${idx + 1}`;
