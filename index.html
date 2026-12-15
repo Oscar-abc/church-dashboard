@@ -389,98 +389,34 @@
 
         <div class="admin-only grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-            <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 lg:col-span-2">
-                <div class="flex flex-col sm:flex-row justify-between sm:items-center mb-6 space-y-2 sm:space-y-0">
-                    <h3 class="font-bold text-lg flex items-center text-slate-800">
-                        <span class="mr-2 text-xl">📊</span> 牧區出席波動趨勢（過去 4 週）
-                    </h3>
-                    <div class="flex items-center space-x-4 text-xs font-medium text-slate-500">
-                        <div class="flex items-center space-x-1">
-                            <span class="w-2.5 h-2.5 bg-slate-800 rounded-full"></span>
-                            <span>成人</span>
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 lg:col-span-2 flex flex-col justify-between">
+                <div>
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center mb-5 space-y-2 sm:space-y-0">
+                        <div>
+                            <h3 class="font-bold text-lg flex items-center text-slate-800">
+                                <span class="mr-2 text-xl">📊</span> 牧區出席波動趨勢（過去 4 週）
+                            </h3>
+                            <p id="home-attendance-trend-subtitle" class="text-[11px] text-slate-400 mt-0.5">即時連動「招待專區 → 聚會點名」紀錄（週六青年與週日成人自動歸入同一週）</p>
                         </div>
-                        <div class="flex items-center space-x-1">
-                            <span class="w-2.5 h-2.5 bg-[#e62e8a] rounded-full"></span>
-                            <span>青年</span>
-                        </div>
-                        <div class="flex items-center space-x-1">
-                            <span class="w-2.5 h-2.5 bg-orange-400 rounded-full"></span>
-                            <span>兒童</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-4 gap-4 pt-4 border-t border-slate-50">
-                    <div class="bg-slate-50 rounded-2xl p-3 flex flex-col justify-between space-y-3">
-                        <div class="text-center text-xs font-semibold text-slate-400 mb-1">W1 <span class="block text-[10px] font-normal">(上上上週)</span></div>
-                        <div class="space-y-2">
-                            <div class="space-y-0.5">
-                                <div class="flex justify-between text-[10px] font-medium"><span class="text-slate-700">成人</span> <span class="font-bold">210人</span></div>
-                                <div class="w-full bg-slate-200 h-1.5 rounded-full"><div class="bg-slate-800 h-full rounded-full" style="width: 85%"></div></div>
+                        <div class="flex items-center flex-wrap gap-3 text-xs font-medium text-slate-500">
+                            <div class="flex items-center space-x-1">
+                                <span class="w-2.5 h-2.5 bg-slate-800 rounded-full"></span>
+                                <span>成人</span>
                             </div>
-                            <div class="space-y-0.5">
-                                <div class="flex justify-between text-[10px] font-medium"><span class="text-pink-600">青年</span> <span class="font-bold">85人</span></div>
-                                <div class="w-full bg-slate-200 h-1.5 rounded-full"><div class="bg-[#e62e8a] h-full rounded-full" style="width: 60%"></div></div>
+                            <div class="flex items-center space-x-1">
+                                <span class="w-2.5 h-2.5 bg-[#e62e8a] rounded-full"></span>
+                                <span>青年</span>
                             </div>
-                            <div class="space-y-0.5">
-                                <div class="flex justify-between text-[10px] font-medium"><span class="text-orange-500">兒童</span> <span class="font-bold">45人</span></div>
-                                <div class="w-full bg-slate-200 h-1.5 rounded-full"><div class="bg-orange-400 h-full rounded-full" style="width: 45%"></div></div>
+                            <div class="flex items-center space-x-1">
+                                <span class="w-2.5 h-2.5 bg-orange-400 rounded-full"></span>
+                                <span>兒童</span>
                             </div>
+                            <button type="button" onclick="window.openUsherAttendanceView('成人牧區')" class="text-[11px] text-pink-600 hover:text-pink-700 bg-pink-50 border border-pink-200 px-2.5 py-1 rounded-lg font-semibold cursor-pointer">📋 前往點名</button>
                         </div>
                     </div>
 
-                    <div class="bg-slate-50 rounded-2xl p-3 flex flex-col justify-between space-y-3">
-                        <div class="text-center text-xs font-semibold text-slate-400 mb-1">W2 <span class="block text-[10px] font-normal">(上上週)</span></div>
-                        <div class="space-y-2">
-                            <div class="space-y-0.5">
-                                <div class="flex justify-between text-[10px] font-medium"><span class="text-slate-700">成人</span> <span class="font-bold">225人</span></div>
-                                <div class="w-full bg-slate-200 h-1.5 rounded-full"><div class="bg-slate-800 h-full rounded-full" style="width: 92%"></div></div>
-                            </div>
-                            <div class="space-y-0.5">
-                                <div class="flex justify-between text-[10px] font-medium"><span class="text-pink-600">青年</span> <span class="font-bold">92人</span></div>
-                                <div class="w-full bg-slate-200 h-1.5 rounded-full"><div class="bg-[#e62e8a] h-full rounded-full" style="width: 68%"></div></div>
-                            </div>
-                            <div class="space-y-0.5">
-                                <div class="flex justify-between text-[10px] font-medium"><span class="text-orange-500">兒童</span> <span class="font-bold">42人</span></div>
-                                <div class="w-full bg-slate-200 h-1.5 rounded-full"><div class="bg-orange-400 h-full rounded-full" style="width: 42%"></div></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-slate-50 rounded-2xl p-3 flex flex-col justify-between space-y-3">
-                        <div class="text-center text-xs font-semibold text-slate-400 mb-1">W3 <span class="block text-[10px] font-normal">(上週)</span></div>
-                        <div class="space-y-2">
-                            <div class="space-y-0.5">
-                                <div class="flex justify-between text-[10px] font-medium"><span class="text-slate-700">成人</span> <span class="font-bold">198人</span></div>
-                                <div class="w-full bg-slate-200 h-1.5 rounded-full"><div class="bg-slate-800 h-full rounded-full" style="width: 78%"></div></div>
-                            </div>
-                            <div class="space-y-0.5">
-                                <div class="flex justify-between text-[10px] font-medium"><span class="text-pink-600">青年</span> <span class="font-bold">78人</span></div>
-                                <div class="w-full bg-slate-200 h-1.5 rounded-full"><div class="bg-[#e62e8a] h-full rounded-full" style="width: 55%"></div></div>
-                            </div>
-                            <div class="space-y-0.5">
-                                <div class="flex justify-between text-[10px] font-medium"><span class="text-orange-500">兒童</span> <span class="font-bold">48人</span></div>
-                                <div class="w-full bg-slate-200 h-1.5 rounded-full"><div class="bg-orange-400 h-full rounded-full" style="width: 48%"></div></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-slate-50 rounded-2xl p-3 flex flex-col justify-between space-y-3 border border-pink-100">
-                        <div class="text-center text-xs font-bold text-pink-600 mb-1">W4 <span class="block text-[10px] font-semibold">(本週主日)</span></div>
-                        <div class="space-y-2">
-                            <div class="space-y-0.5">
-                                <div class="flex justify-between text-[10px] font-medium"><span class="text-slate-700">成人</span> <span class="font-bold">220人</span></div>
-                                <div class="w-full bg-slate-200 h-1.5 rounded-full"><div class="bg-slate-800 h-full rounded-full" style="width: 90%"></div></div>
-                            </div>
-                            <div class="space-y-0.5">
-                                <div class="flex justify-between text-[10px] font-medium"><span class="text-pink-600">青年</span> <span class="font-bold">95人</span></div>
-                                <div class="w-full bg-slate-200 h-1.5 rounded-full"><div class="bg-[#e62e8a] h-full rounded-full" style="width: 72%"></div></div>
-                            </div>
-                            <div class="space-y-0.5">
-                                <div class="flex justify-between text-[10px] font-medium"><span class="text-orange-500">兒童</span> <span class="font-bold">50人</span></div>
-                                <div class="w-full bg-slate-200 h-1.5 rounded-full"><div class="bg-orange-400 h-full rounded-full" style="width: 50%"></div></div>
-                            </div>
-                        </div>
+                    <div id="home-attendance-trend-grid" class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 pt-4 border-t border-slate-50">
+                        <div class="col-span-full text-center text-xs text-slate-400 py-10">正在從雲端彙整過去 4 週點名統計...</div>
                     </div>
                 </div>
             </div>
@@ -488,53 +424,23 @@
             <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex flex-col justify-between">
                 <div>
                     <div class="mb-4">
-                        <div class="flex justify-between items-center">
+                        <div class="flex justify-between items-center gap-2">
                             <h3 class="font-bold text-lg flex items-center text-slate-800">
                                 <span class="mr-2 text-xl">📕</span> 「好久不見」牧養關懷警訊
                             </h3>
-                            <span class="bg-red-100 text-red-700 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                            <span id="home-care-alert-badge" class="bg-red-100 text-red-700 text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0">
                                 連續缺席 3 週+
                             </span>
                         </div>
-                        <p class="text-[11px] text-slate-400 mt-1">系統偵測：連續聚會且未請假之具名會友摘要</p>
+                        <p class="text-[11px] text-slate-400 mt-1">系統自動比對點名名單與歷次聚會點名（點擊狀態標籤可更新關懷進度）</p>
                     </div>
 
-                    <div class="space-y-3 mb-4">
-                        <div class="bg-slate-50 p-3 rounded-2xl flex justify-between items-center">
-                            <div>
-                                <div class="flex items-center space-x-2">
-                                    <span class="font-bold text-sm text-slate-800">王小芬</span>
-                                    <span class="text-[10px] bg-slate-800 text-white px-1.5 py-0.5 rounded">喜樂小組</span>
-                                </div>
-                                <p class="text-[11px] text-slate-400 mt-1">最後出席: 2026-05-17</p>
-                            </div>
-                            <div class="text-right">
-                                <span class="bg-red-50 text-red-600 text-xs px-2 py-0.5 rounded font-semibold border border-red-100">缺席 3 週</span>
-                                <div class="text-[10px] text-amber-600 flex items-center justify-end mt-1">
-                                    <span class="w-1.5 h-1.5 bg-amber-500 rounded-full mr-1"></span> 未聯繫
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="bg-slate-50 p-3 rounded-2xl flex justify-between items-center">
-                            <div>
-                                <div class="flex items-center space-x-2">
-                                    <span class="font-bold text-sm text-slate-800">李大同</span>
-                                    <span class="text-[10px] bg-slate-800 text-white px-1.5 py-0.5 rounded">約書亞小組</span>
-                                </div>
-                                <p class="text-[11px] text-slate-400 mt-1">最後出席: 2026-05-17</p>
-                            </div>
-                            <div class="text-right">
-                                <span class="bg-red-50 text-red-600 text-xs px-2 py-0.5 rounded font-semibold border border-red-100">缺席 4 週</span>
-                                <div class="text-[10px] text-green-600 flex items-center justify-end mt-1">
-                                    <span class="w-1.5 h-1.5 bg-green-500 rounded-full mr-1"></span> 已約探訪
-                                </div>
-                            </div>
-                        </div>
+                    <div id="home-care-alerts-list" class="space-y-3 mb-4 max-h-[290px] overflow-y-auto pr-1">
+                        <div class="text-center text-xs text-slate-400 py-10">正在分析各牧區出席與關懷名單...</div>
                     </div>
                 </div>
 
-                <button class="w-full bg-[#1e293b] hover:bg-slate-800 text-white py-3 rounded-2xl font-medium text-xs transition flex items-center justify-center space-x-2">
+                <button type="button" onclick="window.sharePastoralCareAlertsToLine()" class="w-full bg-[#1e293b] hover:bg-slate-800 text-white py-3 rounded-2xl font-medium text-xs transition flex items-center justify-center space-x-2 cursor-pointer">
                     <span>📄 匯出健康警訊報表並分派至各牧區長 LINE</span>
                 </button>
             </div>
@@ -2142,6 +2048,7 @@ function switchView(viewId) {
     if (typeof window.loadHomeDistrictEvents === 'function') window.loadHomeDistrictEvents();
     if (typeof window.loadHomeNurtureCourses === 'function') window.loadHomeNurtureCourses();
     if (typeof window.loadBaptismTemplateSettings === 'function') window.loadBaptismTemplateSettings();
+    if (typeof window.loadHomeAttendanceDashboard === 'function') window.loadHomeAttendanceDashboard();
   }
   if (viewId === 'view-prayer-wall' && typeof window.loadPrayerAdminList === 'function') {
     window.loadPrayerAdminList();
@@ -4364,6 +4271,7 @@ window.applyAuthUIState = function() {
     if (typeof window.loadHomePrayerWall === 'function') window.loadHomePrayerWall();
     if (typeof window.loadHomeDistrictEvents === 'function') window.loadHomeDistrictEvents();
     if (typeof window.loadHomeNurtureCourses === 'function') window.loadHomeNurtureCourses();
+    if (typeof window.loadHomeAttendanceDashboard === 'function') window.loadHomeAttendanceDashboard();
 };
 
 window.openAdminLoginModal = function() {
@@ -6439,6 +6347,7 @@ window.submitAttendanceRecord = async function(e) {
 
         window.resetAttendanceForm();
         await window.loadAttendanceHistory(district);
+        if (typeof window.loadHomeAttendanceDashboard === 'function') window.loadHomeAttendanceDashboard();
         window.switchAttendanceSubTab('history');
     } catch (err) {
         console.error('儲存聚會點名失敗:', err);
@@ -6557,6 +6466,7 @@ window.deleteAttendanceRecord = async function(docId) {
     try {
         await firebase.firestore().collection('attendance_records').doc(docId).delete();
         await window.loadAttendanceHistory(window.attendanceActiveDistrict);
+        if (typeof window.loadHomeAttendanceDashboard === 'function') window.loadHomeAttendanceDashboard();
     } catch (err) {
         console.error('刪除點名紀錄失敗:', err);
         alert('刪除失敗，請檢查網路。');
@@ -6812,6 +6722,379 @@ window.saveAttendanceRosterList = async function() {
             btn.textContent = '💾 儲存名單';
         }
     }
+};
+
+// =================================================================
+// 📊 首頁後台儀表板：牧區出席波動趨勢（過去 4 週）＋「好久不見」牧養關懷警訊
+// =================================================================
+window.homeCareAlertsCache = [];
+window.homeCareStatusMap = {};
+
+window.getWeekMondayDate = function(dateObj) {
+    const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+    const day = d.getDay(); // 0=Sun, 1=Mon...6=Sat
+    const diffToMon = day === 0 ? -6 : 1 - day;
+    d.setDate(d.getDate() + diffToMon);
+    return d;
+};
+
+window.formatMonthDay = function(dateObj) {
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    return `${m}/${d}`;
+};
+
+window.parseIsoLocalDate = function(isoStr) {
+    const parts = String(isoStr || '').split('-').map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return null;
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+};
+
+window.getRecentFourWeekBuckets = function() {
+    const thisMon = window.getWeekMondayDate(new Date());
+    const labels = ['上上上週', '上上週', '上週', '本週'];
+    const buckets = [];
+    for (let i = 0; i < 4; i++) {
+        const offsetWeeks = i - 3; // -3, -2, -1, 0
+        const start = new Date(thisMon.getFullYear(), thisMon.getMonth(), thisMon.getDate() + offsetWeeks * 7);
+        const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+        buckets.push({
+            code: `W${i + 1}`,
+            label: labels[i],
+            isCurrent: i === 3,
+            startMs: start.getTime(),
+            endMs: end.getTime() + 86399999,
+            rangeText: `${window.formatMonthDay(start)}–${window.formatMonthDay(end)}`,
+            data: {
+                '成人牧區': null,
+                '青年牧區': null,
+                '兒童牧區': null
+            }
+        });
+    }
+    return buckets;
+};
+
+window.loadHomeAttendanceDashboard = async function() {
+    const trendGrid = document.getElementById('home-attendance-trend-grid');
+    const careList = document.getElementById('home-care-alerts-list');
+    if (!trendGrid && !careList) return;
+
+    // 僅登入同工後台時載入，避免未登入前台觸發權限錯誤
+    if (!window.isAdminLoggedIn) return;
+
+    try {
+        const firestore = firebase.firestore();
+        const [recSnap, rosterSnap, careSnap] = await Promise.all([
+            firestore.collection('attendance_records').get(),
+            firestore.collection('attendance_rosters').get(),
+            firestore.collection('pastoral_care_status').get().catch(() => null)
+        ]);
+
+        const allRecords = [];
+        recSnap.forEach((doc) => {
+            allRecords.push({ id: doc.id, ...doc.data() });
+        });
+
+        const rostersByDist = {
+            '成人牧區': [...(window.DEFAULT_ATTENDANCE_ROSTERS['成人牧區'] || [])],
+            '青年牧區': [...(window.DEFAULT_ATTENDANCE_ROSTERS['青年牧區'] || [])],
+            '兒童牧區': [...(window.DEFAULT_ATTENDANCE_ROSTERS['兒童牧區'] || [])]
+        };
+        rosterSnap.forEach((doc) => {
+            const d = doc.data();
+            if (Array.isArray(d?.names) && d.names.length) {
+                rostersByDist[doc.id] = d.names;
+            }
+        });
+
+        const careStatusMap = {};
+        if (careSnap) {
+            careSnap.forEach((doc) => {
+                careStatusMap[doc.id] = doc.data()?.status || '未聯繫';
+            });
+        }
+        window.homeCareStatusMap = careStatusMap;
+
+        window.renderHomeAttendanceTrend(allRecords);
+        window.renderHomePastoralCareAlerts(allRecords, rostersByDist, careStatusMap);
+    } catch (err) {
+        console.error('載入首頁出席趨勢與關懷警訊失敗:', err);
+        if (trendGrid) {
+            trendGrid.innerHTML = '<div class="col-span-full text-center text-xs text-red-500 py-8">載入出席趨勢失敗，請重新整理再試。</div>';
+        }
+        if (careList) {
+            careList.innerHTML = '<div class="text-center text-xs text-red-500 py-8">載入關懷警訊失敗。</div>';
+        }
+    }
+};
+
+window.renderHomeAttendanceTrend = function(allRecords) {
+    const grid = document.getElementById('home-attendance-trend-grid');
+    if (!grid) return;
+
+    const buckets = window.getRecentFourWeekBuckets();
+
+    // 依建立時間由舊到新排序，確保同週同牧區取最新一筆點名
+    const sortedAsc = [...allRecords].sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+    sortedAsc.forEach((rec) => {
+        const dt = window.parseIsoLocalDate(rec.meetingDate);
+        if (!dt) return;
+        const ts = dt.getTime();
+        const bucket = buckets.find((b) => ts >= b.startMs && ts <= b.endMs);
+        if (!bucket) return;
+        if (bucket.data.hasOwnProperty(rec.district)) {
+            bucket.data[rec.district] = {
+                total: Number(rec.totalCount) || 0,
+                guests: Number(rec.guestCount) || 0
+            };
+        }
+    });
+
+    // 計算動態長條圖 100% 基準（至少 10 人，避免少數測試人數撐滿）
+    let maxVal = 10;
+    buckets.forEach((b) => {
+        ['成人牧區', '青年牧區', '兒童牧區'].forEach((d) => {
+            if (b.data[d] && b.data[d].total > maxVal) maxVal = b.data[d].total;
+        });
+    });
+
+    const rowMeta = [
+        { dist: '成人牧區', shortName: '成人', textCls: 'text-slate-700', barCls: 'bg-slate-800' },
+        { dist: '青年牧區', shortName: '青年', textCls: 'text-pink-600', barCls: 'bg-[#e62e8a]' },
+        { dist: '兒童牧區', shortName: '兒童', textCls: 'text-orange-500', barCls: 'bg-orange-400' }
+    ];
+
+    grid.innerHTML = buckets.map((b) => {
+        let weekTotal = 0;
+        let weekGuests = 0;
+        let hasAny = false;
+
+        const barsHtml = rowMeta.map((m) => {
+            const entry = b.data[m.dist];
+            if (entry) {
+                hasAny = true;
+                weekTotal += entry.total;
+                weekGuests += entry.guests;
+            }
+            const pct = entry ? Math.min(100, Math.round((entry.total / maxVal) * 100)) : 0;
+            const valLabel = entry ? `<span class="font-bold text-slate-800">${entry.total}人</span>` : `<span class="text-slate-300 font-normal">未點名</span>`;
+
+            return `
+                <div class="space-y-0.5">
+                    <div class="flex justify-between text-[11px] font-medium">
+                        <span class="${m.textCls}">${m.shortName}</span>
+                        ${valLabel}
+                    </div>
+                    <div class="w-full bg-slate-200/80 h-1.5 rounded-full overflow-hidden">
+                        <div class="${m.barCls} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        const footerHtml = hasAny
+            ? `<div class="pt-2 mt-1 border-t border-slate-200/60 text-center text-[10px] text-slate-500 font-semibold">合計 ${weekTotal} 人${weekGuests > 0 ? `（新人 ${weekGuests}）` : ''}</div>`
+            : `<div class="pt-2 mt-1 border-t border-slate-200/60 text-center text-[10px] text-slate-300">尚無點名</div>`;
+
+        return `
+            <div class="bg-slate-50 rounded-2xl p-3.5 flex flex-col justify-between space-y-3 ${b.isCurrent ? 'border border-pink-200 bg-pink-50/20' : 'border border-transparent'}">
+                <div class="text-center">
+                    <div class="text-xs font-bold ${b.isCurrent ? 'text-pink-600' : 'text-slate-500'}">${b.code} <span class="font-normal">(${b.label})</span></div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">${b.rangeText}</div>
+                </div>
+                <div class="space-y-2.5">${barsHtml}</div>
+                ${footerHtml}
+            </div>
+        `;
+    }).join('');
+};
+
+window.renderHomePastoralCareAlerts = function(allRecords, rostersByDist, careStatusMap) {
+    const listEl = document.getElementById('home-care-alerts-list');
+    const badgeEl = document.getElementById('home-care-alert-badge');
+    if (!listEl) return;
+
+    const districts = ['成人牧區', '青年牧區', '兒童牧區'];
+    const alerts = [];
+    const progressSummary = [];
+
+    districts.forEach((dist) => {
+        // 該牧區所有點名紀錄依日期去重（同一天取最新），由新到舊排序
+        const byDate = {};
+        allRecords
+            .filter((r) => r.district === dist && r.meetingDate)
+            .sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0))
+            .forEach((r) => {
+                byDate[r.meetingDate] = r;
+            });
+
+        const uniqueRecordsDesc = Object.values(byDate).sort((a, b) =>
+            String(b.meetingDate).localeCompare(String(a.meetingDate))
+        );
+        progressSummary.push(`${dist.replace('牧區', '')} ${uniqueRecordsDesc.length} 次`);
+
+        if (uniqueRecordsDesc.length < 3) return;
+
+        const roster = rostersByDist[dist] || [];
+        roster.forEach((memberName) => {
+            let absentStreak = 0;
+            let lastAttendedDate = '';
+
+            for (let i = 0; i < uniqueRecordsDesc.length; i++) {
+                const rec = uniqueRecordsDesc[i];
+                const presentSet = new Set([...(rec.attendedMembers || []), ...(rec.otherMembers || [])]);
+                if (presentSet.has(memberName)) {
+                    lastAttendedDate = rec.meetingDate;
+                    break;
+                } else {
+                    absentStreak++;
+                }
+            }
+
+            if (absentStreak >= 3) {
+                const careKey = `${dist}_${memberName}`;
+                alerts.push({
+                    careKey,
+                    district: dist,
+                    name: memberName,
+                    absentWeeks: absentStreak,
+                    lastAttendedDate: lastAttendedDate || '近期尚無出席紀錄',
+                    status: careStatusMap[careKey] || '未聯繫'
+                });
+            }
+        });
+    });
+
+    alerts.sort((a, b) => b.absentWeeks - a.absentWeeks || a.district.localeCompare(b.district));
+    window.homeCareAlertsCache = alerts;
+
+    if (badgeEl) {
+        badgeEl.textContent = alerts.length > 0 ? `需關懷 ${alerts.length} 人` : '連續缺席 3 週+';
+    }
+
+    if (!alerts.length) {
+        const hasQualifiedDistrict = districts.some((dist) => {
+            const dates = new Set(allRecords.filter((r) => r.district === dist && r.meetingDate).map((r) => r.meetingDate));
+            return dates.size >= 3;
+        });
+
+        if (!hasQualifiedDistrict) {
+            listEl.innerHTML = `
+                <div class="text-center py-8 px-4 bg-slate-50/80 rounded-2xl border border-dashed border-slate-200">
+                    <p class="text-xs font-semibold text-slate-600 mb-1">等待累積 3 次聚會點名後自動偵測</p>
+                    <p class="text-[11px] text-slate-400">目前已點名：${progressSummary.join('・')}</p>
+                    <p class="text-[11px] text-slate-400 mt-1">單一牧區累積滿 3 次點名，系統即自動列出連續缺席 3 週以上會友</p>
+                </div>
+            `;
+        } else {
+            listEl.innerHTML = `
+                <div class="text-center py-8 px-4 bg-emerald-50/60 rounded-2xl border border-emerald-100">
+                    <p class="text-sm font-bold text-emerald-700 mb-1">🎉 太棒了！目前無連續缺席 3 週以上之會友</p>
+                    <p class="text-[11px] text-emerald-600/80">點名紀錄：${progressSummary.join('・')}</p>
+                </div>
+            `;
+        }
+        return;
+    }
+
+    const statusStyle = {
+        '未聯繫': { text: 'text-amber-600', dot: 'bg-amber-500' },
+        '已約探訪': { text: 'text-emerald-600', dot: 'bg-emerald-500' },
+        '已關懷': { text: 'text-sky-600', dot: 'bg-sky-500' }
+    };
+    const distBadge = {
+        '成人牧區': 'bg-slate-800 text-white',
+        '青年牧區': 'bg-[#e62e8a] text-white',
+        '兒童牧區': 'bg-orange-500 text-white'
+    };
+
+    listEl.innerHTML = alerts.map((a) => {
+        const st = statusStyle[a.status] || statusStyle['未聯繫'];
+        const dCls = distBadge[a.district] || 'bg-slate-800 text-white';
+        const encodedKey = encodeURIComponent(a.careKey);
+
+        return `
+            <div class="bg-slate-50 p-3 rounded-2xl flex justify-between items-center gap-2 border border-slate-100">
+                <div class="min-w-0">
+                    <div class="flex items-center space-x-2">
+                        <span class="font-bold text-sm text-slate-800 truncate">${window.escapeHtmlText(a.name)}</span>
+                        <span class="text-[10px] ${dCls} px-1.5 py-0.5 rounded shrink-0">${window.escapeHtmlText(a.district)}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1">最後出席：${window.escapeHtmlText(a.lastAttendedDate)}</p>
+                </div>
+                <div class="text-right shrink-0">
+                    <span class="bg-red-50 text-red-600 text-xs px-2 py-0.5 rounded font-semibold border border-red-100">缺席 ${a.absentWeeks} 週</span>
+                    <button type="button" onclick="window.cyclePastoralCareStatus('${encodedKey}')" title="點擊切換關懷狀態" class="text-[10px] ${st.text} flex items-center justify-end mt-1 ml-auto font-semibold hover:underline cursor-pointer">
+                        <span class="w-1.5 h-1.5 ${st.dot} rounded-full mr-1"></span> ${window.escapeHtmlText(a.status)}
+                    </button>
+                </div>
+            </div>
+        `;
+    }).join('');
+};
+
+window.cyclePastoralCareStatus = async function(encodedCareKey) {
+    const careKey = decodeURIComponent(encodedCareKey);
+    const order = ['未聯繫', '已約探訪', '已關懷'];
+    const current = window.homeCareStatusMap[careKey] || '未聯繫';
+    const next = order[(order.indexOf(current) + 1) % order.length];
+
+    try {
+        await firebase.firestore().collection('pastoral_care_status').doc(careKey).set({
+            status: next,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        await window.loadHomeAttendanceDashboard();
+    } catch (err) {
+        console.error('更新關懷狀態失敗:', err);
+        alert('更新關懷狀態失敗，請檢查網路。');
+    }
+};
+
+window.sharePastoralCareAlertsToLine = async function() {
+    const alerts = window.homeCareAlertsCache || [];
+    if (!alerts.length) {
+        alert('目前沒有連續缺席 3 週以上的關懷名單需要匯出！');
+        return;
+    }
+
+    const grouped = {};
+    alerts.forEach((a) => {
+        if (!grouped[a.district]) grouped[a.district] = [];
+        grouped[a.district].push(a);
+    });
+
+    const lines = [
+        `【台中行道會】牧養關懷警訊摘要（${window.getTodayIsoDate().replace(/-/g, '/')}）`,
+        '以下弟兄姊妹已連續 3 週以上未出席聚會，請牧區長與小組長協助關心代禱 🙏',
+        ''
+    ];
+    ['成人牧區', '青年牧區', '兒童牧區'].forEach((dist) => {
+        if (!grouped[dist]?.length) return;
+        lines.push(`📌 ${dist}（${grouped[dist].length} 人）`);
+        grouped[dist].forEach((a) => {
+            lines.push(`• ${a.name}（缺席 ${a.absentWeeks} 週｜最後出席：${a.lastAttendedDate}｜狀態：${a.status}）`);
+        });
+        lines.push('');
+    });
+
+    const text = lines.join('\n').trim();
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+        }
+    } catch (_) {}
+
+    const modal = document.getElementById('modal-line-notify');
+    const titleEl = document.getElementById('line-modal-subtitle');
+    const textarea = document.getElementById('line-message-textarea');
+    if (titleEl) titleEl.textContent = '牧養關懷警訊報表（已自動複製至剪貼簿）';
+    if (textarea) textarea.value = text;
+    if (typeof window.setLineModalStatus === 'function') {
+        window.setLineModalStatus('✅ 已整理牧養關懷報表並複製到剪貼簿，可直接點「開啟 LINE 分享」分派給牧區長！', 'success');
+    }
+    if (modal) modal.classList.remove('hidden');
 };
 
 window.switchServiceTeamDistrict = function(districtName) {
