@@ -27,9 +27,8 @@
     html.font-size-xl {
       font-size: 20px;
     }
-    /* 保護頂部導覽列與切換器在大字體模式下仍維持整齊單行 */
+    /* 頂部導覽列項目維持不折字，並隨全站 rem 字體設定等比例縮放 */
     header .nav-tab {
-      font-size: 14px;
       white-space: nowrap;
     }
     #btn-font-size-cycle {
@@ -152,7 +151,7 @@
     <h1 class="text-base md:text-xl font-bold text-slate-800 tracking-wide whitespace-nowrap truncate">台中行道會教會系統</h1>
   </div>
 
-<nav class="hidden md:flex items-center space-x-1 font-medium">
+<nav class="hidden md:flex flex-wrap items-center justify-center gap-1 font-medium">
 <a href="#" id="btn-home" class="nav-tab bg-[#e62e8a] text-white px-5 py-2 rounded-full text-sm transition-colors">首頁</a>
 
       <div class="relative admin-only">
