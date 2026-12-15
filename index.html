@@ -3780,12 +3780,34 @@ window.applyAuthUIState = function() {
 window.openAdminLoginModal = function() {
     const modal = document.getElementById('modal-admin-login');
     const errEl = document.getElementById('admin-login-error');
+    const emailEl = document.getElementById('admin-login-email');
+    const passEl = document.getElementById('admin-login-password');
+    const remEmailEl = document.getElementById('admin-remember-email');
+    const keepLoginEl = document.getElementById('admin-keep-logged-in');
+
     if (errEl) {
         errEl.textContent = '';
         errEl.classList.add('hidden');
     }
+    if (passEl) passEl.value = '';
+
+    let savedEmail = '';
+    let savedKeepLogin = true;
+    try {
+        savedEmail = localStorage.getItem('tccic_saved_admin_email') || '';
+        const keepPref = localStorage.getItem('tccic_keep_admin_login');
+        if (keepPref !== null) savedKeepLogin = keepPref === 'true';
+    } catch (_) {}
+
+    if (emailEl) emailEl.value = savedEmail;
+    if (remEmailEl) remEmailEl.checked = savedEmail ? true : true;
+    if (keepLoginEl) keepLoginEl.checked = savedKeepLogin;
+
     if (modal) modal.classList.remove('hidden');
-    setTimeout(() => document.getElementById('admin-login-email')?.focus(), 50);
+    setTimeout(() => {
+        if (savedEmail && passEl) passEl.focus();
+        else emailEl?.focus();
+    }, 50);
 };
 
 window.closeAdminLoginModal = function() {
@@ -3816,6 +3838,8 @@ window.submitAdminLogin = async function(e) {
     if (e) e.preventDefault();
     const email = document.getElementById('admin-login-email')?.value?.trim() || '';
     const password = document.getElementById('admin-login-password')?.value || '';
+    const rememberEmail = Boolean(document.getElementById('admin-remember-email')?.checked);
+    const keepLoggedIn = Boolean(document.getElementById('admin-keep-logged-in')?.checked);
     const errEl = document.getElementById('admin-login-error');
     const submitBtn = document.getElementById('btn-submit-admin-login');
 
@@ -3834,9 +3858,24 @@ window.submitAdminLogin = async function(e) {
     if (errEl) errEl.classList.add('hidden');
 
     try {
+        const persistence = keepLoggedIn
+            ? firebase.auth.Auth.Persistence.LOCAL
+            : firebase.auth.Auth.Persistence.SESSION;
+        await firebase.auth().setPersistence(persistence);
         await firebase.auth().signInWithEmailAndPassword(email, password);
+
+        try {
+            if (rememberEmail) {
+                localStorage.setItem('tccic_saved_admin_email', email);
+            } else {
+                localStorage.removeItem('tccic_saved_admin_email');
+            }
+            localStorage.setItem('tccic_keep_admin_login', String(keepLoggedIn));
+        } catch (_) {}
+
         window.isPreviewingFrontend = false;
-        document.getElementById('form-admin-login')?.reset();
+        const passEl = document.getElementById('admin-login-password');
+        if (passEl) passEl.value = '';
         window.closeAdminLoginModal();
     } catch (err) {
         console.error('同工登入失敗:', err);
@@ -4657,6 +4696,17 @@ window.switchServiceTeamDistrict = function(districtName) {
       <div>
         <label for="admin-login-password" class="block text-xs font-semibold text-slate-600 mb-1.5">密碼</label>
         <input type="password" id="admin-login-password" required autocomplete="current-password" placeholder="請輸入密碼" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500">
+      </div>
+
+      <div class="space-y-2 pt-0.5">
+        <label class="flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer select-none">
+          <input type="checkbox" id="admin-remember-email" checked class="w-4 h-4 rounded accent-[#e62e8a]">
+          <span>記住 Email 帳號（僅記憶帳號，不存密碼）</span>
+        </label>
+        <label class="flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer select-none">
+          <input type="checkbox" id="admin-keep-logged-in" checked class="w-4 h-4 rounded accent-[#e62e8a]">
+          <span>保持登入狀態（公用電腦請取消勾選）</span>
+        </label>
       </div>
 
       <div id="admin-login-error" class="hidden text-xs rounded-xl px-3 py-2 bg-red-50 text-red-600 border border-red-200"></div>
