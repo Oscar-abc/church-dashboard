@@ -309,57 +309,55 @@
 
         </div>
 
-        <!-- 📣 首頁前台：牧區活動資訊專欄（成人／青年／兒童三大牧區） -->
-        <section id="home-events-section" class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-3 border-b border-slate-100">
+        <!-- 📣 首頁前台：牧區活動資訊專欄（滿版圖文＋多筆活動自動跑馬燈輪播） -->
+        <section id="home-events-section" class="bg-white rounded-3xl p-5 md:p-6 shadow-sm border border-slate-100">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
                 <div>
                     <h3 class="font-bold text-lg flex items-center text-slate-800">
                         <span class="mr-2 text-xl">📣</span> 牧區活動資訊專欄
                     </h3>
-                    <p class="text-xs text-slate-400 mt-0.5">掌握成人牧區、青年牧區、兒童牧區最新聚會與特會活動介紹</p>
+                    <p class="text-xs text-slate-400 mt-0.5">點選牧區查看最新滿版活動海報與介紹；多筆活動將自動依序輪播</p>
                 </div>
-                <span id="home-events-total-badge" class="self-start sm:self-auto text-xs bg-pink-50 text-pink-600 px-3 py-1 rounded-full font-semibold">同步中...</span>
+
+                <div class="flex items-center flex-wrap gap-2">
+                    <button type="button" data-event-tab="成人牧區" onclick="window.selectHomeEventDistrict('成人牧區')" class="home-event-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-500 text-white shadow-xs transition-colors cursor-pointer">
+                        成人牧區 <span id="home-event-count-成人牧區" class="ml-1 opacity-90">0</span>
+                    </button>
+                    <button type="button" data-event-tab="青年牧區" onclick="window.selectHomeEventDistrict('青年牧區')" class="home-event-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer">
+                        青年牧區 <span id="home-event-count-青年牧區" class="ml-1 opacity-75">0</span>
+                    </button>
+                    <button type="button" data-event-tab="兒童牧區" onclick="window.selectHomeEventDistrict('兒童牧區')" class="home-event-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer">
+                        兒童牧區 <span id="home-event-count-兒童牧區" class="ml-1 opacity-75">0</span>
+                    </button>
+                    <button type="button" id="btn-home-edit-current-events" onclick="window.openDistrictEventsAdmin(window.homeActiveEventDistrict || '成人牧區')" class="admin-only px-3 py-1.5 rounded-full text-xs font-semibold bg-pink-50 text-pink-600 hover:bg-pink-100 border border-pink-200 transition-colors cursor-pointer">
+                        ✏️ 管理此牧區活動
+                    </button>
+                </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-                <!-- 成人牧區活動 -->
-                <div class="bg-amber-50/40 rounded-2xl p-4 border border-amber-100/80 flex flex-col">
-                    <div class="flex items-center justify-between mb-3 pb-2 border-b border-amber-100">
-                        <h4 class="font-bold text-sm text-amber-800 flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> 成人牧區活動資訊
-                        </h4>
-                        <button type="button" onclick="window.openDistrictEventsAdmin('成人牧區')" class="admin-only text-[11px] text-amber-700 hover:text-amber-900 bg-white border border-amber-200 px-2 py-0.5 rounded-lg font-medium cursor-pointer">✏️ 編輯</button>
-                    </div>
-                    <div id="home-events-成人牧區" class="space-y-3 flex-1">
-                        <div class="text-center text-xs text-slate-400 py-6">載入活動中...</div>
-                    </div>
+            <!-- 滿版跑馬燈輪播容器 -->
+            <div id="home-events-carousel-wrapper"
+                 onmouseenter="window.setHomeEventsHoverPause(true)"
+                 onmouseleave="window.setHomeEventsHoverPause(false)"
+                 class="relative overflow-hidden rounded-2xl">
+                <div id="home-events-carousel-stage" class="w-full">
+                    <div class="text-center text-xs text-slate-400 py-14 bg-slate-50 rounded-2xl">正在從雲端載入牧區活動海報與資訊...</div>
+                </div>
+            </div>
+
+            <!-- 輪播控制列（2 筆以上活動時自動顯示） -->
+            <div id="home-events-carousel-controls" class="hidden mt-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="window.stepHomeEventSlide(-1)" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-base transition-colors cursor-pointer" title="上一筆活動">‹</button>
+                    <button type="button" onclick="window.stepHomeEventSlide(1)" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-base transition-colors cursor-pointer" title="下一筆活動">›</button>
+                    <span id="home-events-slide-counter" class="text-xs font-medium text-slate-500 ml-1">1 / 1</span>
                 </div>
 
-                <!-- 青年牧區活動 -->
-                <div class="bg-pink-50/40 rounded-2xl p-4 border border-pink-100/80 flex flex-col">
-                    <div class="flex items-center justify-between mb-3 pb-2 border-b border-pink-100">
-                        <h4 class="font-bold text-sm text-pink-800 flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-[#e62e8a]"></span> 青年牧區活動資訊
-                        </h4>
-                        <button type="button" onclick="window.openDistrictEventsAdmin('青年牧區')" class="admin-only text-[11px] text-pink-700 hover:text-pink-900 bg-white border border-pink-200 px-2 py-0.5 rounded-lg font-medium cursor-pointer">✏️ 編輯</button>
-                    </div>
-                    <div id="home-events-青年牧區" class="space-y-3 flex-1">
-                        <div class="text-center text-xs text-slate-400 py-6">載入活動中...</div>
-                    </div>
-                </div>
+                <div id="home-events-slide-dots" class="flex items-center gap-1.5"></div>
 
-                <!-- 兒童牧區活動 -->
-                <div class="bg-emerald-50/40 rounded-2xl p-4 border border-emerald-100/80 flex flex-col">
-                    <div class="flex items-center justify-between mb-3 pb-2 border-b border-emerald-100">
-                        <h4 class="font-bold text-sm text-emerald-800 flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> 兒童牧區活動資訊
-                        </h4>
-                        <button type="button" onclick="window.openDistrictEventsAdmin('兒童牧區')" class="admin-only text-[11px] text-emerald-700 hover:text-emerald-900 bg-white border border-emerald-200 px-2 py-0.5 rounded-lg font-medium cursor-pointer">✏️ 編輯</button>
-                    </div>
-                    <div id="home-events-兒童牧區" class="space-y-3 flex-1">
-                        <div class="text-center text-xs text-slate-400 py-6">載入活動中...</div>
-                    </div>
-                </div>
+                <button type="button" id="btn-home-events-autoplay" onclick="window.toggleHomeEventsAutoplay()" class="text-xs font-medium text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-full transition-colors cursor-pointer">
+                    ⏸ 暫停輪播
+                </button>
             </div>
         </section>
 
@@ -612,6 +610,36 @@
         <div>
           <label for="event-description" class="block text-xs font-semibold text-slate-600 mb-1.5">活動介紹內容 <span class="text-red-500">*</span></label>
           <textarea id="event-description" rows="4" required placeholder="請填寫活動對象、內容亮點、報名方式或注意事項..." class="w-full border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500 leading-relaxed"></textarea>
+        </div>
+
+        <!-- 🖼️ 活動海報圖片上傳 -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">活動海報圖片（選填，支援 AI 設計海報 PNG／JPG／WebP）</label>
+          <input type="file" id="event-poster-file" accept="image/*" onchange="window.handleEventPosterFileChange(this)" class="hidden">
+
+          <div id="event-poster-dropzone"
+               onclick="document.getElementById('event-poster-file').click()"
+               ondragover="event.preventDefault(); this.classList.add('border-pink-400', 'bg-pink-50/40');"
+               ondragleave="this.classList.remove('border-pink-400', 'bg-pink-50/40');"
+               ondrop="event.preventDefault(); this.classList.remove('border-pink-400', 'bg-pink-50/40'); window.handleEventPosterDrop(event);"
+               class="border-2 border-dashed border-slate-200 hover:border-pink-400 rounded-2xl p-5 text-center bg-slate-50/70 hover:bg-pink-50/30 transition-colors cursor-pointer">
+            <div class="text-2xl mb-1">🖼️</div>
+            <p class="text-xs font-semibold text-slate-700">點此選擇或拖拉活動海報圖片上傳</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">系統會自動最佳化壓縮畫質，讓手機與電腦都能快速載入</p>
+          </div>
+
+          <div id="event-poster-preview-wrap" class="hidden mt-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+            <div class="relative rounded-xl overflow-hidden bg-slate-900/5 flex items-center justify-center max-h-56">
+              <img id="event-poster-preview-img" src="" alt="活動海報預覽" class="max-h-56 w-auto object-contain rounded-lg cursor-zoom-in" onclick="window.openPosterLightbox(this.src)">
+            </div>
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span id="event-poster-size-info" class="text-slate-500">已選擇海報</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="document.getElementById('event-poster-file').click()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer">🔄 更換圖片</button>
+                <button type="button" onclick="window.clearEventPoster()" class="bg-white hover:bg-red-50 text-red-500 border border-red-200 px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer">🗑️ 移除</button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div>
@@ -3833,10 +3861,17 @@ if (typeof firebase !== 'undefined' && typeof firebase.auth === 'function') {
 }
 
 // =================================================================
-// 📣 牧區活動資訊專欄（首頁前台三牧區展示 ＋ 後台各牧區 CRUD 管理）
+// 📣 牧區活動資訊專欄（滿版圖文跑馬燈輪播 ＋ 後台海報上傳與管理）
 // =================================================================
 window.districtEventsCache = [];
 window.currentEditingEventDistrict = '成人牧區';
+window.currentEventPosterDataUrl = '';
+window.homeActiveEventDistrict = '成人牧區';
+window.homeEventSlideIndex = 0;
+window.homeEventAutoplayTimer = null;
+window.homeEventAutoplayPaused = false;
+window.homeEventHoverPaused = false;
+window.homeEventUserPickedDistrict = false;
 
 window.sortDistrictEvents = function(items) {
     return [...items].sort((a, b) => {
@@ -3857,72 +3892,353 @@ window.fetchAllDistrictEvents = async function() {
     return window.districtEventsCache;
 };
 
+// 🖼️ 智慧壓縮海報圖片為高畫質 DataURL（免費 Firebase Spark 直接存 Firestore，無須付費 Storage）
+window.compressPosterImageFile = function(file) {
+    return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith('image/')) {
+            reject(new Error('請選擇圖片檔案（PNG、JPG 或 WebP）。'));
+            return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('讀取圖片失敗'));
+        reader.onload = (ev) => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('圖片格式無法解析'));
+            img.onload = () => {
+                const encode = (maxDim, quality) => {
+                    let { width, height } = img;
+                    if (width > maxDim || height > maxDim) {
+                        const ratio = Math.min(maxDim / width, maxDim / height);
+                        width = Math.round(width * ratio);
+                        height = Math.round(height * ratio);
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, width, height);
+                    ctx.drawImage(img, 0, 0, width, height);
+                    return canvas.toDataURL('image/jpeg', quality);
+                };
+
+                let dataUrl = encode(1280, 0.84);
+                if (dataUrl.length > 520000) dataUrl = encode(1024, 0.74);
+                if (dataUrl.length > 520000) dataUrl = encode(820, 0.65);
+
+                if (dataUrl.length > 820000) {
+                    reject(new Error('圖片過大，請換一張較小的圖片。'));
+                    return;
+                }
+                const kb = Math.round((dataUrl.length * 3) / 4 / 1024);
+                resolve({ dataUrl, kb });
+            };
+            img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+};
+
+window.setEventPosterPreview = function(dataUrl, sizeText) {
+    window.currentEventPosterDataUrl = dataUrl || '';
+    const dropzone = document.getElementById('event-poster-dropzone');
+    const previewWrap = document.getElementById('event-poster-preview-wrap');
+    const previewImg = document.getElementById('event-poster-preview-img');
+    const sizeEl = document.getElementById('event-poster-size-info');
+
+    if (dataUrl) {
+        if (previewImg) previewImg.src = dataUrl;
+        if (sizeEl) sizeEl.textContent = sizeText || '已載入活動海報';
+        if (dropzone) dropzone.classList.add('hidden');
+        if (previewWrap) previewWrap.classList.remove('hidden');
+    } else {
+        if (previewImg) previewImg.src = '';
+        if (dropzone) dropzone.classList.remove('hidden');
+        if (previewWrap) previewWrap.classList.add('hidden');
+    }
+};
+
+window.handleEventPosterFileChange = async function(inputEl) {
+    const file = inputEl?.files?.[0];
+    if (!file) return;
+    try {
+        const { dataUrl, kb } = await window.compressPosterImageFile(file);
+        window.setEventPosterPreview(dataUrl, `✅ 已最佳化海報（約 ${kb} KB）`);
+    } catch (err) {
+        alert(err.message || '圖片處理失敗，請重新選擇圖片。');
+        inputEl.value = '';
+    }
+};
+
+window.handleEventPosterDrop = async function(e) {
+    const file = e.dataTransfer?.files?.[0];
+    if (!file) return;
+    try {
+        const { dataUrl, kb } = await window.compressPosterImageFile(file);
+        window.setEventPosterPreview(dataUrl, `✅ 已最佳化海報（約 ${kb} KB）`);
+    } catch (err) {
+        alert(err.message || '圖片處理失敗，請重新選擇圖片。');
+    }
+};
+
+window.clearEventPoster = function() {
+    const fileInput = document.getElementById('event-poster-file');
+    if (fileInput) fileInput.value = '';
+    window.setEventPosterPreview('', '');
+};
+
+window.openPosterLightbox = function(imgSrc, caption) {
+    if (!imgSrc) return;
+    const modal = document.getElementById('modal-poster-lightbox');
+    const imgEl = document.getElementById('poster-lightbox-img');
+    const capEl = document.getElementById('poster-lightbox-caption');
+    if (imgEl) imgEl.src = imgSrc;
+    if (capEl) capEl.textContent = caption || '';
+    if (modal) modal.classList.remove('hidden');
+};
+
+window.closePosterLightbox = function() {
+    document.getElementById('modal-poster-lightbox')?.classList.add('hidden');
+};
+
+window.stopHomeEventsAutoplay = function() {
+    if (window.homeEventAutoplayTimer) {
+        clearInterval(window.homeEventAutoplayTimer);
+        window.homeEventAutoplayTimer = null;
+    }
+};
+
+window.startHomeEventsAutoplay = function(totalSlides) {
+    window.stopHomeEventsAutoplay();
+    if (totalSlides <= 1) return;
+    window.homeEventAutoplayTimer = setInterval(() => {
+        if (!window.homeEventAutoplayPaused && !window.homeEventHoverPaused) {
+            window.goToHomeEventSlide((window.homeEventSlideIndex + 1) % totalSlides);
+        }
+    }, 5000);
+};
+
+window.setHomeEventsHoverPause = function(paused) {
+    window.homeEventHoverPaused = Boolean(paused);
+};
+
+window.toggleHomeEventsAutoplay = function() {
+    window.homeEventAutoplayPaused = !window.homeEventAutoplayPaused;
+    const btn = document.getElementById('btn-home-events-autoplay');
+    if (btn) {
+        btn.textContent = window.homeEventAutoplayPaused ? '▶ 繼續輪播' : '⏸ 暫停輪播';
+    }
+};
+
+window.stepHomeEventSlide = function(delta) {
+    const visibleEvents = (window.districtEventsCache || []).filter(
+        (ev) => ev.visible !== false && ev.district === window.homeActiveEventDistrict
+    );
+    if (visibleEvents.length <= 1) return;
+    const nextIdx = (window.homeEventSlideIndex + delta + visibleEvents.length) % visibleEvents.length;
+    window.goToHomeEventSlide(nextIdx);
+    window.startHomeEventsAutoplay(visibleEvents.length);
+};
+
+window.goToHomeEventSlide = function(index) {
+    const track = document.getElementById('home-events-marquee-track');
+    const counter = document.getElementById('home-events-slide-counter');
+    const dotsWrap = document.getElementById('home-events-slide-dots');
+    const visibleEvents = (window.districtEventsCache || []).filter(
+        (ev) => ev.visible !== false && ev.district === window.homeActiveEventDistrict
+    );
+    const total = visibleEvents.length;
+    if (!total) return;
+
+    const safeIdx = ((index % total) + total) % total;
+    window.homeEventSlideIndex = safeIdx;
+
+    if (track) {
+        track.style.transform = `translateX(-${safeIdx * 100}%)`;
+    }
+    if (counter) {
+        counter.textContent = `第 ${safeIdx + 1} / ${total} 筆活動`;
+    }
+    if (dotsWrap) {
+        Array.from(dotsWrap.children).forEach((dot, i) => {
+            dot.className = i === safeIdx
+                ? 'w-6 h-2 rounded-full bg-[#e62e8a] transition-all cursor-pointer'
+                : 'w-2 h-2 rounded-full bg-slate-300 hover:bg-slate-400 transition-all cursor-pointer';
+        });
+    }
+};
+
+window.selectHomeEventDistrict = function(district) {
+    window.homeEventUserPickedDistrict = true;
+    window.homeActiveEventDistrict = district || '成人牧區';
+    window.homeEventSlideIndex = 0;
+    window.renderHomeEventShowcase();
+};
+
+window.renderHomeEventShowcase = function() {
+    const districts = ['成人牧區', '青年牧區', '兒童牧區'];
+    const visibleAll = (window.districtEventsCache || []).filter((ev) => ev.visible !== false);
+
+    // 更新三個牧區頁籤的筆數與選中樣式
+    const activeTabStyle = {
+        '成人牧區': 'bg-amber-500 text-white shadow-xs',
+        '青年牧區': 'bg-[#e62e8a] text-white shadow-xs',
+        '兒童牧區': 'bg-emerald-500 text-white shadow-xs'
+    };
+
+    districts.forEach((d) => {
+        const cnt = visibleAll.filter((ev) => ev.district === d).length;
+        const cntEl = document.getElementById(`home-event-count-${d}`);
+        if (cntEl) cntEl.textContent = cnt;
+
+        const tabBtn = document.querySelector(`.home-event-tab[data-event-tab="${d}"]`);
+        if (tabBtn) {
+            const isActive = d === window.homeActiveEventDistrict;
+            tabBtn.className = isActive
+                ? `home-event-tab px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${activeTabStyle[d]}`
+                : 'home-event-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer';
+        }
+    });
+
+    const stage = document.getElementById('home-events-carousel-stage');
+    const controls = document.getElementById('home-events-carousel-controls');
+    const dotsWrap = document.getElementById('home-events-slide-dots');
+    if (!stage) return;
+
+    const district = window.homeActiveEventDistrict || '成人牧區';
+    const distEvents = visibleAll.filter((ev) => ev.district === district);
+
+    const themeMap = {
+        '成人牧區': {
+            cardBg: 'from-amber-50 via-white to-orange-50/40 border-amber-100',
+            posterFallback: 'from-amber-400 via-orange-400 to-amber-500',
+            badge: 'bg-amber-100 text-amber-800',
+            cta: 'bg-amber-500 hover:bg-amber-600'
+        },
+        '青年牧區': {
+            cardBg: 'from-pink-50 via-white to-rose-50/40 border-pink-100',
+            posterFallback: 'from-[#e62e8a] via-pink-500 to-fuchsia-500',
+            badge: 'bg-pink-100 text-pink-700',
+            cta: 'bg-[#e62e8a] hover:bg-[#c92477]'
+        },
+        '兒童牧區': {
+            cardBg: 'from-emerald-50 via-white to-teal-50/40 border-emerald-100',
+            posterFallback: 'from-emerald-400 via-teal-400 to-emerald-500',
+            badge: 'bg-emerald-100 text-emerald-700',
+            cta: 'bg-emerald-600 hover:bg-emerald-700'
+        }
+    };
+    const theme = themeMap[district] || themeMap['成人牧區'];
+
+    if (!distEvents.length) {
+        window.stopHomeEventsAutoplay();
+        if (controls) controls.classList.add('hidden');
+        const canEdit = typeof window.canUseAdminUI === 'function' && window.canUseAdminUI();
+        stage.innerHTML = `
+            <div class="bg-slate-50/80 rounded-2xl border border-dashed border-slate-200 py-14 px-6 text-center">
+                <p class="text-sm font-semibold text-slate-600 mb-1">【${district}】目前尚無發布中的活動資訊</p>
+                <p class="text-xs text-slate-400 ${canEdit ? 'mb-4' : ''}">${canEdit ? '可前往後台新增活動並上傳 AI 設計海報，發布後將以滿版呈現於此' : '最新特會與牧區活動公告後將呈現於此'}</p>
+                ${canEdit ? `<button type="button" onclick="window.openDistrictEventsAdmin('${district}')" class="bg-[#e62e8a] hover:bg-[#c92477] text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition-colors cursor-pointer">➕ 新增 ${district} 活動</button>` : ''}
+            </div>
+        `;
+        return;
+    }
+
+    const slidesHtml = distEvents.map((ev, idx) => {
+        const safeTitle = window.escapeHtmlText(ev.title);
+        const safeDesc = window.escapeHtmlText(ev.description).replace(/\n/g, '<br>');
+        const safeUrl = ev.link && /^https?:\/\//i.test(ev.link) ? window.escapeHtmlText(ev.link) : '';
+        const pinBadge = ev.pinned ? '<span class="text-[11px] bg-slate-800 text-white px-2.5 py-0.5 rounded-full font-semibold">📌 精選置頂</span>' : '';
+        const dateBadge = ev.eventDate ? `<span class="text-xs ${theme.badge} px-3 py-1 rounded-full font-semibold">📅 ${window.escapeHtmlText(ev.eventDate)}</span>` : '';
+        const locBadge = ev.location ? `<span class="text-xs bg-slate-100 text-slate-700 px-3 py-1 rounded-full font-medium">📍 ${window.escapeHtmlText(ev.location)}</span>` : '';
+        const linkBtn = safeUrl
+            ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 ${theme.cta} text-white px-5 py-2.5 rounded-xl text-xs md:text-sm font-semibold shadow-sm transition-colors">前往報名／了解詳情 ↗</a>`
+            : '';
+
+        const posterSideHtml = ev.posterImage
+            ? `<div class="md:col-span-6 lg:col-span-7 bg-slate-900/5 flex items-center justify-center p-3 md:p-4 min-h-[260px] md:min-h-[360px] relative group">
+                   <img src="${ev.posterImage}" alt="${safeTitle}" data-event-id="${ev.id}" onclick="window.openEventPosterById('${ev.id}')" class="w-full max-h-[420px] object-contain rounded-xl shadow-sm cursor-zoom-in transition-transform duration-300 group-hover:scale-[1.01]" />
+                   <span class="pointer-events-none absolute bottom-5 right-5 bg-slate-900/65 text-white text-[11px] px-2.5 py-1 rounded-full opacity-80 group-hover:opacity-100">🔍 點擊放大海報</span>
+               </div>`
+            : `<div class="md:col-span-5 bg-gradient-to-br ${theme.posterFallback} text-white p-8 flex flex-col justify-center items-center text-center min-h-[220px] md:min-h-[320px]">
+                   <span class="text-4xl mb-3">📣</span>
+                   <span class="text-xs tracking-widest uppercase opacity-90 mb-1">${district}</span>
+                   <p class="text-xl md:text-2xl font-extrabold leading-snug">${safeTitle}</p>
+                   ${ev.eventDate ? `<span class="mt-4 bg-white/20 backdrop-blur px-3.5 py-1 rounded-full text-xs font-semibold">📅 ${window.escapeHtmlText(ev.eventDate)}</span>` : ''}
+               </div>`;
+
+        const textColCls = ev.posterImage ? 'md:col-span-6 lg:col-span-5' : 'md:col-span-7';
+
+        return `
+            <div class="w-full shrink-0">
+                <div class="grid grid-cols-1 md:grid-cols-12 rounded-2xl overflow-hidden border bg-gradient-to-br ${theme.cardBg}">
+                    ${posterSideHtml}
+                    <div class="${textColCls} p-6 md:p-8 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center flex-wrap gap-2 mb-3">
+                                <span class="text-xs ${theme.badge} px-2.5 py-0.5 rounded-full font-bold">${district}</span>
+                                ${pinBadge}
+                                ${distEvents.length > 1 ? `<span class="text-[11px] text-slate-400 ml-auto font-medium">活動 ${idx + 1} / ${distEvents.length}</span>` : ''}
+                            </div>
+                            <h4 class="text-xl md:text-2xl font-extrabold text-slate-800 leading-snug mb-3">${safeTitle}</h4>
+                            ${(dateBadge || locBadge) ? `<div class="flex flex-wrap items-center gap-2 mb-4">${dateBadge}${locBadge}</div>` : ''}
+                            <div class="text-sm text-slate-600 leading-relaxed break-words max-h-56 overflow-y-auto pr-1">${safeDesc}</div>
+                        </div>
+                        ${linkBtn ? `<div class="mt-6 pt-4 border-t border-slate-100">${linkBtn}</div>` : ''}
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    stage.innerHTML = `<div id="home-events-marquee-track" class="flex transition-transform duration-700 ease-in-out" style="transform: translateX(0%);">${slidesHtml}</div>`;
+
+    if (distEvents.length > 1) {
+        if (controls) controls.classList.remove('hidden');
+        if (dotsWrap) {
+            dotsWrap.innerHTML = distEvents.map((_, i) =>
+                `<button type="button" onclick="window.goToHomeEventSlide(${i}); window.startHomeEventsAutoplay(${distEvents.length});" class="w-2 h-2 rounded-full bg-slate-300 transition-all cursor-pointer" aria-label="第 ${i + 1} 筆活動"></button>`
+            ).join('');
+        }
+        window.homeEventAutoplayPaused = false;
+        const autoBtn = document.getElementById('btn-home-events-autoplay');
+        if (autoBtn) autoBtn.textContent = '⏸ 暫停輪播';
+        window.goToHomeEventSlide(0);
+        window.startHomeEventsAutoplay(distEvents.length);
+    } else {
+        window.stopHomeEventsAutoplay();
+        if (controls) controls.classList.add('hidden');
+    }
+};
+
+window.openEventPosterById = function(docId) {
+    const ev = (window.districtEventsCache || []).find((x) => x.id === docId);
+    if (ev && ev.posterImage) {
+        window.openPosterLightbox(ev.posterImage, ev.title || '');
+    }
+};
+
 window.loadHomeDistrictEvents = async function() {
     const districts = ['成人牧區', '青年牧區', '兒童牧區'];
-    const totalBadge = document.getElementById('home-events-total-badge');
+    const stage = document.getElementById('home-events-carousel-stage');
 
     try {
         const allEvents = await window.fetchAllDistrictEvents();
         const visibleEvents = allEvents.filter((ev) => ev.visible !== false);
 
-        if (totalBadge) {
-            totalBadge.textContent = `共 ${visibleEvents.length} 項最新活動`;
+        // 若使用者尚未手動點牧區，自動切換到第一個有發布活動的牧區
+        if (!window.homeEventUserPickedDistrict) {
+            const firstWithEvents = districts.find((d) => visibleEvents.some((ev) => ev.district === d));
+            if (firstWithEvents) window.homeActiveEventDistrict = firstWithEvents;
         }
 
-        const badgeColorMap = {
-            '成人牧區': 'bg-amber-100 text-amber-800',
-            '青年牧區': 'bg-pink-100 text-pink-700',
-            '兒童牧區': 'bg-emerald-100 text-emerald-700'
-        };
-
-        districts.forEach((dist) => {
-            const container = document.getElementById(`home-events-${dist}`);
-            if (!container) return;
-
-            const distEvents = visibleEvents.filter((ev) => ev.district === dist);
-            if (!distEvents.length) {
-                container.innerHTML = `
-                    <div class="bg-white/80 rounded-xl p-4 border border-dashed border-slate-200 text-center">
-                        <p class="text-xs text-slate-400">目前尚無最新活動公告</p>
-                    </div>
-                `;
-                return;
-            }
-
-            const dateCls = badgeColorMap[dist] || 'bg-slate-100 text-slate-700';
-            container.innerHTML = distEvents.map((ev) => {
-                const pinIcon = ev.pinned ? '<span class="mr-1" title="置頂活動">📌</span>' : '';
-                const dateHtml = ev.eventDate
-                    ? `<span class="inline-block text-[11px] ${dateCls} px-2 py-0.5 rounded-md font-semibold">📅 ${window.escapeHtmlText(ev.eventDate)}</span>`
-                    : '';
-                const locHtml = ev.location
-                    ? `<span class="inline-block text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-medium">📍 ${window.escapeHtmlText(ev.location)}</span>`
-                    : '';
-                const safeDesc = window.escapeHtmlText(ev.description).replace(/\n/g, '<br>');
-                const safeUrl = ev.link && /^https?:\/\//i.test(ev.link) ? window.escapeHtmlText(ev.link) : '';
-                const linkHtml = safeUrl
-                    ? `<div class="mt-2.5"><a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-pink-600 hover:text-pink-700">前往報名／活動詳情 ↗</a></div>`
-                    : '';
-
-                return `
-                    <div class="bg-white rounded-xl p-3.5 shadow-xs border border-slate-100">
-                        <h5 class="font-bold text-sm text-slate-800 leading-snug mb-1.5">${pinIcon}${window.escapeHtmlText(ev.title)}</h5>
-                        ${(dateHtml || locHtml) ? `<div class="flex flex-wrap items-center gap-1.5 mb-2">${dateHtml}${locHtml}</div>` : ''}
-                        <p class="text-xs text-slate-600 leading-relaxed break-words">${safeDesc}</p>
-                        ${linkHtml}
-                    </div>
-                `;
-            }).join('');
-        });
+        window.renderHomeEventShowcase();
     } catch (err) {
         console.error('載入首頁活動資訊專欄失敗:', err);
-        if (totalBadge) totalBadge.textContent = '載入失敗';
-        districts.forEach((dist) => {
-            const container = document.getElementById(`home-events-${dist}`);
-            if (container) {
-                container.innerHTML = '<div class="text-center text-xs text-red-500 py-4">載入活動失敗，請確認 Firestore 規則已開放 district_events 讀取。</div>';
-            }
-        });
+        window.stopHomeEventsAutoplay();
+        if (stage) {
+            stage.innerHTML = '<div class="text-center text-xs text-red-500 py-10 bg-red-50/40 rounded-2xl">載入活動失敗，請確認 Firestore 規則已開放 district_events 讀取。</div>';
+        }
     }
 };
 
@@ -3988,24 +4304,32 @@ window.renderDistrictEventsAdminList = function(districtName) {
         const visibilityBtn = isVisible
             ? `<button type="button" onclick="window.toggleDistrictEventVisibility('${ev.id}', true)" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer">👁️ 前台顯示中</button>`
             : `<button type="button" onclick="window.toggleDistrictEventVisibility('${ev.id}', false)" class="bg-slate-100 hover:bg-slate-200 text-slate-500 border border-slate-200 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer">🙈 已隱藏</button>`;
+        const thumbHtml = ev.posterImage
+            ? `<img src="${ev.posterImage}" alt="海報縮圖" onclick="window.openEventPosterById('${ev.id}')" class="w-20 h-20 rounded-xl object-cover border border-slate-200 shrink-0 cursor-zoom-in" />`
+            : '';
 
         return `
             <div class="p-4 rounded-2xl border ${isVisible ? 'bg-slate-50/80 border-slate-200/80' : 'bg-slate-50/40 border-dashed border-slate-200 opacity-75'}">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                        ${ev.pinned ? '<span class="text-xs" title="置頂">📌</span>' : ''}
-                        <span class="font-bold text-sm text-slate-800">${window.escapeHtmlText(ev.title)}</span>
-                        ${ev.eventDate ? `<span class="text-[11px] bg-pink-50 text-pink-600 px-2 py-0.5 rounded font-semibold">📅 ${window.escapeHtmlText(ev.eventDate)}</span>` : ''}
-                        ${ev.location ? `<span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">📍 ${window.escapeHtmlText(ev.location)}</span>` : ''}
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        ${visibilityBtn}
-                        <button type="button" onclick="window.editDistrictEvent('${ev.id}')" class="bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer">✏️ 編輯</button>
-                        <button type="button" onclick="window.deleteDistrictEvent('${ev.id}')" class="bg-white hover:bg-red-50 text-red-500 border border-red-200 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer">🗑️ 刪除</button>
+                <div class="flex gap-3.5 items-start">
+                    ${thumbHtml}
+                    <div class="flex-1 min-w-0">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                ${ev.pinned ? '<span class="text-xs" title="置頂">📌</span>' : ''}
+                                <span class="font-bold text-sm text-slate-800">${window.escapeHtmlText(ev.title)}</span>
+                                ${ev.eventDate ? `<span class="text-[11px] bg-pink-50 text-pink-600 px-2 py-0.5 rounded font-semibold">📅 ${window.escapeHtmlText(ev.eventDate)}</span>` : ''}
+                                ${ev.location ? `<span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">📍 ${window.escapeHtmlText(ev.location)}</span>` : ''}
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                ${visibilityBtn}
+                                <button type="button" onclick="window.editDistrictEvent('${ev.id}')" class="bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer">✏️ 編輯</button>
+                                <button type="button" onclick="window.deleteDistrictEvent('${ev.id}')" class="bg-white hover:bg-red-50 text-red-500 border border-red-200 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer">🗑️ 刪除</button>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed break-words">${safeDesc}</p>
+                        ${ev.link ? `<p class="text-[11px] text-pink-600 mt-1.5 truncate">🔗 ${window.escapeHtmlText(ev.link)}</p>` : ''}
                     </div>
                 </div>
-                <p class="text-xs text-slate-600 leading-relaxed break-words">${safeDesc}</p>
-                ${ev.link ? `<p class="text-[11px] text-pink-600 mt-1.5 truncate">🔗 ${window.escapeHtmlText(ev.link)}</p>` : ''}
             </div>
         `;
     }).join('');
@@ -4013,6 +4337,7 @@ window.renderDistrictEventsAdminList = function(districtName) {
 
 window.resetDistrictEventForm = function() {
     document.getElementById('form-district-event')?.reset();
+    window.clearEventPoster();
     const editIdEl = document.getElementById('event-edit-id');
     const headingEl = document.getElementById('event-form-heading');
     const submitBtn = document.getElementById('btn-submit-event');
@@ -4082,6 +4407,12 @@ window.editDistrictEvent = function(docId) {
     document.getElementById('event-visible').checked = ev.visible !== false;
     document.getElementById('event-pinned').checked = Boolean(ev.pinned);
 
+    if (ev.posterImage) {
+        window.setEventPosterPreview(ev.posterImage, '已保留原活動海報（可更換或移除）');
+    } else {
+        window.clearEventPoster();
+    }
+
     const headingEl = document.getElementById('event-form-heading');
     const submitBtn = document.getElementById('btn-submit-event');
     const cancelBtn = document.getElementById('btn-cancel-event-edit');
@@ -4104,6 +4435,7 @@ window.submitDistrictEvent = async function(e) {
     const location = document.getElementById('event-location')?.value?.trim() || '';
     const description = document.getElementById('event-description')?.value?.trim() || '';
     const link = document.getElementById('event-link')?.value?.trim() || '';
+    const posterImage = window.currentEventPosterDataUrl || '';
     const visible = Boolean(document.getElementById('event-visible')?.checked);
     const pinned = Boolean(document.getElementById('event-pinned')?.checked);
     const submitBtn = document.getElementById('btn-submit-event');
@@ -4130,11 +4462,12 @@ window.submitDistrictEvent = async function(e) {
                 location,
                 description,
                 link,
+                posterImage,
                 visible,
                 pinned,
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true });
-            alert(`✅ 【${district}】活動資訊已更新並同步至首頁前台！`);
+            alert(`✅ 【${district}】活動資訊與海報已更新並同步至首頁前台！`);
         } else {
             await col.add({
                 district,
@@ -4145,13 +4478,14 @@ window.submitDistrictEvent = async function(e) {
                 location,
                 description,
                 link,
+                posterImage,
                 visible,
                 pinned,
                 createdAtMs: Date.now(),
                 createdAt: firebase.firestore.FieldValue.serverTimestamp(),
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             });
-            alert(`✅ 【${district}】新活動資訊已儲存並發布至首頁專欄！`);
+            alert(`✅ 【${district}】新活動資訊已儲存並發布至首頁滿版專欄！`);
         }
 
         window.resetDistrictEventForm();
@@ -4252,6 +4586,13 @@ window.switchServiceTeamDistrict = function(districtName) {
 };
 
 </script>
+
+<!-- 🔍 活動海報全螢幕放大燈箱 -->
+<div id="modal-poster-lightbox" class="no-print fixed inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center hidden z-50 p-4" onclick="if(event.target === this) window.closePosterLightbox()">
+  <button type="button" onclick="window.closePosterLightbox()" class="absolute top-4 right-5 text-white/80 hover:text-white text-3xl leading-none cursor-pointer">&times;</button>
+  <img id="poster-lightbox-img" src="" alt="活動海報大圖" class="max-w-full max-h-[82vh] rounded-2xl shadow-2xl object-contain" />
+  <p id="poster-lightbox-caption" class="text-white/90 text-sm font-semibold mt-3 text-center"></p>
+</div>
 
 <!-- 🔐 同工後台登入彈出視窗 -->
 <div id="modal-admin-login" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4" onclick="if(event.target === this) window.closeAdminLoginModal()">
