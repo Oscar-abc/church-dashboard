@@ -134,7 +134,8 @@
         </button>
         <div class="dropdown-menu absolute left-0 mt-1 w-36 bg-white border border-slate-200 rounded-md shadow-lg hidden z-50">
           <button type="button" id="btn-events-admin" onclick="window.openDistrictEventsAdmin()" class="w-full text-left block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-t-md focus:outline-none">📣 活動資訊</button>
-          <button type="button" id="btn-nurture-admin" onclick="window.openNurtureAdminView()" class="w-full text-left block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-b-md focus:outline-none">🚀 培育系統</button>
+          <button type="button" id="btn-nurture-admin" onclick="window.openNurtureAdminView()" class="w-full text-left block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 focus:outline-none">🚀 培育系統</button>
+          <button type="button" id="btn-baptism-admin" onclick="window.openBaptismAdminView()" class="w-full text-left block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-b-md focus:outline-none">💧 受洗管理</button>
         </div>
       </div>
 
@@ -174,6 +175,7 @@
         </div>
       </div>
 <a href="#" id="btn-prayer" class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">禱告會</a>
+<a href="#" id="btn-baptism-public" onclick="event.preventDefault(); window.openBaptismFormView()" class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">💧 受洗報名</a>
 <a href="#" id="btn-calendar" class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">📅 行事曆</a>
     </nav>
 
@@ -198,12 +200,14 @@
     <button type="button" data-mobile-tab="青年牧區" onclick="window.selectMobileMainTab('青年牧區')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">青年牧區</button>
     <button type="button" data-mobile-tab="兒童牧區" onclick="window.selectMobileMainTab('兒童牧區')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">兒童牧區</button>
     <button type="button" data-mobile-tab="prayer" onclick="window.selectMobileMainTab('prayer')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">禱告會</button>
+    <button type="button" data-mobile-tab="baptism" onclick="window.selectMobileMainTab('baptism')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">💧 受洗報名</button>
     <button type="button" data-mobile-tab="calendar" onclick="window.selectMobileMainTab('calendar')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">📅 行事曆</button>
   </div>
   <div id="mobile-admin-subtabs" class="admin-only hidden border-t border-slate-100 bg-slate-50/90 px-3 py-2">
-    <div class="grid grid-cols-2 gap-1.5">
+    <div class="grid grid-cols-3 gap-1.5">
       <button type="button" data-mobile-admin-subtab="events" onclick="window.openDistrictEventsAdmin()" class="mobile-admin-sub-tab py-1.5 px-2 rounded-lg text-xs font-semibold text-pink-600 bg-pink-50 border border-pink-200 transition-colors whitespace-nowrap">📣 活動資訊</button>
       <button type="button" data-mobile-admin-subtab="nurture" onclick="window.openNurtureAdminView()" class="mobile-admin-sub-tab py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition-colors whitespace-nowrap">🚀 培育系統</button>
+      <button type="button" data-mobile-admin-subtab="baptism_admin" onclick="window.openBaptismAdminView()" class="mobile-admin-sub-tab py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition-colors whitespace-nowrap">💧 受洗管理</button>
     </div>
   </div>
   <div id="mobile-district-subtabs" class="hidden border-t border-slate-100 bg-slate-50/90 px-3 py-2">
@@ -342,6 +346,27 @@
 
                 <button type="button" id="btn-home-events-autoplay" onclick="window.toggleHomeEventsAutoplay()" class="text-xs font-medium text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-full transition-colors cursor-pointer">
                     ⏸ 暫停輪播
+                </button>
+            </div>
+        </section>
+
+        <!-- 💧 首頁前台：受洗主日報名入口卡片 -->
+        <section id="home-baptism-banner" class="bg-gradient-to-r from-sky-50 via-white to-indigo-50 rounded-3xl p-6 shadow-sm border border-sky-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+                <div class="flex items-center flex-wrap gap-2">
+                    <span class="text-xs bg-sky-100 text-sky-700 px-3 py-0.5 rounded-full font-bold">💧 受洗主日</span>
+                    <span id="home-baptism-status-badge" class="text-xs bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full font-semibold">開放報名中</span>
+                    <span id="home-baptism-date-pill" class="text-xs font-semibold text-slate-600">📅 2026/12/20</span>
+                </div>
+                <h3 id="home-baptism-title" class="text-lg md:text-xl font-extrabold text-slate-800">2026/12/20 受洗報名表單</h3>
+                <p id="home-baptism-contact" class="text-xs text-slate-500">已決志並經牧者及小組長推薦之慕道友歡迎填寫報名・詳情請洽：林香君姊妹 04-2293-2963</p>
+            </div>
+            <div class="flex items-center flex-wrap gap-2 shrink-0">
+                <button type="button" id="btn-home-go-baptism" onclick="window.openBaptismFormView()" class="bg-sky-600 hover:bg-sky-700 text-white px-5 py-2.5 rounded-2xl text-sm font-semibold shadow-sm transition-colors cursor-pointer">
+                    💧 立即填寫受洗報名表 ➔
+                </button>
+                <button type="button" onclick="window.openBaptismAdminView()" class="admin-only bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-4 py-2.5 rounded-2xl text-xs font-semibold transition-colors cursor-pointer">
+                    ⚙️ 受洗後台管理
                 </button>
             </div>
         </section>
@@ -501,6 +526,254 @@
         </div>
 
     </main>
+
+<!-- 💧 前台：受洗報名表單頁（免登入可填寫） -->
+<main id="view-baptism-form" class="max-w-3xl mx-auto p-4 md:p-6 hidden">
+  <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+    <div class="bg-gradient-to-r from-sky-600 to-indigo-600 text-white px-6 py-7 md:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <span id="baptism-form-date-badge" class="inline-block text-xs bg-white/20 backdrop-blur px-3 py-1 rounded-full font-semibold">📅 2026/12/20 受洗主日</span>
+        <button type="button" onclick="window.openBaptismAdminView()" class="admin-only text-xs bg-white/15 hover:bg-white/25 text-white px-3 py-1 rounded-full font-medium transition-colors cursor-pointer">⚙️ 進入受洗管理後台</button>
+      </div>
+      <h2 id="baptism-form-main-title" class="text-2xl font-extrabold">受洗報名表單</h2>
+      <p id="baptism-form-contact-line" class="text-xs text-sky-100 mt-1.5">詳情請洽：林香君姊妹 04-2293-2963</p>
+    </div>
+
+    <!-- 報名須知 -->
+    <div class="px-6 md:px-8 pt-6">
+      <div class="bg-sky-50/70 border border-sky-100 rounded-2xl p-4 md:p-5">
+        <h3 id="baptism-notice-heading" class="text-sm font-bold text-sky-900 mb-2">📌 2026.12.20 受洗報名須知</h3>
+        <div id="baptism-notice-body" class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">1. 由牧者及小組長推薦，確認慕道友過程始能報名。
+2. 已決志並清楚福音內容，確知自己有得救的確據。
+3. 受洗後願意加入教會，持續學習並開始預備服事。</div>
+      </div>
+    </div>
+
+    <!-- 若後台暫停報名時的提示 -->
+    <div id="baptism-closed-notice" class="hidden px-6 md:px-8 py-12 text-center">
+      <div class="text-4xl mb-3">🙏</div>
+      <h3 class="text-lg font-bold text-slate-800 mb-1">本期受洗報名目前已暫停或截止</h3>
+      <p id="baptism-closed-contact" class="text-sm text-slate-500 mb-5">若有受洗意願，歡迎直接聯繫您的牧者、小組長或教會同工。</p>
+      <button type="button" onclick="window.returnToHomeFromPrayer()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 py-2.5 rounded-xl text-xs font-semibold cursor-pointer">🏠 返回首頁</button>
+    </div>
+
+    <!-- 報名成功畫面 -->
+    <div id="baptism-success-screen" class="hidden px-6 md:px-8 py-12 text-center">
+      <div class="text-5xl mb-3">🎉</div>
+      <h3 class="text-xl font-extrabold text-slate-800 mb-2">受洗報名表已成功送出！</h3>
+      <p id="baptism-success-summary" class="text-sm text-slate-600 mb-6">感謝您的報名，教會牧者與同工將盡快與您聯繫確認面談時間，願神大大賜福您！</p>
+      <div class="flex items-center justify-center gap-3 flex-wrap">
+        <button type="button" onclick="window.returnToHomeFromPrayer()" class="bg-sky-600 hover:bg-sky-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm cursor-pointer">🏠 返回首頁</button>
+        <button type="button" onclick="window.resetPublicBaptismForm()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">再填寫另一位報名</button>
+      </div>
+    </div>
+
+    <!-- 正式受洗報名表單 -->
+    <form id="form-baptism-public" onsubmit="window.submitPublicBaptismForm(event)" class="p-6 md:p-8 space-y-6">
+      <div class="space-y-4">
+        <h3 class="font-bold text-base text-slate-800 pb-2 border-b border-slate-100 flex items-center gap-1.5">
+          <span>👤</span> 一、基本資料
+        </h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="bap-name" class="block text-xs font-semibold text-slate-600 mb-1.5">1. 姓名 <span class="text-red-500">*</span></label>
+            <input type="text" id="bap-name" required placeholder="請輸入真實姓名" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-sky-500">
+          </div>
+          <div>
+            <span class="block text-xs font-semibold text-slate-600 mb-1.5">2. 性別 <span class="text-red-500">*</span></span>
+            <div class="flex items-center gap-4 pt-2">
+              <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                <input type="radio" name="bap-gender" value="男" required class="w-4 h-4 accent-sky-600"> 男
+              </label>
+              <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                <input type="radio" name="bap-gender" value="女" required class="w-4 h-4 accent-sky-600"> 女
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="bap-phone" class="block text-xs font-semibold text-slate-600 mb-1.5">聯絡電話 <span class="text-red-500">*</span></label>
+            <input type="tel" id="bap-phone" required placeholder="例如：0912-345678" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-sky-500">
+          </div>
+          <div>
+            <label for="bap-district" class="block text-xs font-semibold text-slate-600 mb-1.5">所屬牧區 <span class="text-red-500">*</span></label>
+            <select id="bap-district" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-sky-500 cursor-pointer">
+              <option value="成人牧區">成人牧區</option>
+              <option value="青年牧區">青年牧區</option>
+              <option value="兒童牧區">兒童牧區</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="bap-birthday" class="block text-xs font-semibold text-slate-600 mb-1.5">3. 出生年月日 <span class="text-red-500">*</span></label>
+            <input type="date" id="bap-birthday" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-sky-500 cursor-pointer">
+          </div>
+          <div>
+            <label for="bap-date" class="block text-xs font-semibold text-slate-600 mb-1.5">4. 受洗年月日 <span class="text-red-500">*</span></label>
+            <input type="date" id="bap-date" required value="2026-12-20" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-sky-500 cursor-pointer">
+          </div>
+        </div>
+
+        <div>
+          <label for="bap-referrer" class="block text-xs font-semibold text-slate-600 mb-1.5">介紹人／推薦牧者或小組長（選填）</label>
+          <input type="text" id="bap-referrer" placeholder="請輸入介紹人姓名" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-sky-500">
+        </div>
+
+        <div>
+          <label for="bap-prayer" class="block text-xs font-semibold text-slate-600 mb-1.5">需要代禱事項（選填）</label>
+          <textarea id="bap-prayer" rows="3" placeholder="若有任何需要牧者與教會為您代禱的事項，歡迎填寫..." class="w-full border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-sky-500 leading-relaxed"></textarea>
+        </div>
+      </div>
+
+      <!-- 第二部分：6 題基督徒信仰基礎 -->
+      <div class="space-y-3 pt-2">
+        <div class="pb-2 border-b border-slate-100">
+          <h3 class="font-bold text-base text-slate-800 flex items-center gap-1.5">
+            <span>✝️</span> 二、基督徒信仰基礎確認
+          </h3>
+          <p class="text-xs text-slate-400 mt-0.5">若您認同以下基督徒的信仰基礎，請在各題選項中勾選</p>
+        </div>
+
+        <div id="baptism-faith-questions-container" class="space-y-3"></div>
+      </div>
+
+      <div class="pt-3">
+        <button type="submit" id="btn-submit-baptism-public" class="w-full bg-sky-600 hover:bg-sky-700 text-white py-3.5 px-6 rounded-2xl text-sm font-bold shadow-sm transition-colors cursor-pointer">
+          💧 確認並提交受洗報名表
+        </button>
+      </div>
+    </form>
+  </div>
+</main>
+
+<!-- 🛠️ 後台：受洗管理系統（歷年名冊年度切換 ＋ 模板設定） -->
+<main id="view-baptism-admin" class="max-w-7xl mx-auto p-4 md:p-6 hidden">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+    <div>
+      <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+        <span>💧</span> 受洗管理與歷年受洗名冊
+      </h2>
+      <p class="text-xs text-slate-400 mt-1">按年度檢視與記錄教會受洗名單、審核報名內容，或更新當期受洗報名表單模板。</p>
+    </div>
+    <div class="flex items-center gap-2 flex-wrap">
+      <button type="button" onclick="window.openBaptismFormView()" class="bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer">👀 查看前台報名表單</button>
+      <button type="button" onclick="window.returnToHomeFromPrayer()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer">🏠 返回首頁</button>
+    </div>
+  </div>
+
+  <!-- 後台雙分頁切換 -->
+  <div class="flex items-center gap-2 mb-5">
+    <button type="button" id="tab-baptism-roster" onclick="window.switchBaptismAdminTab('roster')" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#e62e8a] text-white shadow-sm transition-colors cursor-pointer">📋 歷年受洗名冊</button>
+    <button type="button" id="tab-baptism-template" onclick="window.switchBaptismAdminTab('template')" class="px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer">⚙️ 當期受洗表單模板設定</button>
+  </div>
+
+  <!-- 頁籤 A：歷年受洗名冊 -->
+  <div id="baptism-admin-panel-roster" class="space-y-5">
+    <!-- 統計與年度切換工具列 -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs">
+        <p class="text-xs text-slate-400 font-medium">所選年度總報名／受洗人數</p>
+        <p id="bap-stat-total" class="text-2xl font-extrabold text-slate-800 mt-1">0 人</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs">
+        <p class="text-xs text-slate-400 font-medium">已完成受洗</p>
+        <p id="bap-stat-completed" class="text-2xl font-extrabold text-emerald-600 mt-1">0 人</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs">
+        <p class="text-xs text-slate-400 font-medium">已報名／待面談</p>
+        <p id="bap-stat-pending" class="text-2xl font-extrabold text-sky-600 mt-1">0 人</p>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-3xl p-5 md:p-6 shadow-sm border border-slate-100">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
+        <div class="flex items-center flex-wrap gap-2">
+          <select id="bap-admin-year-filter" onchange="window.renderBaptismAdminRoster()" class="bg-sky-50 border border-sky-200 text-sky-800 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:border-sky-500 cursor-pointer">
+            <option value="2026">2026 年度</option>
+          </select>
+          <select id="bap-admin-district-filter" onchange="window.renderBaptismAdminRoster()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:border-pink-500 cursor-pointer">
+            <option value="all">全部牧區</option>
+            <option value="成人牧區">成人牧區</option>
+            <option value="青年牧區">青年牧區</option>
+            <option value="兒童牧區">兒童牧區</option>
+          </select>
+          <input type="text" id="bap-admin-search" oninput="window.renderBaptismAdminRoster()" placeholder="🔍 搜尋姓名、電話或介紹人..." class="border border-slate-200 rounded-xl px-3 py-2 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500 w-52">
+        </div>
+
+        <div class="flex items-center flex-wrap gap-2">
+          <button type="button" onclick="window.openBaptismFormView()" class="bg-[#e62e8a] hover:bg-[#c92477] text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition-colors cursor-pointer">➕ 手動補登受洗者</button>
+          <button type="button" onclick="window.exportBaptismRosterCsv()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition-colors cursor-pointer">📥 匯出此年度名冊 (Excel)</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-slate-100">
+        <table class="w-full text-left border-collapse min-w-[820px]">
+          <thead>
+            <tr class="bg-slate-900 text-white text-xs font-semibold">
+              <th class="p-3.5 pl-5">受洗日期</th>
+              <th class="p-3.5">姓名</th>
+              <th class="p-3.5">性別</th>
+              <th class="p-3.5">所屬牧區</th>
+              <th class="p-3.5">聯絡電話</th>
+              <th class="p-3.5">介紹人</th>
+              <th class="p-3.5">信仰確認</th>
+              <th class="p-3.5">受洗狀態</th>
+              <th class="p-3.5 pr-5 text-center">操作</th>
+            </tr>
+          </thead>
+          <tbody id="baptism-admin-tbody" class="divide-y divide-slate-100 text-sm text-slate-700">
+            <tr><td colspan="9" class="text-center text-xs text-slate-400 py-12">正在從雲端載入受洗名冊...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 頁籤 B：當期受洗表單模板設定 -->
+  <div id="baptism-admin-panel-template" class="hidden bg-white rounded-3xl p-6 shadow-sm border border-slate-100 max-w-2xl">
+    <h3 class="font-bold text-base text-slate-800 mb-1">⚙️ 當期受洗報名表單模板設定</h3>
+    <p class="text-xs text-slate-400 mb-5">每次要舉辦新一期（或新一年度）受洗主日時，只需修改下方受洗日期與須知並儲存，前台表單就會立刻自動套用，不需重做表單！</p>
+
+    <form id="form-baptism-template" onsubmit="window.saveBaptismTemplateSettings(event)" class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="bap-tpl-date" class="block text-xs font-semibold text-slate-600 mb-1.5">當期受洗主日日期 <span class="text-red-500">*</span></label>
+          <input type="date" id="bap-tpl-date" required value="2026-12-20" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500 cursor-pointer">
+        </div>
+        <div>
+          <label for="bap-tpl-title" class="block text-xs font-semibold text-slate-600 mb-1.5">表單標題</label>
+          <input type="text" id="bap-tpl-title" required value="受洗報名表單" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500">
+        </div>
+      </div>
+
+      <div>
+        <label for="bap-tpl-contact" class="block text-xs font-semibold text-slate-600 mb-1.5">教會聯絡窗口與電話</label>
+        <input type="text" id="bap-tpl-contact" value="詳情請洽：林香君姊妹 04-2293-2963" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500">
+      </div>
+
+      <div>
+        <label for="bap-tpl-notice" class="block text-xs font-semibold text-slate-600 mb-1.5">受洗報名須知內容</label>
+        <textarea id="bap-tpl-notice" rows="5" class="w-full border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500 leading-relaxed"></textarea>
+      </div>
+
+      <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer pt-1">
+        <input type="checkbox" id="bap-tpl-open" checked class="w-4 h-4 rounded accent-[#e62e8a]">
+        <span>✅ 開放前台會友線上填寫受洗報名表</span>
+      </label>
+
+      <div class="pt-2">
+        <button type="submit" id="btn-save-baptism-tpl" class="bg-[#e62e8a] hover:bg-[#c92477] text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-colors cursor-pointer">
+          💾 儲存模板設定並套用至前台
+        </button>
+      </div>
+    </form>
+  </div>
+</main>
 
 <main id="view-nurture-admin" class="max-w-7xl mx-auto p-4 md:p-6 hidden">
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
@@ -1541,6 +1814,9 @@ document.addEventListener('DOMContentLoaded', function() {
         if (typeof window.loadHomeNurtureCourses === 'function') {
             window.loadHomeNurtureCourses();
         }
+        if (typeof window.loadBaptismTemplateSettings === 'function') {
+            window.loadBaptismTemplateSettings();
+        }
         if (typeof window.activateServiceScheduleListeners === 'function') {
             // 開機預設先去幫目前主牧區（如成人牧區）把資料抓回來擺好！
             window.activateServiceScheduleListeners(window.currentDistrict || '成人牧區');
@@ -1627,8 +1903,8 @@ document.addEventListener('DOMContentLoaded', function() {
     let currentDistrict = '成人牧區';
 
 function switchView(viewId) {
-  // 「會友名單」、「活動資訊後台」與「培育系統後台」僅限登入同工進入
-  const adminViews = ['view-member-list', 'view-district-events', 'view-nurture-admin'];
+  // 「會友名單」、「活動資訊後台」、「培育系統後台」與「受洗管理後台」僅限登入同工進入
+  const adminViews = ['view-member-list', 'view-district-events', 'view-nurture-admin', 'view-baptism-admin'];
   if (adminViews.includes(viewId) && !window.isAdminLoggedIn) {
     if (typeof window.openAdminLoginModal === 'function') {
       window.openAdminLoginModal();
@@ -1645,6 +1921,8 @@ function switchView(viewId) {
   const meetingInfoView = document.getElementById('view-meeting-info');
   const districtEventsView = document.getElementById('view-district-events');
   const nurtureAdminView = document.getElementById('view-nurture-admin');
+  const baptismFormView = document.getElementById('view-baptism-form');
+  const baptismAdminView = document.getElementById('view-baptism-admin');
 
   if (home) home.classList.add('hidden');
   if (member) member.classList.add('hidden');
@@ -1655,6 +1933,8 @@ function switchView(viewId) {
   if (meetingInfoView) meetingInfoView.classList.add('hidden');
   if (districtEventsView) districtEventsView.classList.add('hidden');
   if (nurtureAdminView) nurtureAdminView.classList.add('hidden');
+  if (baptismFormView) baptismFormView.classList.add('hidden');
+  if (baptismAdminView) baptismAdminView.classList.add('hidden');
 
   const target = document.getElementById(viewId);
   if (target) target.classList.remove('hidden');
@@ -1664,6 +1944,7 @@ function switchView(viewId) {
     if (typeof window.loadHomePrayerWall === 'function') window.loadHomePrayerWall();
     if (typeof window.loadHomeDistrictEvents === 'function') window.loadHomeDistrictEvents();
     if (typeof window.loadHomeNurtureCourses === 'function') window.loadHomeNurtureCourses();
+    if (typeof window.loadBaptismTemplateSettings === 'function') window.loadBaptismTemplateSettings();
   }
   if (viewId === 'view-prayer-wall' && typeof window.loadPrayerAdminList === 'function') {
     window.loadPrayerAdminList();
@@ -2950,7 +3231,12 @@ window.selectMobileMainTab = function(tabKey) {
     if (tabKey === 'manage') {
         const target = window.mobileCurrentAdminSubTab || 'events';
         if (target === 'nurture') window.openNurtureAdminView();
+        else if (target === 'baptism_admin') window.openBaptismAdminView();
         else window.openDistrictEventsAdmin();
+        return;
+    }
+    if (tabKey === 'baptism') {
+        window.openBaptismFormView();
         return;
     }
     if (tabKey === 'calendar') {
@@ -3851,9 +4137,9 @@ window.applyAuthUIState = function() {
         }
     }
 
-    // 若未在後台模式且目前停留在純後台頁面（「會友名單」、「活動資訊後台」或「培育系統後台」），自動安全導回首頁前台
+    // 若未在後台模式且目前停留在純後台頁面，自動安全導回首頁前台
     if (!showAdmin) {
-        const adminOnlyViews = ['view-member-list', 'view-district-events', 'view-nurture-admin'];
+        const adminOnlyViews = ['view-member-list', 'view-district-events', 'view-nurture-admin', 'view-baptism-admin'];
         const isOnAdminOnly = adminOnlyViews.some((id) => {
             const el = document.getElementById(id);
             return el && !el.classList.contains('hidden');
@@ -5079,6 +5365,539 @@ window.deleteNurtureCourse = async function(docId) {
     }
 };
 
+// =================================================================
+// 💧 受洗報名系統（前台模板表單 ＋ 後台歷年受洗名冊年度切換、審核與匯出）
+// =================================================================
+window.BAPTISM_FAITH_QUESTIONS = [
+    '1. 我相信上帝，我們的神，是良善而全能的天父，是創造天地萬物的主。',
+    '2. 我相信耶穌，神的愛子，經聖靈懷孕，由童女馬利亞所生，為世人的罪釘死在十字架上，死了、葬了，三天後天父叫他從死裡復活，如今坐在天父上帝的右邊。將來還要再來，審判活人死人，並接我們回到天上。',
+    '3. 我相信因著耶穌，天父將聖靈賜給了我，住在我的生命中，賜給我屬天的權柄和能力，並成為神兒女身份的記號。',
+    '4. 我相信我有永生，當我接受耶穌成為生命的救主，我就已經重生，有永生的盼望在我心中。',
+    '5. 我相信聖經都是神所默示的話語，是道路、真理和生命，在聖靈的帶領下，能使我更認識神。',
+    '6. 我相信神透過門徒在地上建立眾教會，教會是耶穌的肢體，有責任和權柄向世界彰顯神的國度。'
+];
+
+window.DEFAULT_BAPTISM_TEMPLATE = {
+    baptismDate: '2026-12-20',
+    title: '受洗報名表單',
+    contact: '詳情請洽：林香君姊妹 04-2293-2963',
+    notice: '1. 由牧者及小組長推薦，確認慕道友過程始能報名。\n2. 已決志並清楚福音內容，確知自己有得救的確據。\n3. 受洗後願意加入教會，持續學習並開始預備服事。',
+    isOpen: true
+};
+
+window.baptismTemplateCache = { ...window.DEFAULT_BAPTISM_TEMPLATE };
+window.baptismRegistrationsCache = [];
+
+window.renderBaptismFaithQuestions = function() {
+    const container = document.getElementById('baptism-faith-questions-container');
+    if (!container) return;
+    container.innerHTML = window.BAPTISM_FAITH_QUESTIONS.map((qText, idx) => `
+        <div class="bg-slate-50/90 border border-slate-100 rounded-2xl p-4">
+            <p class="text-xs md:text-sm text-slate-700 leading-relaxed mb-3 font-medium">${window.escapeHtmlText(qText)} <span class="text-red-500">*</span></p>
+            <div class="flex items-center gap-6">
+                <label class="inline-flex items-center gap-2 text-xs md:text-sm font-semibold text-emerald-700 cursor-pointer">
+                    <input type="radio" name="bap-faith-${idx}" value="同意" required class="w-4 h-4 accent-emerald-600"> 同意
+                </label>
+                <label class="inline-flex items-center gap-2 text-xs md:text-sm font-medium text-slate-500 cursor-pointer">
+                    <input type="radio" name="bap-faith-${idx}" value="不同意" required class="w-4 h-4 accent-red-500"> 不同意
+                </label>
+            </div>
+        </div>
+    `).join('');
+};
+
+window.applyBaptismTemplateToUI = function(tpl) {
+    const cfg = { ...window.DEFAULT_BAPTISM_TEMPLATE, ...(tpl || {}) };
+    window.baptismTemplateCache = cfg;
+
+    const dotDate = String(cfg.baptismDate || '2026-12-20').replace(/-/g, '.');
+    const slashDate = String(cfg.baptismDate || '2026-12-20').replace(/-/g, '/');
+
+    // 更新首頁橫幅
+    const homeStatus = document.getElementById('home-baptism-status-badge');
+    const homeDatePill = document.getElementById('home-baptism-date-pill');
+    const homeTitle = document.getElementById('home-baptism-title');
+    const homeContact = document.getElementById('home-baptism-contact');
+    const homeBtn = document.getElementById('btn-home-go-baptism');
+
+    if (homeStatus) {
+        homeStatus.textContent = cfg.isOpen !== false ? '開放報名中' : '目前暫停報名';
+        homeStatus.className = cfg.isOpen !== false
+            ? 'text-xs bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full font-semibold'
+            : 'text-xs bg-slate-200 text-slate-600 px-2.5 py-0.5 rounded-full font-semibold';
+    }
+    if (homeDatePill) homeDatePill.textContent = `📅 ${slashDate}`;
+    if (homeTitle) homeTitle.textContent = `${slashDate} ${cfg.title}`;
+    if (homeContact) homeContact.textContent = `已決志並經牧者及小組長推薦之慕道友歡迎填寫報名・${cfg.contact}`;
+    if (homeBtn) {
+        homeBtn.textContent = cfg.isOpen !== false ? '💧 立即填寫受洗報名表 ➔' : '查看受洗報名須知';
+    }
+
+    // 更新前台表單頁
+    const formDateBadge = document.getElementById('baptism-form-date-badge');
+    const formMainTitle = document.getElementById('baptism-form-main-title');
+    const formContact = document.getElementById('baptism-form-contact-line');
+    const noticeHead = document.getElementById('baptism-notice-heading');
+    const noticeBody = document.getElementById('baptism-notice-body');
+    const closedNotice = document.getElementById('baptism-closed-notice');
+    const closedContact = document.getElementById('baptism-closed-contact');
+    const publicForm = document.getElementById('form-baptism-public');
+    const dateInput = document.getElementById('bap-date');
+
+    if (formDateBadge) formDateBadge.textContent = `📅 ${slashDate} 受洗主日`;
+    if (formMainTitle) formMainTitle.textContent = cfg.title;
+    if (formContact) formContact.textContent = cfg.contact;
+    if (noticeHead) noticeHead.textContent = `📌 ${dotDate} 受洗報名須知`;
+    if (noticeBody) noticeBody.textContent = cfg.notice;
+    if (closedContact) closedContact.textContent = `若有受洗意願，歡迎直接聯繫您的牧者、小組長，或${cfg.contact}。`;
+    if (dateInput && cfg.baptismDate) dateInput.value = cfg.baptismDate;
+
+    const canSubmitAsAdmin = window.isAdminLoggedIn && !window.isPreviewingFrontend;
+    const isClosedForUser = cfg.isOpen === false && !canSubmitAsAdmin;
+    const successVisible = !document.getElementById('baptism-success-screen')?.classList.contains('hidden');
+    if (closedNotice && publicForm && !successVisible) {
+        closedNotice.classList.toggle('hidden', !isClosedForUser);
+        publicForm.classList.toggle('hidden', isClosedForUser);
+    }
+
+    // 更新後台模板表單欄位
+    const tplDate = document.getElementById('bap-tpl-date');
+    const tplTitle = document.getElementById('bap-tpl-title');
+    const tplContact = document.getElementById('bap-tpl-contact');
+    const tplNotice = document.getElementById('bap-tpl-notice');
+    const tplOpen = document.getElementById('bap-tpl-open');
+    if (tplDate) tplDate.value = cfg.baptismDate || '2026-12-20';
+    if (tplTitle) tplTitle.value = cfg.title || '受洗報名表單';
+    if (tplContact) tplContact.value = cfg.contact || '';
+    if (tplNotice) tplNotice.value = cfg.notice || '';
+    if (tplOpen) tplOpen.checked = cfg.isOpen !== false;
+};
+
+window.loadBaptismTemplateSettings = async function() {
+    try {
+        const doc = await firebase.firestore().collection('baptism_settings').doc('current').get();
+        if (doc.exists) {
+            window.applyBaptismTemplateToUI(doc.data());
+        } else {
+            window.applyBaptismTemplateToUI(window.DEFAULT_BAPTISM_TEMPLATE);
+        }
+    } catch (err) {
+        console.warn('讀取受洗模板設定失敗，改用預設模板:', err);
+        window.applyBaptismTemplateToUI(window.DEFAULT_BAPTISM_TEMPLATE);
+    }
+};
+
+window.openBaptismFormView = async function() {
+    document.querySelectorAll('.nav-tab').forEach((t) => {
+        t.classList.remove('bg-[#e62e8a]', 'text-white');
+        t.classList.add('text-slate-700', 'hover:text-slate-900');
+    });
+    document.querySelectorAll('.dropdown-menu').forEach((m) => m.classList.add('hidden'));
+    const pubTab = document.getElementById('btn-baptism-public');
+    if (pubTab) {
+        pubTab.classList.remove('text-slate-700', 'hover:text-slate-900');
+        pubTab.classList.add('bg-[#e62e8a]', 'text-white');
+    }
+    if (typeof window.syncMobileNavUI === 'function') window.syncMobileNavUI('baptism');
+
+    window.renderBaptismFaithQuestions();
+    document.getElementById('baptism-success-screen')?.classList.add('hidden');
+    switchView('view-baptism-form');
+    await window.loadBaptismTemplateSettings();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+window.resetPublicBaptismForm = function() {
+    document.getElementById('form-baptism-public')?.reset();
+    window.renderBaptismFaithQuestions();
+    const dateInput = document.getElementById('bap-date');
+    if (dateInput && window.baptismTemplateCache?.baptismDate) {
+        dateInput.value = window.baptismTemplateCache.baptismDate;
+    }
+    document.getElementById('baptism-success-screen')?.classList.add('hidden');
+    document.getElementById('form-baptism-public')?.classList.remove('hidden');
+};
+
+window.submitPublicBaptismForm = async function(e) {
+    if (e) e.preventDefault();
+
+    const name = document.getElementById('bap-name')?.value?.trim() || '';
+    const gender = document.querySelector('input[name="bap-gender"]:checked')?.value || '';
+    const phone = document.getElementById('bap-phone')?.value?.trim() || '';
+    const district = document.getElementById('bap-district')?.value || '成人牧區';
+    const birthday = document.getElementById('bap-birthday')?.value || '';
+    const baptismDate = document.getElementById('bap-date')?.value || window.baptismTemplateCache?.baptismDate || '2026-12-20';
+    const referrer = document.getElementById('bap-referrer')?.value?.trim() || '';
+    const prayerNote = document.getElementById('bap-prayer')?.value?.trim() || '';
+
+    const faithAnswers = window.BAPTISM_FAITH_QUESTIONS.map((q, idx) => ({
+        question: q,
+        answer: document.querySelector(`input[name="bap-faith-${idx}"]:checked`)?.value || ''
+    }));
+
+    if (!name || !gender || !phone || !birthday || !baptismDate || faithAnswers.some((f) => !f.answer)) {
+        alert('請完整填寫所有必填欄位與 6 題信仰基礎確認！');
+        return;
+    }
+
+    const yearMatch = String(baptismDate).match(/^(\d{4})/);
+    const year = yearMatch ? Number(yearMatch[1]) : new Date().getFullYear();
+    const agreedCount = faithAnswers.filter((f) => f.answer === '同意').length;
+    const submitBtn = document.getElementById('btn-submit-baptism-public');
+
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = '⏳ 正在提交報名表...';
+    }
+
+    try {
+        await firebase.firestore().collection('baptism_registrations').add({
+            year,
+            baptismDate,
+            name,
+            gender,
+            phone,
+            district,
+            birthday,
+            referrer,
+            prayerNote,
+            faithAnswers,
+            agreedCount,
+            totalFaithCount: faithAnswers.length,
+            status: '已報名',
+            createdAtMs: Date.now(),
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        const summaryEl = document.getElementById('baptism-success-summary');
+        if (summaryEl) {
+            summaryEl.textContent = `${name} 您好！您已成功報名 ${baptismDate.replace(/-/g, '/')}（${district}）受洗主日，教會牧者與同工將盡快與您聯繫確認面談時間，願神大大賜福您！`;
+        }
+        document.getElementById('form-baptism-public')?.classList.add('hidden');
+        document.getElementById('baptism-success-screen')?.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+        console.error('提交受洗報名失敗:', err);
+        alert('提交失敗，請檢查網路或確認 Firestore 規則已開放 baptism_registrations 寫入（allow create: if true;）。');
+    } finally {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = '💧 確認並提交受洗報名表';
+        }
+    }
+};
+
+window.switchBaptismAdminTab = function(tabName) {
+    const rosterPanel = document.getElementById('baptism-admin-panel-roster');
+    const tplPanel = document.getElementById('baptism-admin-panel-template');
+    const rosterBtn = document.getElementById('tab-baptism-roster');
+    const tplBtn = document.getElementById('tab-baptism-template');
+
+    const isRoster = tabName !== 'template';
+    if (rosterPanel) rosterPanel.classList.toggle('hidden', !isRoster);
+    if (tplPanel) tplPanel.classList.toggle('hidden', isRoster);
+
+    if (rosterBtn) {
+        rosterBtn.className = isRoster
+            ? 'px-4 py-2 rounded-xl text-xs font-bold bg-[#e62e8a] text-white shadow-sm transition-colors cursor-pointer'
+            : 'px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer';
+    }
+    if (tplBtn) {
+        tplBtn.className = !isRoster
+            ? 'px-4 py-2 rounded-xl text-xs font-bold bg-[#e62e8a] text-white shadow-sm transition-colors cursor-pointer'
+            : 'px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer';
+    }
+};
+
+window.openBaptismAdminView = async function() {
+    if (!window.isAdminLoggedIn) {
+        if (typeof window.openAdminLoginModal === 'function') window.openAdminLoginModal();
+        return;
+    }
+
+    document.querySelectorAll('.nav-tab').forEach((t) => {
+        t.classList.remove('bg-[#e62e8a]', 'text-white');
+        t.classList.add('text-slate-700', 'hover:text-slate-900');
+    });
+    document.querySelectorAll('.dropdown-menu').forEach((m) => m.classList.add('hidden'));
+    const btnManage = document.getElementById('btn-manage-nav');
+    if (btnManage) {
+        btnManage.classList.remove('text-slate-700', 'hover:text-slate-900');
+        btnManage.classList.add('bg-[#e62e8a]', 'text-white');
+    }
+    if (typeof window.syncMobileNavUI === 'function') window.syncMobileNavUI('manage', 'baptism_admin');
+
+    switchView('view-baptism-admin');
+    window.switchBaptismAdminTab('roster');
+    await Promise.all([
+        window.loadBaptismTemplateSettings(),
+        window.loadBaptismRegistrations()
+    ]);
+};
+
+window.loadBaptismRegistrations = async function() {
+    const tbody = document.getElementById('baptism-admin-tbody');
+    if (tbody) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center text-xs text-slate-400 py-12">正在從雲端同步歷年受洗名冊...</td></tr>';
+    }
+    try {
+        const snap = await firebase.firestore().collection('baptism_registrations').get();
+        const list = [];
+        snap.forEach((doc) => {
+            const d = doc.data();
+            const yr = Number(d.year) || Number(String(d.baptismDate || '').slice(0, 4)) || new Date().getFullYear();
+            list.push({ id: doc.id, ...d, year: yr });
+        });
+        list.sort((a, b) => {
+            const da = a.baptismDate || '';
+            const db = b.baptismDate || '';
+            if (db !== da) return db.localeCompare(da);
+            return (b.createdAtMs || 0) - (a.createdAtMs || 0);
+        });
+        window.baptismRegistrationsCache = list;
+
+        // 動態建立年度下拉選單（包含今年、明後年與資料庫所有歷史年度）
+        const yearFilter = document.getElementById('bap-admin-year-filter');
+        if (yearFilter) {
+            const nowYear = new Date().getFullYear();
+            const currentSelected = yearFilter.value || String(nowYear);
+            const yearSet = new Set([nowYear - 1, nowYear, nowYear + 1, nowYear + 2]);
+            list.forEach((item) => yearSet.add(item.year));
+            const sortedYears = Array.from(yearSet).sort((a, b) => b - a);
+            yearFilter.innerHTML = `<option value="all">全部年度</option>` +
+                sortedYears.map((y) => `<option value="${y}">${y} 年度</option>`).join('');
+            yearFilter.value = sortedYears.includes(Number(currentSelected)) || currentSelected === 'all'
+                ? currentSelected
+                : String(nowYear);
+        }
+
+        window.renderBaptismAdminRoster();
+    } catch (err) {
+        console.error('讀取受洗名冊失敗:', err);
+        if (tbody) {
+            tbody.innerHTML = '<tr><td colspan="9" class="text-center text-xs text-red-500 py-12">讀取失敗，請確認已登入同工帳號與資料庫權限。</td></tr>';
+        }
+    }
+};
+
+window.getFilteredBaptismRoster = function() {
+    const yearVal = document.getElementById('bap-admin-year-filter')?.value || 'all';
+    const distVal = document.getElementById('bap-admin-district-filter')?.value || 'all';
+    const kw = (document.getElementById('bap-admin-search')?.value || '').trim().toLowerCase();
+
+    return (window.baptismRegistrationsCache || []).filter((item) => {
+        if (yearVal !== 'all' && String(item.year) !== yearVal) return false;
+        if (distVal !== 'all' && item.district !== distVal) return false;
+        if (kw) {
+            const hay = `${item.name || ''} ${item.phone || ''} ${item.referrer || ''} ${item.baptismDate || ''}`.toLowerCase();
+            if (!hay.includes(kw)) return false;
+        }
+        return true;
+    });
+};
+
+window.renderBaptismAdminRoster = function() {
+    const tbody = document.getElementById('baptism-admin-tbody');
+    if (!tbody) return;
+
+    const filtered = window.getFilteredBaptismRoster();
+    const totalEl = document.getElementById('bap-stat-total');
+    const compEl = document.getElementById('bap-stat-completed');
+    const pendEl = document.getElementById('bap-stat-pending');
+
+    const completedCnt = filtered.filter((i) => i.status === '已完成受洗').length;
+    const pendingCnt = filtered.filter((i) => i.status !== '已完成受洗' && i.status !== '已取消').length;
+    if (totalEl) totalEl.textContent = `${filtered.length} 人`;
+    if (compEl) compEl.textContent = `${completedCnt} 人`;
+    if (pendEl) pendEl.textContent = `${pendingCnt} 人`;
+
+    if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center text-xs text-slate-400 py-12 bg-slate-50/50">此年度／篩選條件下尚無受洗報名紀錄。</td></tr>';
+        return;
+    }
+
+    const statusOptions = ['已報名', '已面談', '已完成受洗', '已取消'];
+    tbody.innerHTML = filtered.map((item) => {
+        const agreed = Number(item.agreedCount ?? 0);
+        const totalQ = Number(item.totalFaithCount || 6);
+        const faithBadge = agreed === totalQ
+            ? `<span class="text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-semibold">${agreed}/${totalQ} 同意</span>`
+            : `<span class="text-xs bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full font-semibold">${agreed}/${totalQ} 同意</span>`;
+
+        const statusSelect = `<select onchange="window.updateBaptismStatus('${item.id}', this.value)" class="border border-slate-200 rounded-lg px-2 py-1 text-xs font-semibold bg-white text-slate-700 focus:outline-none focus:border-pink-500 cursor-pointer">
+            ${statusOptions.map((st) => `<option value="${st}" ${(item.status || '已報名') === st ? 'selected' : ''}>${st}</option>`).join('')}
+        </select>`;
+
+        return `
+            <tr class="hover:bg-slate-50/80 transition-colors">
+                <td class="p-3.5 pl-5 font-semibold text-slate-800 whitespace-nowrap">${window.escapeHtmlText((item.baptismDate || '').replace(/-/g, '/'))}</td>
+                <td class="p-3.5 font-bold text-slate-900 whitespace-nowrap">${window.escapeHtmlText(item.name)}</td>
+                <td class="p-3.5 text-slate-600">${window.escapeHtmlText(item.gender || '')}</td>
+                <td class="p-3.5"><span class="text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-medium">${window.escapeHtmlText(item.district || '')}</span></td>
+                <td class="p-3.5 text-slate-600 whitespace-nowrap">${window.escapeHtmlText(item.phone || '')}</td>
+                <td class="p-3.5 text-slate-600">${window.escapeHtmlText(item.referrer || '—')}</td>
+                <td class="p-3.5">${faithBadge}</td>
+                <td class="p-3.5">${statusSelect}</td>
+                <td class="p-3.5 pr-5 text-center whitespace-nowrap space-x-1">
+                    <button type="button" onclick="window.openBaptismDetailModal('${item.id}')" class="bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer">👁️ 詳情</button>
+                    <button type="button" onclick="window.deleteBaptismRegistration('${item.id}')" class="bg-white hover:bg-red-50 text-red-500 border border-red-200 px-2 py-1 rounded-lg text-xs font-medium cursor-pointer">🗑️</button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+};
+
+window.openBaptismDetailModal = function(docId) {
+    const item = (window.baptismRegistrationsCache || []).find((x) => x.id === docId);
+    if (!item) return;
+
+    const modal = document.getElementById('modal-baptism-detail');
+    const titleEl = document.getElementById('baptism-detail-title');
+    const subEl = document.getElementById('baptism-detail-subtitle');
+    const bodyEl = document.getElementById('baptism-detail-body');
+
+    if (titleEl) titleEl.textContent = `${item.name || ''}・受洗報名完整資料`;
+    if (subEl) subEl.textContent = `${item.year} 年度・受洗日 ${(item.baptismDate || '').replace(/-/g, '/')}・狀態：${item.status || '已報名'}`;
+
+    const faithHtml = (item.faithAnswers || []).map((f) => {
+        const ok = f.answer === '同意';
+        return `
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-start justify-between gap-3">
+                <p class="text-xs text-slate-700 leading-relaxed">${window.escapeHtmlText(f.question)}</p>
+                <span class="shrink-0 text-xs px-2.5 py-0.5 rounded-full font-bold ${ok ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-600'}">${window.escapeHtmlText(f.answer || '未填')}</span>
+            </div>
+        `;
+    }).join('');
+
+    if (bodyEl) {
+        bodyEl.innerHTML = `
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 rounded-2xl p-4 border border-slate-100 text-xs">
+                <div><span class="text-slate-400 block">姓名</span><strong class="text-slate-800 text-sm">${window.escapeHtmlText(item.name)}</strong></div>
+                <div><span class="text-slate-400 block">性別</span><strong class="text-slate-800">${window.escapeHtmlText(item.gender)}</strong></div>
+                <div><span class="text-slate-400 block">所屬牧區</span><strong class="text-slate-800">${window.escapeHtmlText(item.district)}</strong></div>
+                <div><span class="text-slate-400 block">聯絡電話</span><strong class="text-slate-800">${window.escapeHtmlText(item.phone)}</strong></div>
+                <div><span class="text-slate-400 block">出生年月日</span><strong class="text-slate-800">${window.escapeHtmlText((item.birthday || '').replace(/-/g, '/'))}</strong></div>
+                <div><span class="text-slate-400 block">受洗年月日</span><strong class="text-sky-700">${window.escapeHtmlText((item.baptismDate || '').replace(/-/g, '/'))}</strong></div>
+                <div class="col-span-2 sm:col-span-3"><span class="text-slate-400 block">介紹人</span><strong class="text-slate-800">${window.escapeHtmlText(item.referrer || '無')}</strong></div>
+            </div>
+            <div>
+                <h4 class="text-xs font-bold text-slate-500 mb-1.5">🙏 需要代禱事項</h4>
+                <div class="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-100 text-xs text-slate-700 leading-relaxed whitespace-pre-line">${window.escapeHtmlText(item.prayerNote || '無填寫代禱事項')}</div>
+            </div>
+            <div>
+                <h4 class="text-xs font-bold text-slate-500 mb-2">✝️ 基督徒信仰基礎確認（${item.agreedCount ?? 0}/${item.totalFaithCount || 6} 題同意）</h4>
+                <div class="space-y-2">${faithHtml || '<p class="text-xs text-slate-400">無問卷記錄</p>'}</div>
+            </div>
+        `;
+    }
+    if (modal) modal.classList.remove('hidden');
+};
+
+window.closeBaptismDetailModal = function() {
+    document.getElementById('modal-baptism-detail')?.classList.add('hidden');
+};
+
+window.updateBaptismStatus = async function(docId, newStatus) {
+    if (!docId) return;
+    try {
+        await firebase.firestore().collection('baptism_registrations').doc(docId).set({
+            status: newStatus,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        const target = (window.baptismRegistrationsCache || []).find((x) => x.id === docId);
+        if (target) target.status = newStatus;
+        window.renderBaptismAdminRoster();
+    } catch (err) {
+        console.error('更新受洗狀態失敗:', err);
+        alert('更新狀態失敗，請再試一次。');
+    }
+};
+
+window.deleteBaptismRegistration = async function(docId) {
+    if (!docId) return;
+    if (!confirm('確定要刪除這筆受洗報名紀錄嗎？此動作無法復原。')) return;
+    try {
+        await firebase.firestore().collection('baptism_registrations').doc(docId).delete();
+        await window.loadBaptismRegistrations();
+    } catch (err) {
+        console.error('刪除受洗紀錄失敗:', err);
+        alert('刪除失敗，請檢查網路。');
+    }
+};
+
+window.saveBaptismTemplateSettings = async function(e) {
+    if (e) e.preventDefault();
+    const baptismDate = document.getElementById('bap-tpl-date')?.value || '2026-12-20';
+    const title = document.getElementById('bap-tpl-title')?.value?.trim() || '受洗報名表單';
+    const contact = document.getElementById('bap-tpl-contact')?.value?.trim() || '';
+    const notice = document.getElementById('bap-tpl-notice')?.value?.trim() || '';
+    const isOpen = Boolean(document.getElementById('bap-tpl-open')?.checked);
+    const btn = document.getElementById('btn-save-baptism-tpl');
+
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ 儲存中...';
+    }
+    try {
+        const payload = {
+            baptismDate,
+            title,
+            contact,
+            notice,
+            isOpen,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        await firebase.firestore().collection('baptism_settings').doc('current').set(payload, { merge: true });
+        window.applyBaptismTemplateToUI(payload);
+        alert('✅ 受洗表單模板設定已儲存並同步套用至前台！');
+    } catch (err) {
+        console.error('儲存受洗模板失敗:', err);
+        alert('儲存失敗，請確認已登入同工帳號與 Firestore 規則。');
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = '💾 儲存模板設定並套用至前台';
+        }
+    }
+};
+
+window.exportBaptismRosterCsv = function() {
+    const rows = window.getFilteredBaptismRoster();
+    if (!rows.length) {
+        alert('目前篩選條件下沒有可匯出的受洗資料！');
+        return;
+    }
+    const yearLabel = document.getElementById('bap-admin-year-filter')?.value || 'all';
+    const headers = ['年度', '受洗日期', '姓名', '性別', '所屬牧區', '聯絡電話', '出生年月日', '介紹人', '信仰基礎同意數', '受洗狀態', '需要代禱事項'];
+    const escapeCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const csvLines = [
+        headers.map(escapeCsv).join(','),
+        ...rows.map((r) => [
+            r.year,
+            r.baptismDate || '',
+            r.name || '',
+            r.gender || '',
+            r.district || '',
+            r.phone || '',
+            r.birthday || '',
+            r.referrer || '',
+            `${r.agreedCount ?? 0}/${r.totalFaithCount || 6}`,
+            r.status || '已報名',
+            r.prayerNote || ''
+        ].map(escapeCsv).join(','))
+    ];
+    const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `台中行道會_${yearLabel === 'all' ? '歷年' : yearLabel + '年度'}_受洗名冊.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+};
+
 window.switchServiceTeamDistrict = function(districtName) {
     const tbody = document.getElementById('service-team-table-body');
     const badge = document.getElementById('st-count-badge');
@@ -5130,6 +5949,20 @@ window.switchServiceTeamDistrict = function(districtName) {
 };
 
 </script>
+
+<!-- 💧 後台檢視受洗報名詳情彈出視窗 -->
+<div id="modal-baptism-detail" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4" onclick="if(event.target === this) window.closeBaptismDetailModal()">
+  <div class="bg-white rounded-3xl shadow-xl border border-slate-100 max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/70">
+      <div>
+        <h3 id="baptism-detail-title" class="font-bold text-slate-800 text-base">受洗報名完整資料</h3>
+        <p id="baptism-detail-subtitle" class="text-xs text-slate-400 mt-0.5"></p>
+      </div>
+      <button type="button" onclick="window.closeBaptismDetailModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none px-2 py-1 cursor-pointer">&times;</button>
+    </div>
+    <div id="baptism-detail-body" class="p-6 overflow-y-auto space-y-4 text-sm"></div>
+  </div>
+</div>
 
 <!-- 🔍 活動海報全螢幕放大燈箱 -->
 <div id="modal-poster-lightbox" class="no-print fixed inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center hidden z-50 p-4" onclick="if(event.target === this) window.closePosterLightbox()">
