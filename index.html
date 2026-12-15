@@ -139,6 +139,15 @@
         </div>
       </div>
 
+      <div class="relative admin-only">
+        <button type="button" id="btn-usher-nav" class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">
+          招待專區 <span class="text-xs ml-1">▼</span>
+        </button>
+        <div class="dropdown-menu absolute left-0 mt-1 w-36 bg-white border border-slate-200 rounded-md shadow-lg hidden z-50">
+          <button type="button" id="btn-usher-attendance" onclick="window.openUsherAttendanceView('青年牧區')" class="w-full text-left block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-md focus:outline-none">📋 聚會點名</button>
+        </div>
+      </div>
+
       <div class="relative">
         <button class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">
           成人牧區 <span class="text-xs ml-1">▼</span>
@@ -196,6 +205,7 @@
   <div class="flex items-center gap-1.5 overflow-x-auto px-3 py-2.5">
     <button type="button" data-mobile-tab="home" onclick="window.selectMobileMainTab('home')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#e62e8a] text-white transition-colors">首頁</button>
     <button type="button" data-mobile-tab="manage" onclick="window.selectMobileMainTab('manage')" class="admin-only mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">管理</button>
+    <button type="button" data-mobile-tab="usher" onclick="window.selectMobileMainTab('usher')" class="admin-only mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">招待專區</button>
     <button type="button" data-mobile-tab="成人牧區" onclick="window.selectMobileMainTab('成人牧區')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">成人牧區</button>
     <button type="button" data-mobile-tab="青年牧區" onclick="window.selectMobileMainTab('青年牧區')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">青年牧區</button>
     <button type="button" data-mobile-tab="兒童牧區" onclick="window.selectMobileMainTab('兒童牧區')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">兒童牧區</button>
@@ -208,6 +218,11 @@
       <button type="button" data-mobile-admin-subtab="events" onclick="window.openDistrictEventsAdmin()" class="mobile-admin-sub-tab py-1.5 px-2 rounded-lg text-xs font-semibold text-pink-600 bg-pink-50 border border-pink-200 transition-colors whitespace-nowrap">📣 活動資訊</button>
       <button type="button" data-mobile-admin-subtab="nurture" onclick="window.openNurtureAdminView()" class="mobile-admin-sub-tab py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition-colors whitespace-nowrap">🚀 培育系統</button>
       <button type="button" data-mobile-admin-subtab="baptism_admin" onclick="window.openBaptismAdminView()" class="mobile-admin-sub-tab py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition-colors whitespace-nowrap">💧 受洗管理</button>
+    </div>
+  </div>
+  <div id="mobile-usher-subtabs" class="admin-only hidden border-t border-slate-100 bg-slate-50/90 px-3 py-2">
+    <div class="flex items-center gap-1.5">
+      <button type="button" onclick="window.openUsherAttendanceView()" class="py-1.5 px-3 rounded-lg text-xs font-semibold text-pink-600 bg-pink-50 border border-pink-200 transition-colors whitespace-nowrap">📋 聚會點名</button>
     </div>
   </div>
   <div id="mobile-district-subtabs" class="hidden border-t border-slate-100 bg-slate-50/90 px-3 py-2">
@@ -526,6 +541,151 @@
         </div>
 
     </main>
+
+<!-- 🤝 招待專區：各牧區聚會點名系統（僅登入同工後台可用） -->
+<main id="view-usher-attendance" class="max-w-7xl mx-auto p-4 md:p-6 hidden">
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+    <div>
+      <h2 id="usher-attendance-heading" class="text-xl font-bold text-slate-800 flex items-center gap-2">
+        <span>📋</span> 招待專區・青年牧區聚會點名
+      </h2>
+      <p class="text-xs text-slate-400 mt-1">點選牧區進行現場聚會點名，即時累計出席人數並永久留存歷次聚會紀錄。</p>
+    </div>
+    <div class="flex items-center flex-wrap gap-2">
+      <button type="button" data-att-district="青年牧區" onclick="window.switchAttendanceDistrict('青年牧區')" class="att-district-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#e62e8a] text-white shadow-xs transition-colors cursor-pointer">青年牧區</button>
+      <button type="button" data-att-district="成人牧區" onclick="window.switchAttendanceDistrict('成人牧區')" class="att-district-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer">成人牧區</button>
+      <button type="button" data-att-district="兒童牧區" onclick="window.switchAttendanceDistrict('兒童牧區')" class="att-district-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer">兒童牧區</button>
+    </div>
+  </div>
+
+  <!-- 子分頁：今日點名 / 歷史點名紀錄 -->
+  <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+    <div class="flex items-center gap-2">
+      <button type="button" id="tab-att-checkin" onclick="window.switchAttendanceSubTab('checkin')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white shadow-sm transition-colors cursor-pointer">✅ 聚會點名表單</button>
+      <button type="button" id="tab-att-history" onclick="window.switchAttendanceSubTab('history')" class="px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer">📊 歷史點名紀錄</button>
+    </div>
+    <button type="button" onclick="window.openAttendanceRosterEditor()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer">
+      ⚙️ 編輯此牧區點名名單
+    </button>
+  </div>
+
+  <!-- 頁籤 A：現場聚會點名表單 -->
+  <div id="att-panel-checkin" class="bg-white rounded-3xl p-5 md:p-7 shadow-sm border border-slate-100">
+    <form id="form-usher-attendance" onsubmit="window.submitAttendanceRecord(event)" class="space-y-6">
+      <input type="hidden" id="att-edit-doc-id" value="">
+
+      <!-- 頂部基本資訊：聚會日期 ＋ 招待同工姓名 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="att-meeting-date" class="block text-xs font-semibold text-slate-600 mb-1.5">聚會日期 <span class="text-red-500">*</span></label>
+          <input type="date" id="att-meeting-date" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500 cursor-pointer">
+        </div>
+        <div>
+          <label for="att-usher-name" class="block text-xs font-semibold text-slate-600 mb-1.5">招待同工姓名 <span class="text-red-500">*</span></label>
+          <input type="text" id="att-usher-name" required placeholder="請輸入當日點名招待同工姓名" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500">
+        </div>
+      </div>
+
+      <!-- 即時人數統計橫幅 -->
+      <div class="bg-gradient-to-r from-pink-50 via-white to-amber-50 border border-pink-100 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+          <span class="bg-white border border-pink-200 text-pink-700 px-3 py-1 rounded-full">已勾選會友：<strong id="att-live-members-cnt" class="text-sm">0</strong> 人</span>
+          <span class="bg-white border border-slate-200 text-slate-700 px-3 py-1 rounded-full">其他會友：<strong id="att-live-other-cnt" class="text-sm">0</strong> 人</span>
+          <span class="bg-white border border-sky-200 text-sky-700 px-3 py-1 rounded-full">新朋友：<strong id="att-live-guests-cnt" class="text-sm">0</strong> 人</span>
+        </div>
+        <div class="text-sm font-extrabold text-slate-800">
+          今日總出席：<span id="att-live-total-cnt" class="text-xl text-[#e62e8a] mx-0.5">0</span> 人
+        </div>
+      </div>
+
+      <!-- 會友多選清單 -->
+      <div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <label class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+            <span>👥</span> 會友點名勾選 <span id="att-roster-total-label" class="text-xs font-medium text-slate-400"></span>
+          </label>
+          <div class="flex items-center flex-wrap gap-2">
+            <input type="text" id="att-member-search" oninput="window.filterAttendanceRosterGrid()" placeholder="🔍 快速搜尋姓名..." class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500 w-44">
+            <button type="button" onclick="window.toggleAllAttendanceCheckboxes(true)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 px-2.5 py-1.5 rounded-lg font-medium cursor-pointer">全選</button>
+            <button type="button" onclick="window.toggleAllAttendanceCheckboxes(false)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 px-2.5 py-1.5 rounded-lg font-medium cursor-pointer">清除重選</button>
+          </div>
+        </div>
+
+        <div id="att-members-checkbox-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
+          <div class="col-span-full text-center text-xs text-slate-400 py-8">正在載入名單...</div>
+        </div>
+      </div>
+
+      <!-- 其他未列名單會友 ＋ 新朋友 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+        <div>
+          <label for="att-other-members" class="block text-xs font-semibold text-slate-600 mb-1.5">其他會友（若不在上方名單內，多位請以頓號「、」或逗號隔開）</label>
+          <input type="text" id="att-other-members" oninput="window.updateAttendanceLiveStats()" placeholder="例如：王小明、林小美" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500">
+        </div>
+        <div>
+          <label for="att-new-friends" class="block text-xs font-semibold text-slate-600 mb-1.5">新朋友（選填，多位請以頓號「、」或逗號隔開）</label>
+          <input type="text" id="att-new-friends" oninput="window.updateAttendanceLiveStats()" placeholder="例如：張新友、陳朋友" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500">
+        </div>
+      </div>
+
+      <!-- 今日總出席人數 / 備註 -->
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <label for="att-note" class="block text-xs font-semibold text-slate-600">今日總出席人數／備註 <span class="text-red-500">*</span></label>
+          <button type="button" onclick="window.fillAttendanceAutoSummary()" class="text-[11px] font-semibold text-pink-600 hover:text-pink-700 cursor-pointer">✨ 自動填入統計摘要</button>
+        </div>
+        <textarea id="att-note" rows="3" required placeholder="例如：總出席 28 人（會友 26 人、新朋友 2 人），聚會狀況良好..." class="w-full border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500 leading-relaxed"></textarea>
+      </div>
+
+      <div class="flex items-center flex-wrap justify-between gap-3 pt-2 border-t border-slate-100">
+        <button type="button" id="btn-cancel-att-edit" onclick="window.resetAttendanceForm()" class="hidden bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer">取消編輯改回新點名</button>
+        <button type="submit" id="btn-submit-attendance" class="ml-auto bg-[#e62e8a] hover:bg-[#c92477] text-white px-7 py-3 rounded-2xl text-sm font-bold shadow-sm transition-colors cursor-pointer">
+          💾 提交並儲存今日點名
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 頁籤 B：歷史點名紀錄 -->
+  <div id="att-panel-history" class="hidden bg-white rounded-3xl p-5 md:p-6 shadow-sm border border-slate-100">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+      <div class="flex items-center gap-2">
+        <h3 id="att-history-title" class="font-bold text-base text-slate-800">📊 青年牧區 歷史點名紀錄</h3>
+        <span id="att-history-count" class="text-xs bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full font-medium">載入中...</span>
+      </div>
+      <button type="button" onclick="window.exportAttendanceHistoryCsv()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition-colors cursor-pointer">
+        📥 匯出點名紀錄 (Excel)
+      </button>
+    </div>
+
+    <div id="att-history-list" class="space-y-3">
+      <div class="text-center text-xs text-slate-400 py-12">正在從雲端載入點名紀錄...</div>
+    </div>
+  </div>
+</main>
+
+<!-- ⚙️ 編輯牧區點名名單彈出視窗 -->
+<div id="modal-att-roster-editor" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4" onclick="if(event.target === this) window.closeAttendanceRosterEditor()">
+  <div class="bg-white rounded-3xl shadow-xl border border-slate-100 max-w-md w-full overflow-hidden">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/70">
+      <div>
+        <h3 id="att-roster-editor-title" class="font-bold text-slate-800 text-base">⚙️ 編輯點名名單</h3>
+        <p class="text-xs text-slate-400 mt-0.5">每行輸入一位會友姓名，儲存後即時套用到點名表</p>
+      </div>
+      <button type="button" onclick="window.closeAttendanceRosterEditor()" class="text-slate-400 hover:text-slate-600 text-xl leading-none px-2 py-1 cursor-pointer">&times;</button>
+    </div>
+    <div class="p-6 space-y-4">
+      <textarea id="att-roster-editor-textarea" rows="12" placeholder="每行一位姓名，例如：&#10;陳冠宏&#10;林香君" class="w-full border border-slate-200 rounded-2xl p-3.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500 leading-relaxed"></textarea>
+      <div class="flex items-center justify-between gap-2">
+        <span id="att-roster-editor-count" class="text-xs text-slate-400">共 0 人</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.closeAttendanceRosterEditor()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">取消</button>
+          <button type="button" id="btn-save-att-roster" onclick="window.saveAttendanceRosterList()" class="bg-[#e62e8a] hover:bg-[#c92477] text-white px-5 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">💾 儲存名單</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- 💧 前台：受洗報名表單頁（免登入可填寫） -->
 <main id="view-baptism-form" class="max-w-3xl mx-auto p-4 md:p-6 hidden">
@@ -1903,8 +2063,8 @@ document.addEventListener('DOMContentLoaded', function() {
     let currentDistrict = '成人牧區';
 
 function switchView(viewId) {
-  // 「會友名單」、「活動資訊後台」、「培育系統後台」與「受洗管理後台」僅限登入同工進入
-  const adminViews = ['view-member-list', 'view-district-events', 'view-nurture-admin', 'view-baptism-admin'];
+  // 純後台頁面僅限登入同工進入
+  const adminViews = ['view-member-list', 'view-district-events', 'view-nurture-admin', 'view-baptism-admin', 'view-usher-attendance'];
   if (adminViews.includes(viewId) && !window.isAdminLoggedIn) {
     if (typeof window.openAdminLoginModal === 'function') {
       window.openAdminLoginModal();
@@ -1923,6 +2083,7 @@ function switchView(viewId) {
   const nurtureAdminView = document.getElementById('view-nurture-admin');
   const baptismFormView = document.getElementById('view-baptism-form');
   const baptismAdminView = document.getElementById('view-baptism-admin');
+  const usherAttendanceView = document.getElementById('view-usher-attendance');
 
   if (home) home.classList.add('hidden');
   if (member) member.classList.add('hidden');
@@ -1935,6 +2096,7 @@ function switchView(viewId) {
   if (nurtureAdminView) nurtureAdminView.classList.add('hidden');
   if (baptismFormView) baptismFormView.classList.add('hidden');
   if (baptismAdminView) baptismAdminView.classList.add('hidden');
+  if (usherAttendanceView) usherAttendanceView.classList.add('hidden');
 
   const target = document.getElementById(viewId);
   if (target) target.classList.remove('hidden');
@@ -3187,6 +3349,7 @@ window.syncMobileNavUI = function(mainTab, subTab) {
 
     const isDistrict = ['成人牧區', '青年牧區', '兒童牧區'].includes(window.mobileCurrentMainTab);
     const isManage = window.mobileCurrentMainTab === 'manage';
+    const isUsher = window.mobileCurrentMainTab === 'usher';
 
     document.querySelectorAll('.mobile-main-tab').forEach((btn) => {
         const active = btn.getAttribute('data-mobile-tab') === window.mobileCurrentMainTab;
@@ -3205,6 +3368,12 @@ window.syncMobileNavUI = function(mainTab, subTab) {
     if (adminSubBar) {
         if (isManage) adminSubBar.classList.remove('hidden');
         else adminSubBar.classList.add('hidden');
+    }
+
+    const usherSubBar = document.getElementById('mobile-usher-subtabs');
+    if (usherSubBar) {
+        if (isUsher) usherSubBar.classList.remove('hidden');
+        else usherSubBar.classList.add('hidden');
     }
 
     document.querySelectorAll('.mobile-sub-tab').forEach((btn) => {
@@ -3233,6 +3402,10 @@ window.selectMobileMainTab = function(tabKey) {
         if (target === 'nurture') window.openNurtureAdminView();
         else if (target === 'baptism_admin') window.openBaptismAdminView();
         else window.openDistrictEventsAdmin();
+        return;
+    }
+    if (tabKey === 'usher') {
+        window.openUsherAttendanceView();
         return;
     }
     if (tabKey === 'baptism') {
@@ -4139,7 +4312,7 @@ window.applyAuthUIState = function() {
 
     // 若未在後台模式且目前停留在純後台頁面，自動安全導回首頁前台
     if (!showAdmin) {
-        const adminOnlyViews = ['view-member-list', 'view-district-events', 'view-nurture-admin', 'view-baptism-admin'];
+        const adminOnlyViews = ['view-member-list', 'view-district-events', 'view-nurture-admin', 'view-baptism-admin', 'view-usher-attendance'];
         const isOnAdminOnly = adminOnlyViews.some((id) => {
             const el = document.getElementById(id);
             return el && !el.classList.contains('hidden');
@@ -5896,6 +6069,555 @@ window.exportBaptismRosterCsv = function() {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+};
+
+// =================================================================
+// 🤝 招待專區：各牧區聚會點名系統（內建青年牧區 50 人名單＋雲端歷史與匯出）
+// =================================================================
+window.DEFAULT_ATTENDANCE_ROSTERS = {
+    '青年牧區': [
+        '藍瑩 牧師', '尚威 長老', '林香君', '王迦勒', '憶華姐',
+        '林佳沛', '徐加恩', '徐加愉', '陳譽心', '曾宥齊',
+        '呂佳音', '呂加美', '呂加揚', '鄭語絜', '蔡湘妍',
+        '鄭苡羅', '汪皓葉', '何婕誼', '陳冠宏', '蔡宛芸',
+        '許妤甄', '洪榆程', '洪子甯', '許桂慈', '蕭崇軒',
+        '劉名瀚', '王浚宇', '白楷立', '劉竣諺', '林秉濰',
+        '柏翰', '楊繕傑', '郭烈雯', '董育嘉', '董育助',
+        '董育伸', '陳世臻', '陳昱璇', '劉昱伸', '鄭雨甄',
+        '陳宇恆', '許家睿(小豆)', '莊幸宜', '李佳穎', '莊喬喬',
+        '李子謙', '劉映均', '黃敬添', '宥家', '瑜家'
+    ],
+    '成人牧區': [],
+    '兒童牧區': []
+};
+
+window.attendanceActiveDistrict = '青年牧區';
+window.attendanceCurrentRoster = [];
+window.attendanceCheckedSet = new Set();
+window.attendanceHistoryCache = [];
+
+window.parseNameListText = function(text) {
+    return String(text || '')
+        .split(/[\n,，、;；]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+};
+
+window.getTodayIsoDate = function() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+};
+
+window.openUsherAttendanceView = async function(districtName) {
+    if (!window.isAdminLoggedIn) {
+        if (typeof window.openAdminLoginModal === 'function') window.openAdminLoginModal();
+        return;
+    }
+
+    document.querySelectorAll('.nav-tab').forEach((t) => {
+        t.classList.remove('bg-[#e62e8a]', 'text-white');
+        t.classList.add('text-slate-700', 'hover:text-slate-900');
+    });
+    document.querySelectorAll('.dropdown-menu').forEach((m) => m.classList.add('hidden'));
+    const btnUsher = document.getElementById('btn-usher-nav');
+    if (btnUsher) {
+        btnUsher.classList.remove('text-slate-700', 'hover:text-slate-900');
+        btnUsher.classList.add('bg-[#e62e8a]', 'text-white');
+    }
+    if (typeof window.syncMobileNavUI === 'function') window.syncMobileNavUI('usher');
+
+    switchView('view-usher-attendance');
+    await window.switchAttendanceDistrict(districtName || window.attendanceActiveDistrict || '青年牧區');
+};
+
+window.switchAttendanceSubTab = function(subTab) {
+    const checkinPanel = document.getElementById('att-panel-checkin');
+    const historyPanel = document.getElementById('att-panel-history');
+    const btnCheckin = document.getElementById('tab-att-checkin');
+    const btnHistory = document.getElementById('tab-att-history');
+
+    const isCheckin = subTab !== 'history';
+    if (checkinPanel) checkinPanel.classList.toggle('hidden', !isCheckin);
+    if (historyPanel) historyPanel.classList.toggle('hidden', isCheckin);
+
+    if (btnCheckin) {
+        btnCheckin.className = isCheckin
+            ? 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white shadow-sm transition-colors cursor-pointer'
+            : 'px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer';
+    }
+    if (btnHistory) {
+        btnHistory.className = !isCheckin
+            ? 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white shadow-sm transition-colors cursor-pointer'
+            : 'px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer';
+    }
+
+    if (!isCheckin) {
+        window.loadAttendanceHistory(window.attendanceActiveDistrict);
+    }
+};
+
+window.switchAttendanceDistrict = async function(districtName) {
+    const district = districtName || '青年牧區';
+    window.attendanceActiveDistrict = district;
+
+    const heading = document.getElementById('usher-attendance-heading');
+    const histTitle = document.getElementById('att-history-title');
+    if (heading) heading.innerHTML = `<span>📋</span> 招待專區・${district}聚會點名`;
+    if (histTitle) histTitle.textContent = `📊 ${district} 歷史點名紀錄`;
+
+    const styleMap = {
+        '青年牧區': 'bg-[#e62e8a] text-white shadow-xs',
+        '成人牧區': 'bg-amber-500 text-white shadow-xs',
+        '兒童牧區': 'bg-emerald-500 text-white shadow-xs'
+    };
+    document.querySelectorAll('.att-district-tab').forEach((btn) => {
+        const d = btn.getAttribute('data-att-district');
+        btn.className = d === district
+            ? `att-district-tab px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${styleMap[d] || 'bg-[#e62e8a] text-white'}`
+            : 'att-district-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer';
+    });
+
+    window.resetAttendanceForm();
+    await window.loadAttendanceRoster(district);
+    await window.loadAttendanceHistory(district);
+};
+
+window.loadAttendanceRoster = async function(district) {
+    const grid = document.getElementById('att-members-checkbox-grid');
+    if (grid) {
+        grid.innerHTML = '<div class="col-span-full text-center text-xs text-slate-400 py-8">正在載入點名名單...</div>';
+    }
+
+    let names = [];
+    try {
+        // 1. 先讀取後台自訂的牧區點名名單
+        const rosterDoc = await firebase.firestore().collection('attendance_rosters').doc(district).get();
+        if (rosterDoc.exists && Array.isArray(rosterDoc.data()?.names) && rosterDoc.data().names.length) {
+            names = rosterDoc.data().names;
+        } else if (window.DEFAULT_ATTENDANCE_ROSTERS[district]?.length) {
+            // 2. 若有內建預設名單（例如青年牧區 50 人表單名單），直接套用
+            names = [...window.DEFAULT_ATTENDANCE_ROSTERS[district]];
+        } else {
+            // 3. 成人／兒童牧區尚未自訂名單時，自動從會友名單（members）帶入
+            const memSnap = await firebase.firestore().collection('members').where('district', '==', district).get();
+            const fetched = [];
+            memSnap.forEach((doc) => {
+                const m = doc.data();
+                if (m && m.name) fetched.push(m.name.trim());
+            });
+            names = Array.from(new Set(fetched));
+        }
+    } catch (err) {
+        console.warn('載入點名名單失敗，改用內建名單:', err);
+        names = [...(window.DEFAULT_ATTENDANCE_ROSTERS[district] || [])];
+    }
+
+    window.attendanceCurrentRoster = names;
+    window.renderAttendanceRosterGrid();
+};
+
+window.renderAttendanceRosterGrid = function() {
+    const grid = document.getElementById('att-members-checkbox-grid');
+    const totalLabel = document.getElementById('att-roster-total-label');
+    const searchKw = (document.getElementById('att-member-search')?.value || '').trim().toLowerCase();
+    if (!grid) return;
+
+    const roster = window.attendanceCurrentRoster || [];
+    if (totalLabel) totalLabel.textContent = `（名單共 ${roster.length} 位）`;
+
+    if (!roster.length) {
+        grid.innerHTML = `
+            <div class="col-span-full text-center py-8 bg-slate-50/70 rounded-2xl border border-dashed border-slate-200 px-4">
+                <p class="text-sm font-medium text-slate-600 mb-1">【${window.attendanceActiveDistrict}】尚未建立點名名單</p>
+                <p class="text-xs text-slate-400 mb-3">您可以點此快速貼上此牧區的點名名單（每行一位），之後每次點名都會自動帶出</p>
+                <button type="button" onclick="window.openAttendanceRosterEditor()" class="bg-white hover:bg-pink-50 text-pink-600 border border-pink-200 px-4 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">⚙️ 建立 ${window.attendanceActiveDistrict} 點名名單</button>
+            </div>
+        `;
+        window.updateAttendanceLiveStats();
+        return;
+    }
+
+    const filtered = searchKw
+        ? roster.filter((name) => name.toLowerCase().includes(searchKw))
+        : roster;
+
+    if (!filtered.length) {
+        grid.innerHTML = '<div class="col-span-full text-center text-xs text-slate-400 py-6">找不到符合搜尋的姓名，可直接填寫在下方「其他會友」欄位。</div>';
+        return;
+    }
+
+    grid.innerHTML = filtered.map((name) => {
+        const checked = window.attendanceCheckedSet.has(name);
+        const safeName = window.escapeHtmlText(name);
+        const encodedName = encodeURIComponent(name);
+        const btnCls = checked
+            ? 'bg-pink-50 border-[#e62e8a] text-pink-700 shadow-xs'
+            : 'bg-slate-50/80 border-slate-200 text-slate-700 hover:bg-slate-100';
+        const markCls = checked
+            ? 'bg-[#e62e8a] border-[#e62e8a] text-white'
+            : 'bg-white border-slate-300 text-transparent';
+
+        return `
+            <button type="button" onclick="window.toggleAttendanceMember('${encodedName}')" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-left transition-all cursor-pointer select-none ${btnCls}">
+                <span class="w-4 h-4 rounded flex items-center justify-center text-[10px] font-bold border shrink-0 ${markCls}">✓</span>
+                <span class="text-xs sm:text-sm font-semibold truncate">${safeName}</span>
+            </button>
+        `;
+    }).join('');
+
+    window.updateAttendanceLiveStats();
+};
+
+window.filterAttendanceRosterGrid = function() {
+    window.renderAttendanceRosterGrid();
+};
+
+window.toggleAttendanceMember = function(encodedName) {
+    const name = decodeURIComponent(encodedName);
+    if (window.attendanceCheckedSet.has(name)) {
+        window.attendanceCheckedSet.delete(name);
+    } else {
+        window.attendanceCheckedSet.add(name);
+    }
+    window.renderAttendanceRosterGrid();
+};
+
+window.toggleAllAttendanceCheckboxes = function(selectAll) {
+    if (selectAll) {
+        (window.attendanceCurrentRoster || []).forEach((n) => window.attendanceCheckedSet.add(n));
+    } else {
+        window.attendanceCheckedSet.clear();
+    }
+    window.renderAttendanceRosterGrid();
+};
+
+window.updateAttendanceLiveStats = function() {
+    const checkedCnt = window.attendanceCheckedSet.size;
+    const otherList = window.parseNameListText(document.getElementById('att-other-members')?.value || '');
+    const guestList = window.parseNameListText(document.getElementById('att-new-friends')?.value || '');
+    const total = checkedCnt + otherList.length + guestList.length;
+
+    const mEl = document.getElementById('att-live-members-cnt');
+    const oEl = document.getElementById('att-live-other-cnt');
+    const gEl = document.getElementById('att-live-guests-cnt');
+    const tEl = document.getElementById('att-live-total-cnt');
+    if (mEl) mEl.textContent = checkedCnt;
+    if (oEl) oEl.textContent = otherList.length;
+    if (gEl) gEl.textContent = guestList.length;
+    if (tEl) tEl.textContent = total;
+};
+
+window.fillAttendanceAutoSummary = function() {
+    const checkedCnt = window.attendanceCheckedSet.size;
+    const otherList = window.parseNameListText(document.getElementById('att-other-members')?.value || '');
+    const guestList = window.parseNameListText(document.getElementById('att-new-friends')?.value || '');
+    const memberTotal = checkedCnt + otherList.length;
+    const total = memberTotal + guestList.length;
+
+    const noteEl = document.getElementById('att-note');
+    if (noteEl) {
+        const guestText = guestList.length ? `、新朋友 ${guestList.length} 人（${guestList.join('、')}）` : '';
+        noteEl.value = `今日總出席 ${total} 人（會友 ${memberTotal} 人${guestText}）`;
+        noteEl.focus();
+    }
+};
+
+window.resetAttendanceForm = function() {
+    document.getElementById('form-usher-attendance')?.reset();
+    window.attendanceCheckedSet.clear();
+    const editIdEl = document.getElementById('att-edit-doc-id');
+    const dateEl = document.getElementById('att-meeting-date');
+    const searchEl = document.getElementById('att-member-search');
+    const submitBtn = document.getElementById('btn-submit-attendance');
+    const cancelBtn = document.getElementById('btn-cancel-att-edit');
+
+    if (editIdEl) editIdEl.value = '';
+    if (dateEl) dateEl.value = window.getTodayIsoDate();
+    if (searchEl) searchEl.value = '';
+    if (submitBtn) submitBtn.textContent = '💾 提交並儲存今日點名';
+    if (cancelBtn) cancelBtn.classList.add('hidden');
+
+    window.renderAttendanceRosterGrid();
+};
+
+window.submitAttendanceRecord = async function(e) {
+    if (e) e.preventDefault();
+
+    const district = window.attendanceActiveDistrict || '青年牧區';
+    const editId = document.getElementById('att-edit-doc-id')?.value?.trim() || '';
+    const meetingDate = document.getElementById('att-meeting-date')?.value || window.getTodayIsoDate();
+    const usherName = document.getElementById('att-usher-name')?.value?.trim() || '';
+    const attendedMembers = Array.from(window.attendanceCheckedSet);
+    const otherMembers = window.parseNameListText(document.getElementById('att-other-members')?.value || '');
+    const newFriends = window.parseNameListText(document.getElementById('att-new-friends')?.value || '');
+    const note = document.getElementById('att-note')?.value?.trim() || '';
+    const totalCount = attendedMembers.length + otherMembers.length + newFriends.length;
+
+    if (!usherName) {
+        alert('請填寫招待同工姓名！');
+        return;
+    }
+    if (totalCount === 0) {
+        if (!confirm('目前尚未勾選任何出席人員，確定仍要送出嗎？')) return;
+    }
+    if (!note) {
+        alert('請填寫今日總出席人數／備註（或點「✨ 自動填入統計摘要」）。');
+        return;
+    }
+
+    const submitBtn = document.getElementById('btn-submit-attendance');
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = '⏳ 正在儲存點名紀錄...';
+    }
+
+    try {
+        const col = firebase.firestore().collection('attendance_records');
+        const payload = {
+            district,
+            meetingDate,
+            usherName,
+            attendedMembers,
+            otherMembers,
+            newFriends,
+            memberCount: attendedMembers.length + otherMembers.length,
+            guestCount: newFriends.length,
+            totalCount,
+            note,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+
+        if (editId) {
+            await col.doc(editId).set(payload, { merge: true });
+            alert(`✅ 【${district} ${meetingDate}】點名紀錄已更新！（共 ${totalCount} 人）`);
+        } else {
+            await col.add({
+                ...payload,
+                createdAtMs: Date.now(),
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            alert(`✅ 【${district} ${meetingDate}】點名已儲存至雲端！（總出席 ${totalCount} 人）`);
+        }
+
+        window.resetAttendanceForm();
+        await window.loadAttendanceHistory(district);
+        window.switchAttendanceSubTab('history');
+    } catch (err) {
+        console.error('儲存聚會點名失敗:', err);
+        alert('儲存失敗，請檢查網路或確認已登入同工帳號。');
+    } finally {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = document.getElementById('att-edit-doc-id')?.value ? '💾 更新此筆點名紀錄' : '💾 提交並儲存今日點名';
+        }
+    }
+};
+
+window.loadAttendanceHistory = async function(districtName) {
+    const district = districtName || window.attendanceActiveDistrict || '青年牧區';
+    const listEl = document.getElementById('att-history-list');
+    const countEl = document.getElementById('att-history-count');
+    if (listEl) {
+        listEl.innerHTML = '<div class="text-center text-xs text-slate-400 py-10">正在同步雲端點名紀錄...</div>';
+    }
+
+    try {
+        const snap = await firebase.firestore().collection('attendance_records')
+            .where('district', '==', district)
+            .get();
+
+        const list = [];
+        snap.forEach((doc) => {
+            list.push({ id: doc.id, ...doc.data() });
+        });
+        list.sort((a, b) => {
+            const da = a.meetingDate || '';
+            const db = b.meetingDate || '';
+            if (db !== da) return db.localeCompare(da);
+            return (b.createdAtMs || 0) - (a.createdAtMs || 0);
+        });
+        window.attendanceHistoryCache = list;
+
+        if (countEl) countEl.textContent = `共 ${list.length} 次聚會紀錄`;
+        if (!listEl) return;
+
+        if (!list.length) {
+            listEl.innerHTML = `<div class="text-center text-xs text-slate-400 py-12 bg-slate-50/60 rounded-2xl border border-dashed border-slate-200">【${district}】目前尚無歷史點名紀錄，請切回「✅ 聚會點名表單」新增第一筆點名。</div>`;
+            return;
+        }
+
+        listEl.innerHTML = list.map((rec) => {
+            const allMembers = [...(rec.attendedMembers || []), ...(rec.otherMembers || [])];
+            const guests = rec.newFriends || [];
+            const membersStr = allMembers.length ? allMembers.join('、') : '無';
+            const guestsStr = guests.length ? guests.join('、') : '無';
+
+            return `
+                <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center flex-wrap gap-2">
+                            <span class="font-extrabold text-sm text-slate-800">📅 ${window.escapeHtmlText((rec.meetingDate || '').replace(/-/g, '/'))}</span>
+                            <span class="text-xs bg-pink-100 text-pink-700 px-2.5 py-0.5 rounded-full font-bold">總出席 ${Number(rec.totalCount) || 0} 人</span>
+                            <span class="text-xs bg-white border border-slate-200 text-slate-600 px-2.5 py-0.5 rounded-full font-medium">會友 ${allMembers.length} 人・新朋友 ${guests.length} 人</span>
+                            <span class="text-xs text-slate-500">招待：<strong>${window.escapeHtmlText(rec.usherName || '')}</strong></span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="window.editAttendanceRecord('${rec.id}')" class="bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer">✏️ 修改</button>
+                            <button type="button" onclick="window.deleteAttendanceRecord('${rec.id}')" class="bg-white hover:bg-red-50 text-red-500 border border-red-200 px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer">🗑️ 刪除</button>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-700 bg-white rounded-xl px-3 py-2 border border-slate-100 leading-relaxed">
+                        <span class="font-semibold text-slate-500">備註：</span>${window.escapeHtmlText(rec.note || '')}
+                    </p>
+                    <details class="text-xs text-slate-600">
+                        <summary class="cursor-pointer font-semibold text-pink-600 hover:text-pink-700 select-none">查看詳細出席名單（${allMembers.length + guests.length} 人）</summary>
+                        <div class="mt-2 p-3 bg-white rounded-xl border border-slate-100 space-y-1.5 leading-relaxed">
+                            <p><strong class="text-slate-700">出席會友（${allMembers.length}）：</strong>${window.escapeHtmlText(membersStr)}</p>
+                            <p><strong class="text-sky-700">新朋友（${guests.length}）：</strong>${window.escapeHtmlText(guestsStr)}</p>
+                        </div>
+                    </details>
+                </div>
+            `;
+        }).join('');
+    } catch (err) {
+        console.error('載入歷史點名紀錄失敗:', err);
+        if (listEl) listEl.innerHTML = '<div class="text-center text-xs text-red-500 py-10">載入失敗，請檢查網路或登入狀態。</div>';
+    }
+};
+
+window.editAttendanceRecord = function(docId) {
+    const rec = (window.attendanceHistoryCache || []).find((x) => x.id === docId);
+    if (!rec) return;
+
+    window.switchAttendanceSubTab('checkin');
+    document.getElementById('att-edit-doc-id').value = rec.id;
+    document.getElementById('att-meeting-date').value = rec.meetingDate || window.getTodayIsoDate();
+    document.getElementById('att-usher-name').value = rec.usherName || '';
+    document.getElementById('att-other-members').value = (rec.otherMembers || []).join('、');
+    document.getElementById('att-new-friends').value = (rec.newFriends || []).join('、');
+    document.getElementById('att-note').value = rec.note || '';
+
+    window.attendanceCheckedSet = new Set(rec.attendedMembers || []);
+    // 若此筆紀錄有不在現有名單的人，確保加進當前顯示
+    (rec.attendedMembers || []).forEach((n) => {
+        if (!window.attendanceCurrentRoster.includes(n)) {
+            window.attendanceCurrentRoster.push(n);
+        }
+    });
+    window.renderAttendanceRosterGrid();
+
+    const submitBtn = document.getElementById('btn-submit-attendance');
+    const cancelBtn = document.getElementById('btn-cancel-att-edit');
+    if (submitBtn) submitBtn.textContent = '💾 更新此筆點名紀錄';
+    if (cancelBtn) cancelBtn.classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+window.deleteAttendanceRecord = async function(docId) {
+    if (!docId) return;
+    if (!confirm('確定要刪除這筆聚會點名紀錄嗎？')) return;
+    try {
+        await firebase.firestore().collection('attendance_records').doc(docId).delete();
+        await window.loadAttendanceHistory(window.attendanceActiveDistrict);
+    } catch (err) {
+        console.error('刪除點名紀錄失敗:', err);
+        alert('刪除失敗，請檢查網路。');
+    }
+};
+
+window.exportAttendanceHistoryCsv = function() {
+    const rows = window.attendanceHistoryCache || [];
+    if (!rows.length) {
+        alert('目前沒有可匯出的點名紀錄！');
+        return;
+    }
+    const district = window.attendanceActiveDistrict || '青年牧區';
+    const headers = ['牧區', '聚會日期', '招待同工', '會友出席數', '新朋友數', '總出席人數', '出席會友名單', '新朋友名單', '備註'];
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = [
+        headers.map(esc).join(','),
+        ...rows.map((r) => {
+            const members = [...(r.attendedMembers || []), ...(r.otherMembers || [])];
+            const guests = r.newFriends || [];
+            return [
+                r.district || district,
+                r.meetingDate || '',
+                r.usherName || '',
+                members.length,
+                guests.length,
+                Number(r.totalCount) || (members.length + guests.length),
+                members.join('、'),
+                guests.join('、'),
+                r.note || ''
+            ].map(esc).join(',');
+        })
+    ];
+    const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `台中行道會_${district}_聚會點名紀錄.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+};
+
+window.openAttendanceRosterEditor = function() {
+    const district = window.attendanceActiveDistrict || '青年牧區';
+    const modal = document.getElementById('modal-att-roster-editor');
+    const titleEl = document.getElementById('att-roster-editor-title');
+    const textarea = document.getElementById('att-roster-editor-textarea');
+    const countEl = document.getElementById('att-roster-editor-count');
+
+    if (titleEl) titleEl.textContent = `⚙️ 編輯【${district}】點名名單`;
+    if (textarea) {
+        textarea.value = (window.attendanceCurrentRoster || []).join('\n');
+        textarea.oninput = () => {
+            const cnt = window.parseNameListText(textarea.value).length;
+            if (countEl) countEl.textContent = `共 ${cnt} 人`;
+        };
+    }
+    if (countEl) countEl.textContent = `共 ${(window.attendanceCurrentRoster || []).length} 人`;
+    if (modal) modal.classList.remove('hidden');
+};
+
+window.closeAttendanceRosterEditor = function() {
+    document.getElementById('modal-att-roster-editor')?.classList.add('hidden');
+};
+
+window.saveAttendanceRosterList = async function() {
+    const district = window.attendanceActiveDistrict || '青年牧區';
+    const textarea = document.getElementById('att-roster-editor-textarea');
+    const btn = document.getElementById('btn-save-att-roster');
+    const names = Array.from(new Set(window.parseNameListText(textarea?.value || '')));
+
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ 儲存中...';
+    }
+    try {
+        await firebase.firestore().collection('attendance_rosters').doc(district).set({
+            district,
+            names,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        window.attendanceCurrentRoster = names;
+        window.renderAttendanceRosterGrid();
+        window.closeAttendanceRosterEditor();
+        alert(`✅ 【${district}】點名名單已更新（共 ${names.length} 位）！`);
+    } catch (err) {
+        console.error('儲存點名名單失敗:', err);
+        alert('儲存失敗，請檢查網路或登入狀態。');
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = '💾 儲存名單';
+        }
+    }
 };
 
 window.switchServiceTeamDistrict = function(districtName) {
