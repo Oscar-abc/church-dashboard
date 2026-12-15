@@ -16,6 +16,26 @@
   <!-- 🖨️ 報表專用：列印最佳化樣式（只印大表、精準塞滿單一頁面） -->
   <!-- ==================================================== -->
   <style>
+    /* 🔠 全站字體大小切換（依 rem 等比例縮放，自動記憶偏好） */
+    html {
+      font-size: 16px;
+    }
+    html.font-size-lg {
+      font-size: 18px;
+    }
+    html.font-size-xl {
+      font-size: 20px;
+    }
+    /* 保護頂部導覽列與切換器在大字體模式下仍維持整齊單行 */
+    header .nav-tab {
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    #font-size-switcher .font-size-btn {
+      font-size: 12px;
+      line-height: 1.1;
+    }
+
     /* 🔐 前後台分離控制：未登入同工後台（或預覽前台時），所有 .admin-only 元件預設完全隱藏 */
     body:not(.admin-mode) .admin-only {
       display: none !important;
@@ -167,6 +187,12 @@
     </nav>
 
 <div class="flex items-center space-x-2 shrink-0">
+<!-- 🔠 字體大小切換按鈕（標準 / 大 / 特大） -->
+<div id="font-size-switcher" class="inline-flex items-center bg-white/85 border border-amber-300/80 rounded-full p-0.5 shadow-sm shrink-0" title="調整系統字體大小">
+  <button type="button" data-font-size="md" onclick="window.setAppFontSize('md')" class="font-size-btn px-2 py-1 rounded-full font-bold transition-colors cursor-pointer bg-[#1e293b] text-white whitespace-nowrap" title="標準字體 (100%)">標準</button>
+  <button type="button" data-font-size="lg" onclick="window.setAppFontSize('lg')" class="font-size-btn px-2 py-1 rounded-full font-bold transition-colors cursor-pointer text-slate-700 hover:bg-amber-100/80 whitespace-nowrap" title="大字體 (112.5%)">大</button>
+  <button type="button" data-font-size="xl" onclick="window.setAppFontSize('xl')" class="font-size-btn px-2 py-1 rounded-full font-bold transition-colors cursor-pointer text-slate-700 hover:bg-amber-100/80 whitespace-nowrap" title="特大字體 (125%)">特大</button>
+</div>
 <button class="admin-only text-slate-700 hover:text-slate-900 relative p-1 shrink-0">
     <span class="text-xl">🔔</span>
     <span class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
@@ -1921,8 +1947,34 @@
 </div>
 
 <script>
+// 🔠 全站字體大小切換控制（自動記憶於 localStorage）
+window.setAppFontSize = function(sizeKey) {
+  const allowed = ['md', 'lg', 'xl'];
+  const resolved = allowed.includes(sizeKey) ? sizeKey : 'md';
+  const root = document.documentElement;
+  root.classList.remove('font-size-lg', 'font-size-xl');
+  if (resolved === 'lg') root.classList.add('font-size-lg');
+  if (resolved === 'xl') root.classList.add('font-size-xl');
+
+  document.querySelectorAll('#font-size-switcher .font-size-btn').forEach((btn) => {
+    const isActive = btn.getAttribute('data-font-size') === resolved;
+    btn.className = isActive
+      ? 'font-size-btn px-2 py-1 rounded-full font-bold transition-colors cursor-pointer bg-[#1e293b] text-white whitespace-nowrap'
+      : 'font-size-btn px-2 py-1 rounded-full font-bold transition-colors cursor-pointer text-slate-700 hover:bg-amber-100/80 whitespace-nowrap';
+  });
+
+  try {
+    localStorage.setItem('tccic_font_size', resolved);
+  } catch (e) {}
+};
+
 // ⚡️ 終極防禦：確保網頁所有 HTML 元件全部載入完畢後，才啟動按鈕監聽，徹底防止點擊失效！
 document.addEventListener('DOMContentLoaded', function() {
+    // 🔠 開機立即套用使用者上次選擇的字體大小
+    try {
+        const savedFontSize = localStorage.getItem('tccic_font_size') || 'md';
+        window.setAppFontSize(savedFontSize);
+    } catch (e) {}
 // 🚀 網頁開機/重新整理終極防線：一開機就立刻讓服事表全自動硬接線，並回填目前牧區的雲端資料！
     // 開機立刻將年度／季度下拉選單對齊當下日期
     if (typeof window.initCurrentQuarterSelectors === 'function') {
