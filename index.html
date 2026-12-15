@@ -128,6 +128,16 @@
 <nav class="hidden md:flex items-center space-x-1 font-medium">
 <a href="#" id="btn-home" class="nav-tab bg-[#e62e8a] text-white px-5 py-2 rounded-full text-sm transition-colors">首頁</a>
 
+      <div class="relative admin-only">
+        <button type="button" id="btn-manage-nav" class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">
+          管理 <span class="text-xs ml-1">▼</span>
+        </button>
+        <div class="dropdown-menu absolute left-0 mt-1 w-36 bg-white border border-slate-200 rounded-md shadow-lg hidden z-50">
+          <button type="button" id="btn-events-admin" onclick="window.openDistrictEventsAdmin()" class="w-full text-left block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-t-md focus:outline-none">📣 活動資訊</button>
+          <button type="button" id="btn-nurture-admin" onclick="window.openNurtureAdminView()" class="w-full text-left block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-b-md focus:outline-none">🚀 培育系統</button>
+        </div>
+      </div>
+
       <div class="relative">
         <button class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">
           成人牧區 <span class="text-xs ml-1">▼</span>
@@ -164,8 +174,6 @@
         </div>
       </div>
 <a href="#" id="btn-prayer" class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">禱告會</a>
-<a href="#" id="btn-events-admin" class="admin-only nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">活動資訊</a>
-<a href="#" id="btn-nurture-admin" class="admin-only nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">培育系統</a>
 <a href="#" id="btn-calendar" class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">📅 行事曆</a>
     </nav>
 
@@ -185,13 +193,18 @@
 <div id="mobile-nav-bar" class="no-print md:hidden sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
   <div class="flex items-center gap-1.5 overflow-x-auto px-3 py-2.5">
     <button type="button" data-mobile-tab="home" onclick="window.selectMobileMainTab('home')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#e62e8a] text-white transition-colors">首頁</button>
+    <button type="button" data-mobile-tab="manage" onclick="window.selectMobileMainTab('manage')" class="admin-only mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">管理</button>
     <button type="button" data-mobile-tab="成人牧區" onclick="window.selectMobileMainTab('成人牧區')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">成人牧區</button>
     <button type="button" data-mobile-tab="青年牧區" onclick="window.selectMobileMainTab('青年牧區')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">青年牧區</button>
     <button type="button" data-mobile-tab="兒童牧區" onclick="window.selectMobileMainTab('兒童牧區')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">兒童牧區</button>
     <button type="button" data-mobile-tab="prayer" onclick="window.selectMobileMainTab('prayer')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">禱告會</button>
-    <button type="button" data-mobile-tab="events" onclick="window.selectMobileMainTab('events')" class="admin-only mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">活動資訊</button>
-    <button type="button" data-mobile-tab="nurture" onclick="window.selectMobileMainTab('nurture')" class="admin-only mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">培育系統</button>
     <button type="button" data-mobile-tab="calendar" onclick="window.selectMobileMainTab('calendar')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">📅 行事曆</button>
+  </div>
+  <div id="mobile-admin-subtabs" class="admin-only hidden border-t border-slate-100 bg-slate-50/90 px-3 py-2">
+    <div class="grid grid-cols-2 gap-1.5">
+      <button type="button" data-mobile-admin-subtab="events" onclick="window.openDistrictEventsAdmin()" class="mobile-admin-sub-tab py-1.5 px-2 rounded-lg text-xs font-semibold text-pink-600 bg-pink-50 border border-pink-200 transition-colors whitespace-nowrap">📣 活動資訊</button>
+      <button type="button" data-mobile-admin-subtab="nurture" onclick="window.openNurtureAdminView()" class="mobile-admin-sub-tab py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition-colors whitespace-nowrap">🚀 培育系統</button>
+    </div>
   </div>
   <div id="mobile-district-subtabs" class="hidden border-t border-slate-100 bg-slate-50/90 px-3 py-2">
     <div class="flex items-center gap-1.5 overflow-x-auto">
@@ -1809,28 +1822,6 @@ document.querySelectorAll('.sub-service-team').forEach(link => {
       });
     }
 
-    // 點擊「活動資訊」頂部獨立後台分頁
-    const btnEventsAdmin = document.getElementById('btn-events-admin');
-    if (btnEventsAdmin) {
-      btnEventsAdmin.addEventListener('click', function(e) {
-        e.preventDefault();
-        if (typeof window.openDistrictEventsAdmin === 'function') {
-          window.openDistrictEventsAdmin();
-        }
-      });
-    }
-
-    // 點擊「培育系統」頂部獨立後台分頁
-    const btnNurtureAdmin = document.getElementById('btn-nurture-admin');
-    if (btnNurtureAdmin) {
-      btnNurtureAdmin.addEventListener('click', function(e) {
-        e.preventDefault();
-        if (typeof window.openNurtureAdminView === 'function') {
-          window.openNurtureAdminView();
-        }
-      });
-    }
-
     // 點擊「行事曆」
     const btnCalendar = document.getElementById('btn-calendar');
     if (btnCalendar) {
@@ -2904,11 +2895,18 @@ window.toggleScheduleConfirmStatus = async function(docId, currentConfirmed) {
 window.mobileCurrentMainTab = 'home';
 window.mobileCurrentSubTab = 'schedule';
 
+window.mobileCurrentAdminSubTab = 'events';
+
 window.syncMobileNavUI = function(mainTab, subTab) {
     if (mainTab) window.mobileCurrentMainTab = mainTab;
-    if (subTab) window.mobileCurrentSubTab = subTab;
+    if (subTab) {
+        if (window.mobileCurrentMainTab === 'manage') window.mobileCurrentAdminSubTab = subTab;
+        else window.mobileCurrentSubTab = subTab;
+    }
 
     const isDistrict = ['成人牧區', '青年牧區', '兒童牧區'].includes(window.mobileCurrentMainTab);
+    const isManage = window.mobileCurrentMainTab === 'manage';
+
     document.querySelectorAll('.mobile-main-tab').forEach((btn) => {
         const active = btn.getAttribute('data-mobile-tab') === window.mobileCurrentMainTab;
         btn.className = active
@@ -2922,11 +2920,24 @@ window.syncMobileNavUI = function(mainTab, subTab) {
         else subBar.classList.add('hidden');
     }
 
+    const adminSubBar = document.getElementById('mobile-admin-subtabs');
+    if (adminSubBar) {
+        if (isManage) adminSubBar.classList.remove('hidden');
+        else adminSubBar.classList.add('hidden');
+    }
+
     document.querySelectorAll('.mobile-sub-tab').forEach((btn) => {
         const active = btn.getAttribute('data-mobile-subtab') === window.mobileCurrentSubTab;
         btn.className = active
-            ? 'mobile-sub-tab py-1.5 rounded-lg text-xs font-semibold text-pink-600 bg-pink-50 border border-pink-200 transition-colors'
-            : 'mobile-sub-tab py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition-colors';
+            ? 'mobile-sub-tab flex-1 min-w-[78px] py-1.5 px-2 rounded-lg text-xs font-semibold text-pink-600 bg-pink-50 border border-pink-200 transition-colors whitespace-nowrap'
+            : 'mobile-sub-tab flex-1 min-w-[78px] py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition-colors whitespace-nowrap';
+    });
+
+    document.querySelectorAll('.mobile-admin-sub-tab').forEach((btn) => {
+        const active = btn.getAttribute('data-mobile-admin-subtab') === window.mobileCurrentAdminSubTab;
+        btn.className = active
+            ? 'mobile-admin-sub-tab py-1.5 px-2 rounded-lg text-xs font-semibold text-pink-600 bg-pink-50 border border-pink-200 transition-colors whitespace-nowrap'
+            : 'mobile-admin-sub-tab py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition-colors whitespace-nowrap';
     });
 };
 
@@ -2934,6 +2945,12 @@ window.selectMobileMainTab = function(tabKey) {
     if (tabKey === 'home') {
         window.syncMobileNavUI('home');
         switchView('view-home');
+        return;
+    }
+    if (tabKey === 'manage') {
+        const target = window.mobileCurrentAdminSubTab || 'events';
+        if (target === 'nurture') window.openNurtureAdminView();
+        else window.openDistrictEventsAdmin();
         return;
     }
     if (tabKey === 'calendar') {
@@ -2944,18 +2961,6 @@ window.selectMobileMainTab = function(tabKey) {
     if (tabKey === 'prayer') {
         window.syncMobileNavUI('prayer');
         switchView('view-prayer-wall');
-        return;
-    }
-    if (tabKey === 'events') {
-        if (typeof window.openDistrictEventsAdmin === 'function') {
-            window.openDistrictEventsAdmin();
-        }
-        return;
-    }
-    if (tabKey === 'nurture') {
-        if (typeof window.openNurtureAdminView === 'function') {
-            window.openNurtureAdminView();
-        }
         return;
     }
 
@@ -4400,17 +4405,18 @@ window.openDistrictEventsAdmin = async function(presetDistrict) {
         return;
     }
 
-    // 高亮頂部「活動資訊」分頁與手機分頁
+    // 高亮頂部「管理」分頁並收合下拉選單
     document.querySelectorAll('.nav-tab').forEach((t) => {
         t.classList.remove('bg-[#e62e8a]', 'text-white');
         t.classList.add('text-slate-700', 'hover:text-slate-900');
     });
-    const btnEvents = document.getElementById('btn-events-admin');
-    if (btnEvents) {
-        btnEvents.classList.remove('text-slate-700', 'hover:text-slate-900');
-        btnEvents.classList.add('bg-[#e62e8a]', 'text-white');
+    document.querySelectorAll('.dropdown-menu').forEach((m) => m.classList.add('hidden'));
+    const btnManage = document.getElementById('btn-manage-nav');
+    if (btnManage) {
+        btnManage.classList.remove('text-slate-700', 'hover:text-slate-900');
+        btnManage.classList.add('bg-[#e62e8a]', 'text-white');
     }
-    if (typeof window.syncMobileNavUI === 'function') window.syncMobileNavUI('events');
+    if (typeof window.syncMobileNavUI === 'function') window.syncMobileNavUI('manage', 'events');
     switchView('view-district-events');
 
     const filterEl = document.getElementById('district-events-filter');
@@ -4817,16 +4823,18 @@ window.openNurtureAdminView = async function() {
         return;
     }
 
+    // 高亮頂部「管理」分頁並收合下拉選單
     document.querySelectorAll('.nav-tab').forEach((t) => {
         t.classList.remove('bg-[#e62e8a]', 'text-white');
         t.classList.add('text-slate-700', 'hover:text-slate-900');
     });
-    const btnNurture = document.getElementById('btn-nurture-admin');
-    if (btnNurture) {
-        btnNurture.classList.remove('text-slate-700', 'hover:text-slate-900');
-        btnNurture.classList.add('bg-[#e62e8a]', 'text-white');
+    document.querySelectorAll('.dropdown-menu').forEach((m) => m.classList.add('hidden'));
+    const btnManage = document.getElementById('btn-manage-nav');
+    if (btnManage) {
+        btnManage.classList.remove('text-slate-700', 'hover:text-slate-900');
+        btnManage.classList.add('bg-[#e62e8a]', 'text-white');
     }
-    if (typeof window.syncMobileNavUI === 'function') window.syncMobileNavUI('nurture');
+    if (typeof window.syncMobileNavUI === 'function') window.syncMobileNavUI('manage', 'nurture');
     switchView('view-nurture-admin');
 
     window.resetNurtureForm();
