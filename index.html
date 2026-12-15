@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>台中行道會教會系統 - 首頁</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -6330,8 +6331,15 @@ window.loadAttendanceRoster = async function(district) {
         if (rosterDoc.exists && Array.isArray(rosterDoc.data()?.names) && rosterDoc.data().names.length) {
             names = rosterDoc.data().names;
         } else if (window.DEFAULT_ATTENDANCE_ROSTERS[district]?.length) {
-            // 2. 若有內建預設名單（例如青年牧區 50 人表單名單），直接套用
+            // 2. 若有內建預設名單（例如青年牧區 50 人表單名單），套用並自動備份至受權限保護的雲端資料庫
             names = [...window.DEFAULT_ATTENDANCE_ROSTERS[district]];
+            if (window.isAdminLoggedIn) {
+                firebase.firestore().collection('attendance_rosters').doc(district).set({
+                    district,
+                    names,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true }).catch(() => {});
+            }
         } else {
             // 3. 成人／兒童牧區尚未自訂名單時，自動從會友名單（members）帶入
             const memSnap = await firebase.firestore().collection('members').where('district', '==', district).get();
