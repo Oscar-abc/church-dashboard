@@ -9,11 +9,17 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 
   <!-- ==================================================== -->
   <!-- 🖨️ 報表專用：列印最佳化樣式（只印大表、精準塞滿單一頁面） -->
   <!-- ==================================================== -->
   <style>
+    /* 🔐 前後台分離控制：未登入同工後台（或預覽前台時），所有 .admin-only 元件預設完全隱藏 */
+    body:not(.admin-mode) .admin-only {
+      display: none !important;
+    }
+
     @media print {
       /* 1. 隱藏所有不需要印出來的網頁雜物 */
       header, 
@@ -81,6 +87,24 @@
 
 <body class="bg-[#f8fafc] text-slate-800 font-sans min-h-screen">
 
+<!-- 🛠️ 同工後台狀態識別列（僅於已登入後台模式顯示） -->
+<div id="admin-mode-banner" class="admin-only no-print bg-[#1e293b] text-white px-4 md:px-6 py-2 text-xs flex flex-wrap items-center justify-between gap-2">
+  <div class="flex items-center gap-2 min-w-0">
+    <span class="bg-pink-500 text-white px-2 py-0.5 rounded-full font-bold text-[11px] shrink-0">同工後台</span>
+    <span id="admin-user-email" class="text-slate-200 truncate">已登入同工管理模式</span>
+  </div>
+  <div class="flex items-center gap-2 shrink-0">
+    <button type="button" onclick="window.toggleFrontendPreview(true)" class="bg-white/10 hover:bg-white/20 text-white px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer">👀 預覽會友前台</button>
+    <button type="button" onclick="window.logoutAdmin()" class="bg-red-500/80 hover:bg-red-500 text-white px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer">登出</button>
+  </div>
+</div>
+
+<!-- 👀 前台預覽提示列（僅於同工點擊「預覽會友前台」時顯示） -->
+<div id="preview-frontend-banner" class="hidden no-print bg-amber-500 text-white px-4 md:px-6 py-2 text-xs flex flex-wrap items-center justify-between gap-2">
+  <span class="font-semibold">👀 目前正在預覽「一般會友前台畫面」（所有後台編輯功能已隱藏）</span>
+  <button type="button" onclick="window.toggleFrontendPreview(false)" class="bg-white text-amber-700 hover:bg-amber-50 px-3 py-1 rounded-lg font-bold shadow-sm transition-colors cursor-pointer">🛠️ 返回同工後台</button>
+</div>
+
 <header class="bg-[#f4d160] shadow-sm px-4 md:px-6 py-3 flex items-center justify-between gap-2">
   <div class="flex items-center space-x-2 md:space-x-3 min-w-0">
     <img src="./src/assets/church-logo.png" alt="Logo" class="h-8 w-8 md:h-10 md:w-10 object-contain rounded-md shrink-0" />
@@ -90,7 +114,7 @@
 <nav class="hidden md:flex items-center space-x-1 font-medium">
 <a href="#" id="btn-home" class="nav-tab bg-[#e62e8a] text-white px-5 py-2 rounded-full text-sm transition-colors">首頁</a>
 
-      <div class="relative">
+      <div class="relative admin-only">
         <button class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">
           成人牧區 <span class="text-xs ml-1">▼</span>
         </button>
@@ -102,7 +126,7 @@
         </div>
       </div>
 
-      <div class="relative">
+      <div class="relative admin-only">
         <button class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">
           青年牧區 <span class="text-xs ml-1">▼</span>
         </button>
@@ -114,7 +138,7 @@
         </div>
       </div>
 
-      <div class="relative">
+      <div class="relative admin-only">
         <button class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">
           兒童牧區 <span class="text-xs ml-1">▼</span>
         </button>
@@ -125,19 +149,19 @@
 <button type="button" onclick="window.currentDistrict='兒童牧區'; refreshServiceScheduleHeader('兒童牧區'); switchView('view-service-schedule')" class="w-full text-left block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-b-md focus:outline-none">服事表</button>
         </div>
       </div>
-<a href="#" id="btn-prayer" class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">禱告會</a>
+<a href="#" id="btn-prayer" class="admin-only nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">禱告會</a>
 <a href="#" id="btn-calendar" class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">📅 行事曆</a>
     </nav>
 
 <div class="flex items-center space-x-2 shrink-0">
-<button class="text-slate-700 hover:text-slate-900 relative p-1 shrink-0">
+<button class="admin-only text-slate-700 hover:text-slate-900 relative p-1 shrink-0">
     <span class="text-xl">🔔</span>
     <span class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
 </button>
-            <div class="flex items-center bg-[#1e293b] text-white px-2.5 md:px-3 py-1.5 rounded-full text-sm space-x-1.5 md:space-x-2 shrink-0 whitespace-nowrap">
-                <div class="w-6 h-6 bg-pink-400 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0">陳</div>
-                <span class="font-medium text-xs whitespace-nowrap">管理者</span>
-            </div>
+            <button type="button" id="btn-header-auth" onclick="window.handleHeaderAuthClick()" class="flex items-center bg-[#1e293b] hover:bg-slate-800 text-white px-3 py-1.5 rounded-full text-sm space-x-1.5 shrink-0 whitespace-nowrap transition-colors cursor-pointer">
+                <span id="header-auth-icon" class="text-xs">🔒</span>
+                <span id="header-auth-label" class="font-medium text-xs whitespace-nowrap">同工登入</span>
+            </button>
         </div>
     </header>
 
@@ -145,13 +169,13 @@
 <div id="mobile-nav-bar" class="no-print md:hidden sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
   <div class="flex items-center gap-1.5 overflow-x-auto px-3 py-2.5">
     <button type="button" data-mobile-tab="home" onclick="window.selectMobileMainTab('home')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#e62e8a] text-white transition-colors">首頁</button>
-    <button type="button" data-mobile-tab="成人牧區" onclick="window.selectMobileMainTab('成人牧區')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">成人牧區</button>
-    <button type="button" data-mobile-tab="青年牧區" onclick="window.selectMobileMainTab('青年牧區')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">青年牧區</button>
-    <button type="button" data-mobile-tab="兒童牧區" onclick="window.selectMobileMainTab('兒童牧區')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">兒童牧區</button>
-    <button type="button" data-mobile-tab="prayer" onclick="window.selectMobileMainTab('prayer')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">禱告會</button>
+    <button type="button" data-mobile-tab="成人牧區" onclick="window.selectMobileMainTab('成人牧區')" class="admin-only mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">成人牧區</button>
+    <button type="button" data-mobile-tab="青年牧區" onclick="window.selectMobileMainTab('青年牧區')" class="admin-only mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">青年牧區</button>
+    <button type="button" data-mobile-tab="兒童牧區" onclick="window.selectMobileMainTab('兒童牧區')" class="admin-only mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">兒童牧區</button>
+    <button type="button" data-mobile-tab="prayer" onclick="window.selectMobileMainTab('prayer')" class="admin-only mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">禱告會</button>
     <button type="button" data-mobile-tab="calendar" onclick="window.selectMobileMainTab('calendar')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">📅 行事曆</button>
   </div>
-  <div id="mobile-district-subtabs" class="hidden border-t border-slate-100 bg-slate-50/90 px-3 py-2">
+  <div id="mobile-district-subtabs" class="admin-only hidden border-t border-slate-100 bg-slate-50/90 px-3 py-2">
     <div class="grid grid-cols-3 gap-1.5">
       <button type="button" data-mobile-subtab="members" onclick="window.selectMobileSubTab('members')" class="mobile-sub-tab py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition-colors">👥 會友名單</button>
       <button type="button" data-mobile-subtab="teams" onclick="window.selectMobileSubTab('teams')" class="mobile-sub-tab py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition-colors">🤝 服事團隊</button>
@@ -191,7 +215,7 @@
                     </div>
                 </div>
 
-                <button type="button" id="btn-home-line-notify" onclick="window.handleHomeLineNotifyClick()" class="w-full bg-[#e62e8a] hover:bg-[#c91a73] text-white py-3 rounded-2xl font-medium transition flex items-center justify-center space-x-2 shadow-sm shadow-pink-100 cursor-pointer">
+                <button type="button" id="btn-home-line-notify" onclick="window.handleHomeLineNotifyClick()" class="admin-only w-full bg-[#e62e8a] hover:bg-[#c91a73] text-white py-3 rounded-2xl font-medium transition flex items-center justify-center space-x-2 shadow-sm shadow-pink-100 cursor-pointer">
                     <span>💬 一鍵 LINE 提醒通知同工</span>
                 </button>
             </div>
@@ -259,14 +283,14 @@
                 </div>
 
                 <div class="text-right text-xs text-slate-400 mt-4 pt-3 border-t border-slate-50 flex items-center justify-between">
-                    <button type="button" onclick="window.openPrayerAdminView()" class="text-slate-400 hover:text-pink-600 transition-colors cursor-pointer">⚙️ 後台管理</button>
-                    <span id="home-prayer-sync-label">✨ 晨禱同工已同步</span>
+                    <button type="button" onclick="window.openPrayerAdminView()" class="admin-only text-slate-400 hover:text-pink-600 transition-colors cursor-pointer">⚙️ 後台管理</button>
+                    <span id="home-prayer-sync-label" class="ml-auto">✨ 晨禱同工已同步</span>
                 </div>
             </div>
 
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="admin-only grid grid-cols-1 lg:grid-cols-3 gap-6">
 
             <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 lg:col-span-2">
                 <div class="flex flex-col sm:flex-row justify-between sm:items-center mb-6 space-y-2 sm:space-y-0">
@@ -1216,6 +1240,14 @@ document.addEventListener('DOMContentLoaded', function() {
     let currentDistrict = '成人牧區';
 
 function switchView(viewId) {
+  const adminViews = ['view-member-list', 'service-team-view', 'view-service-schedule', 'view-prayer-wall'];
+  if (adminViews.includes(viewId) && !window.isAdminLoggedIn) {
+    if (typeof window.openAdminLoginModal === 'function') {
+      window.openAdminLoginModal();
+    }
+    return;
+  }
+
   const home = document.getElementById('view-home');
   const member = document.getElementById('view-member-list');
   const calendar = document.getElementById('view-calendar');
@@ -2302,16 +2334,21 @@ window.extractScheduleDateKey = function(docId, data) {
 
 window.fetchDistrictSchedulesGrouped = async function(district) {
     const firestore = firebase.firestore();
-    const [schedSnap, teamSnap] = await Promise.all([
-        firestore.collection('service_schedules').where('district', '==', district).get(),
-        firestore.collection('service_teams').where('district', '==', district).get()
-    ]);
+    const schedSnap = await firestore.collection('service_schedules').where('district', '==', district).get();
 
+    // 僅於同工登入狀態下才嘗試讀取含聯絡電話的 service_teams 作為舊資料名稱對照，避免未登入前台受權限規則阻擋
     const memberMap = {};
-    teamSnap.forEach((doc) => {
-        const m = doc.data();
-        memberMap[doc.id] = `${m.name || ''} ${m.role || '會友'}`.trim();
-    });
+    if (window.isAdminLoggedIn) {
+        try {
+            const teamSnap = await firestore.collection('service_teams').where('district', '==', district).get();
+            teamSnap.forEach((doc) => {
+                const m = doc.data();
+                memberMap[doc.id] = `${m.name || ''} ${m.role || '會友'}`.trim();
+            });
+        } catch (err) {
+            console.warn('略過讀取 service_teams 對照表:', err);
+        }
+    }
 
     const grouped = {};
     schedSnap.forEach((doc) => {
@@ -2532,14 +2569,13 @@ window.loadHomeWeeklySchedule = async function(options = {}) {
         };
 
         const assignedCount = items.filter((i) => i.displayName).length;
+        const canEdit = typeof window.canUseAdminUI === 'function' && window.canUseAdminUI();
         if (assignedCount === 0) {
             listEl.innerHTML = `
                 <div class="text-center py-6 bg-slate-50/70 rounded-2xl border border-dashed border-slate-200 px-4">
                     <p class="text-sm font-medium text-slate-600 mb-1">${selectedKey}【${district}】尚未排班</p>
-                    <p class="text-xs text-slate-400 mb-3">排好班表並按下「💾 儲存班表」後，這裡會自動同步顯示</p>
-                    <button type="button" onclick="window.goToDistrictQuarterlySchedule('${district}')" class="bg-white hover:bg-pink-50 text-pink-600 border border-pink-200 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer">
-                        前往排班 ➔
-                    </button>
+                    <p class="text-xs text-slate-400 ${canEdit ? 'mb-3' : ''}">${canEdit ? '排好班表並按下「💾 儲存班表」後，這裡會自動同步顯示' : '服事同工排班完成後將自動公告於此'}</p>
+                    ${canEdit ? `<button type="button" onclick="window.goToDistrictQuarterlySchedule('${district}')" class="bg-white hover:bg-pink-50 text-pink-600 border border-pink-200 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer">前往排班 ➔</button>` : ''}
                 </div>
             `;
             return;
@@ -2556,14 +2592,18 @@ window.loadHomeWeeklySchedule = async function(options = {}) {
                     </div>
                 `;
             }
-            const statusBtn = item.confirmed
-                ? `<button type="button" onclick="window.toggleScheduleConfirmStatus('${item.docId}', true)" title="點擊切換確認狀態" class="bg-green-50 hover:bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-md font-medium border border-green-100 transition-colors cursor-pointer">已確認</button>`
-                : `<button type="button" onclick="window.toggleScheduleConfirmStatus('${item.docId}', false)" title="點擊切換確認狀態" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-md font-medium border border-red-100 transition-colors cursor-pointer">未確認</button>`;
+            const statusHtml = canEdit
+                ? (item.confirmed
+                    ? `<button type="button" onclick="window.toggleScheduleConfirmStatus('${item.docId}', true)" title="點擊切換確認狀態" class="bg-green-50 hover:bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-md font-medium border border-green-100 transition-colors cursor-pointer">已確認</button>`
+                    : `<button type="button" onclick="window.toggleScheduleConfirmStatus('${item.docId}', false)" title="點擊切換確認狀態" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-md font-medium border border-red-100 transition-colors cursor-pointer">未確認</button>`)
+                : (item.confirmed
+                    ? `<span class="bg-green-50 text-green-700 text-xs px-2 py-0.5 rounded-md font-medium border border-green-100">已確認</span>`
+                    : `<span class="bg-amber-50 text-amber-700 text-xs px-2 py-0.5 rounded-md font-medium border border-amber-100">安排中</span>`);
             return `
                 <div class="flex items-center justify-between ${borderCls}">
                     <span class="text-slate-400 text-sm w-20 shrink-0">${item.role}</span>
                     <span class="font-semibold text-slate-700 text-sm mr-auto ml-4">${item.displayName}</span>
-                    ${statusBtn}
+                    ${statusHtml}
                 </div>
             `;
         }).join('');
@@ -2857,13 +2897,12 @@ window.loadHomePrayerWall = async function() {
         if (syncEl) syncEl.textContent = `✨ 晨禱同工已同步`;
 
         if (!visibleItems.length) {
+            const canEdit = typeof window.canUseAdminUI === 'function' && window.canUseAdminUI();
             listEl.innerHTML = `
                 <div class="text-center py-8 bg-slate-50/70 rounded-2xl border border-dashed border-slate-200 px-4">
                     <p class="text-sm font-medium text-slate-600 mb-1">目前尚未發布代禱事項</p>
-                    <p class="text-xs text-slate-400 mb-3">可至「禱告會」後台填寫代禱事項，發布後會自動顯示於此</p>
-                    <button type="button" onclick="window.openPrayerAdminView()" class="bg-white hover:bg-pink-50 text-pink-600 border border-pink-200 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer">
-                        前往填寫代禱 ➔
-                    </button>
+                    <p class="text-xs text-slate-400 ${canEdit ? 'mb-3' : ''}">${canEdit ? '可至「禱告會」後台填寫代禱事項，發布後會自動顯示於此' : '教會同工發布今日守望代禱事項後將顯示於此'}</p>
+                    ${canEdit ? `<button type="button" onclick="window.openPrayerAdminView()" class="bg-white hover:bg-pink-50 text-pink-600 border border-pink-200 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer">前往填寫代禱 ➔</button>` : ''}
                 </div>
             `;
             return;
@@ -3103,6 +3142,176 @@ window.deletePrayerRequest = async function(docId) {
     }
 };
 
+// =================================================================
+// 🔐 Firebase Authentication：前後台權限分離與同工登入管理
+// =================================================================
+window.isAdminLoggedIn = false;
+window.isPreviewingFrontend = false;
+window.currentAdminUser = null;
+
+window.canUseAdminUI = function() {
+    return Boolean(window.isAdminLoggedIn && !window.isPreviewingFrontend);
+};
+
+window.applyAuthUIState = function() {
+    const showAdmin = window.canUseAdminUI();
+    document.body.classList.toggle('admin-mode', showAdmin);
+
+    const previewBanner = document.getElementById('preview-frontend-banner');
+    if (previewBanner) {
+        if (window.isAdminLoggedIn && window.isPreviewingFrontend) {
+            previewBanner.classList.remove('hidden');
+        } else {
+            previewBanner.classList.add('hidden');
+        }
+    }
+
+    const emailEl = document.getElementById('admin-user-email');
+    if (emailEl && window.currentAdminUser) {
+        emailEl.textContent = `已登入：${window.currentAdminUser.email || '教會同工'}`;
+    }
+
+    const authIcon = document.getElementById('header-auth-icon');
+    const authLabel = document.getElementById('header-auth-label');
+    if (authIcon && authLabel) {
+        if (window.isAdminLoggedIn && window.isPreviewingFrontend) {
+            authIcon.textContent = '🛠️';
+            authLabel.textContent = '返回後台';
+        } else if (window.isAdminLoggedIn) {
+            authIcon.textContent = '👤';
+            authLabel.textContent = '同工已登入';
+        } else {
+            authIcon.textContent = '🔒';
+            authLabel.textContent = '同工登入';
+        }
+    }
+
+    // 若未在後台模式且目前停留在後台頁面，自動安全導回首頁前台
+    if (!showAdmin) {
+        const adminViewIds = ['view-member-list', 'service-team-view', 'view-service-schedule', 'view-prayer-wall'];
+        const isOnAdminView = adminViewIds.some((id) => {
+            const el = document.getElementById(id);
+            return el && !el.classList.contains('hidden');
+        });
+        if (isOnAdminView) {
+            window.returnToHomeFromPrayer();
+        }
+    }
+
+    // 同步更新首頁卡片（依前後台模式切換可點擊狀態與按鈕顯示）
+    if (typeof window.loadHomeWeeklySchedule === 'function') window.loadHomeWeeklySchedule();
+    if (typeof window.loadHomePrayerWall === 'function') window.loadHomePrayerWall();
+};
+
+window.openAdminLoginModal = function() {
+    const modal = document.getElementById('modal-admin-login');
+    const errEl = document.getElementById('admin-login-error');
+    if (errEl) {
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+    }
+    if (modal) modal.classList.remove('hidden');
+    setTimeout(() => document.getElementById('admin-login-email')?.focus(), 50);
+};
+
+window.closeAdminLoginModal = function() {
+    document.getElementById('modal-admin-login')?.classList.add('hidden');
+};
+
+window.handleHeaderAuthClick = function() {
+    if (!window.isAdminLoggedIn) {
+        window.openAdminLoginModal();
+        return;
+    }
+    if (window.isPreviewingFrontend) {
+        window.toggleFrontendPreview(false);
+        return;
+    }
+    if (confirm(`目前登入帳號：${window.currentAdminUser?.email || '教會同工'}\n是否要登出同工後台？`)) {
+        window.logoutAdmin();
+    }
+};
+
+window.toggleFrontendPreview = function(enablePreview) {
+    if (!window.isAdminLoggedIn) return;
+    window.isPreviewingFrontend = Boolean(enablePreview);
+    if (window.isPreviewingFrontend) {
+        window.returnToHomeFromPrayer();
+    }
+    window.applyAuthUIState();
+};
+
+window.submitAdminLogin = async function(e) {
+    if (e) e.preventDefault();
+    const email = document.getElementById('admin-login-email')?.value?.trim() || '';
+    const password = document.getElementById('admin-login-password')?.value || '';
+    const errEl = document.getElementById('admin-login-error');
+    const submitBtn = document.getElementById('btn-submit-admin-login');
+
+    if (!email || !password) {
+        if (errEl) {
+            errEl.textContent = '請輸入同工 Email 帳號與密碼。';
+            errEl.classList.remove('hidden');
+        }
+        return;
+    }
+
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = '⏳ 驗證登入中...';
+    }
+    if (errEl) errEl.classList.add('hidden');
+
+    try {
+        await firebase.auth().signInWithEmailAndPassword(email, password);
+        window.isPreviewingFrontend = false;
+        document.getElementById('form-admin-login')?.reset();
+        window.closeAdminLoginModal();
+    } catch (err) {
+        console.error('同工登入失敗:', err);
+        let msg = '登入失敗，請檢查帳號與密碼是否正確。';
+        if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
+            msg = 'Email 帳號或密碼錯誤，請再確認一次。';
+        } else if (err.code === 'auth/operation-not-allowed') {
+            msg = '尚未在 Firebase 控制台啟用「電子郵件／密碼」登入方式，請先開啟後再試。';
+        } else if (err.code === 'auth/invalid-email') {
+            msg = 'Email 格式不正確，請重新輸入。';
+        } else if (err.code === 'auth/too-many-requests') {
+            msg = '嘗試次數過多，請稍候幾分鐘後再試。';
+        }
+        if (errEl) {
+            errEl.textContent = `❌ ${msg}`;
+            errEl.classList.remove('hidden');
+        }
+    } finally {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = '🔓 登入同工後台';
+        }
+    }
+};
+
+window.logoutAdmin = async function() {
+    try {
+        await firebase.auth().signOut();
+        window.isPreviewingFrontend = false;
+        window.returnToHomeFromPrayer();
+    } catch (err) {
+        console.error('登出失敗:', err);
+        alert('登出失敗，請重新整理頁面。');
+    }
+};
+
+// 監聽 Firebase 登入狀態（重整頁面會自動保留同工登入狀態）
+if (typeof firebase !== 'undefined' && typeof firebase.auth === 'function') {
+    firebase.auth().onAuthStateChanged((user) => {
+        window.currentAdminUser = user || null;
+        window.isAdminLoggedIn = Boolean(user);
+        if (!user) window.isPreviewingFrontend = false;
+        window.applyAuthUIState();
+    });
+}
+
 window.switchServiceTeamDistrict = function(districtName) {
     const tbody = document.getElementById('service-team-table-body');
     const badge = document.getElementById('st-count-badge');
@@ -3154,6 +3363,38 @@ window.switchServiceTeamDistrict = function(districtName) {
 };
 
 </script>
+
+<!-- 🔐 同工後台登入彈出視窗 -->
+<div id="modal-admin-login" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4" onclick="if(event.target === this) window.closeAdminLoginModal()">
+  <div class="bg-white rounded-3xl shadow-xl border border-slate-100 max-w-sm w-full overflow-hidden">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/70">
+      <div>
+        <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+          <span>🔒</span> 教會同工後台登入
+        </h3>
+        <p class="text-xs text-slate-400 mt-0.5">僅限同工登入編輯，一般會友無需登入即可瀏覽前台</p>
+      </div>
+      <button type="button" onclick="window.closeAdminLoginModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none px-2 py-1 cursor-pointer">&times;</button>
+    </div>
+
+    <form id="form-admin-login" onsubmit="window.submitAdminLogin(event)" class="p-6 space-y-4">
+      <div>
+        <label for="admin-login-email" class="block text-xs font-semibold text-slate-600 mb-1.5">同工 Email 帳號</label>
+        <input type="email" id="admin-login-email" required autocomplete="email" placeholder="example@church.org" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500">
+      </div>
+      <div>
+        <label for="admin-login-password" class="block text-xs font-semibold text-slate-600 mb-1.5">密碼</label>
+        <input type="password" id="admin-login-password" required autocomplete="current-password" placeholder="請輸入密碼" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500">
+      </div>
+
+      <div id="admin-login-error" class="hidden text-xs rounded-xl px-3 py-2 bg-red-50 text-red-600 border border-red-200"></div>
+
+      <button type="submit" id="btn-submit-admin-login" class="w-full bg-[#e62e8a] hover:bg-[#c92477] text-white py-2.5 px-4 rounded-xl text-sm font-semibold shadow-sm transition-colors cursor-pointer">
+        🔓 登入同工後台
+      </button>
+    </form>
+  </div>
+</div>
 
 <!-- 💬 LINE 提醒預覽與發送彈出視窗 -->
 <div id="modal-line-notify" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4" onclick="if(event.target === this) window.closeLineNotifyModal()">
