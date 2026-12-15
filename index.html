@@ -134,7 +134,6 @@
         </button>
         <div class="dropdown-menu absolute left-0 mt-1 w-36 bg-white border border-slate-200 rounded-md shadow-lg hidden z-50">
           <a href="#" class="sub-meeting-info block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-t-md" data-district="成人牧區">聚會資訊</a>
-<a href="#" class="admin-only sub-district-events block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100" data-district="成人牧區">活動資訊</a>
 <a href="#" class="admin-only sub-member-list block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100" data-district="成人牧區">會友名單</a>
 <a href="#" class="sub-service-team block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100" data-district="成人牧區">服事團隊</a>
 <button type="button" onclick="window.openDistrictScheduleView('成人牧區')" class="w-full text-left block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-b-md focus:outline-none">服事表</button>
@@ -147,7 +146,6 @@
         </button>
         <div class="dropdown-menu absolute left-0 mt-1 w-36 bg-white border border-slate-200 rounded-md shadow-lg hidden z-50">
           <a href="#" class="sub-meeting-info block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-t-md" data-district="青年牧區">聚會資訊</a>
-<a href="#" class="admin-only sub-district-events block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100" data-district="青年牧區">活動資訊</a>
 <a href="#" class="admin-only sub-member-list block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100" data-district="青年牧區">會友名單</a>
 <a href="#" class="sub-service-team block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100" data-district="青年牧區">服事團隊</a>
 <button type="button" onclick="window.openDistrictScheduleView('青年牧區')" class="w-full text-left block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-b-md focus:outline-none">服事表</button>
@@ -160,13 +158,13 @@
         </button>
         <div class="dropdown-menu absolute left-0 mt-1 w-36 bg-white border border-slate-200 rounded-md shadow-lg hidden z-50">
           <a href="#" class="sub-meeting-info block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-t-md" data-district="兒童牧區">聚會資訊</a>
-<a href="#" class="admin-only sub-district-events block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100" data-district="兒童牧區">活動資訊</a>
 <a href="#" class="admin-only sub-member-list block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100" data-district="兒童牧區">會友名單</a>
 <a href="#" class="sub-service-team block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100" data-district="兒童牧區">服事團隊</a>
 <button type="button" onclick="window.openDistrictScheduleView('兒童牧區')" class="w-full text-left block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-b-md focus:outline-none">服事表</button>
         </div>
       </div>
 <a href="#" id="btn-prayer" class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">禱告會</a>
+<a href="#" id="btn-events-admin" class="admin-only nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">活動資訊</a>
 <a href="#" id="btn-calendar" class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">📅 行事曆</a>
     </nav>
 
@@ -190,12 +188,12 @@
     <button type="button" data-mobile-tab="青年牧區" onclick="window.selectMobileMainTab('青年牧區')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">青年牧區</button>
     <button type="button" data-mobile-tab="兒童牧區" onclick="window.selectMobileMainTab('兒童牧區')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">兒童牧區</button>
     <button type="button" data-mobile-tab="prayer" onclick="window.selectMobileMainTab('prayer')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">禱告會</button>
+    <button type="button" data-mobile-tab="events" onclick="window.selectMobileMainTab('events')" class="admin-only mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">活動資訊</button>
     <button type="button" data-mobile-tab="calendar" onclick="window.selectMobileMainTab('calendar')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">📅 行事曆</button>
   </div>
   <div id="mobile-district-subtabs" class="hidden border-t border-slate-100 bg-slate-50/90 px-3 py-2">
     <div class="flex items-center gap-1.5 overflow-x-auto">
       <button type="button" data-mobile-subtab="info" onclick="window.selectMobileSubTab('info')" class="mobile-sub-tab flex-1 min-w-[78px] py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition-colors whitespace-nowrap">📍 聚會資訊</button>
-      <button type="button" data-mobile-subtab="events" onclick="window.selectMobileSubTab('events')" class="admin-only mobile-sub-tab flex-1 min-w-[78px] py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition-colors whitespace-nowrap">📣 活動資訊</button>
       <button type="button" data-mobile-subtab="members" onclick="window.selectMobileSubTab('members')" class="admin-only mobile-sub-tab flex-1 min-w-[78px] py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition-colors whitespace-nowrap">👥 會友名單</button>
       <button type="button" data-mobile-subtab="teams" onclick="window.selectMobileSubTab('teams')" class="mobile-sub-tab flex-1 min-w-[78px] py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition-colors whitespace-nowrap">🤝 服事團隊</button>
       <button type="button" data-mobile-subtab="schedule" onclick="window.selectMobileSubTab('schedule')" class="mobile-sub-tab flex-1 min-w-[78px] py-1.5 px-2 rounded-lg text-xs font-semibold text-pink-600 bg-pink-50 border border-pink-200 transition-colors whitespace-nowrap">📋 服事表</button>
@@ -520,17 +518,10 @@
 <main id="view-district-events" class="max-w-7xl mx-auto p-4 md:p-6 hidden">
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
     <div>
-      <div class="flex items-center gap-2 flex-wrap">
-        <h2 id="district-events-admin-title" class="text-xl font-bold text-slate-800 flex items-center gap-2">
-          <span>📣</span> 成人牧區・活動資訊管理後台
-        </h2>
-        <select id="district-events-switcher" onchange="window.openDistrictEventsAdmin(this.value)" class="bg-white border border-slate-200 rounded-xl px-3 py-1 text-xs font-semibold text-slate-700 focus:outline-none focus:border-pink-500 cursor-pointer">
-          <option value="成人牧區">成人牧區</option>
-          <option value="青年牧區">青年牧區</option>
-          <option value="兒童牧區">兒童牧區</option>
-        </select>
-      </div>
-      <p class="text-xs text-slate-400 mt-1">在此新增、編輯或上下架各牧區活動介紹，設定為「前台顯示」的活動會即時同步至首頁「牧區活動資訊專欄」。</p>
+      <h2 id="district-events-admin-title" class="text-xl font-bold text-slate-800 flex items-center gap-2">
+        <span>📣</span> 活動資訊管理後台
+      </h2>
+      <p class="text-xs text-slate-400 mt-1">在此統一新增、編輯或上下架三大牧區活動海報與介紹，設定為「前台顯示」的活動會即時同步至首頁「牧區活動資訊專欄」。</p>
     </div>
     <button type="button" onclick="window.returnToHomeFromPrayer()" class="self-start sm:self-auto bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition-colors cursor-pointer">
       👀 返回首頁看活動專欄
@@ -549,6 +540,15 @@
 
       <form id="form-district-event" onsubmit="window.submitDistrictEvent(event)" class="space-y-4">
         <input type="hidden" id="event-edit-id" value="">
+
+        <div>
+          <label for="event-district-select" class="block text-xs font-semibold text-slate-600 mb-1.5">所屬牧區 <span class="text-red-500">*</span></label>
+          <select id="event-district-select" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 bg-slate-50 focus:bg-white focus:outline-none focus:border-pink-500 cursor-pointer">
+            <option value="成人牧區">成人牧區</option>
+            <option value="青年牧區">青年牧區</option>
+            <option value="兒童牧區">兒童牧區</option>
+          </select>
+        </div>
 
         <div>
           <label for="event-title" class="block text-xs font-semibold text-slate-600 mb-1.5">活動名稱 <span class="text-red-500">*</span></label>
@@ -666,13 +666,19 @@
       </form>
     </div>
 
-    <!-- 右側：該牧區已建立的活動列表 -->
+    <!-- 右側：已建立的活動列表（支援全部牧區或單一牧區篩選） -->
     <div class="lg:col-span-7 bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
-      <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
         <div class="flex items-center gap-2">
           <h3 id="district-events-list-heading" class="font-bold text-base text-slate-800">📋 已建立活動列表</h3>
           <span id="district-events-summary" class="text-xs bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full font-medium">載入中...</span>
         </div>
+        <select id="district-events-filter" onchange="window.renderDistrictEventsAdminList()" class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:border-pink-500 cursor-pointer">
+          <option value="all">全部牧區</option>
+          <option value="成人牧區">僅看：成人牧區</option>
+          <option value="青年牧區">僅看：青年牧區</option>
+          <option value="兒童牧區">僅看：兒童牧區</option>
+        </select>
       </div>
       <div id="district-events-admin-list" class="space-y-3">
         <div class="text-center text-xs text-slate-400 py-12">正在從雲端讀取活動資料...</div>
@@ -1728,6 +1734,17 @@ document.querySelectorAll('.sub-service-team').forEach(link => {
         e.preventDefault();
         switchView('view-prayer-wall');
         if (typeof window.syncMobileNavUI === 'function') window.syncMobileNavUI('prayer');
+      });
+    }
+
+    // 點擊「活動資訊」頂部獨立後台分頁
+    const btnEventsAdmin = document.getElementById('btn-events-admin');
+    if (btnEventsAdmin) {
+      btnEventsAdmin.addEventListener('click', function(e) {
+        e.preventDefault();
+        if (typeof window.openDistrictEventsAdmin === 'function') {
+          window.openDistrictEventsAdmin();
+        }
       });
     }
 
@@ -2844,6 +2861,12 @@ window.selectMobileMainTab = function(tabKey) {
     if (tabKey === 'prayer') {
         window.syncMobileNavUI('prayer');
         switchView('view-prayer-wall');
+        return;
+    }
+    if (tabKey === 'events') {
+        if (typeof window.openDistrictEventsAdmin === 'function') {
+            window.openDistrictEventsAdmin();
+        }
         return;
     }
 
@@ -4242,65 +4265,77 @@ window.loadHomeDistrictEvents = async function() {
     }
 };
 
-window.openDistrictEventsAdmin = async function(districtName) {
+window.openDistrictEventsAdmin = async function(presetDistrict) {
     if (!window.isAdminLoggedIn) {
         if (typeof window.openAdminLoginModal === 'function') window.openAdminLoginModal();
         return;
     }
 
-    const district = districtName || window.currentDistrict || '成人牧區';
-    window.currentEditingEventDistrict = district;
-    currentDistrict = district;
-    window.currentDistrict = district;
-    if (typeof window.syncMobileNavUI === 'function') window.syncMobileNavUI(district, 'events');
+    // 高亮頂部「活動資訊」分頁與手機分頁
+    document.querySelectorAll('.nav-tab').forEach((t) => {
+        t.classList.remove('bg-[#e62e8a]', 'text-white');
+        t.classList.add('text-slate-700', 'hover:text-slate-900');
+    });
+    const btnEvents = document.getElementById('btn-events-admin');
+    if (btnEvents) {
+        btnEvents.classList.remove('text-slate-700', 'hover:text-slate-900');
+        btnEvents.classList.add('bg-[#e62e8a]', 'text-white');
+    }
+    if (typeof window.syncMobileNavUI === 'function') window.syncMobileNavUI('events');
     switchView('view-district-events');
 
-    const titleEl = document.getElementById('district-events-admin-title');
-    const switcherEl = document.getElementById('district-events-switcher');
-    const listHeadingEl = document.getElementById('district-events-list-heading');
-    if (titleEl) titleEl.innerHTML = `<span>📣</span> ${district}・活動資訊管理後台`;
-    if (switcherEl) switcherEl.value = district;
-    if (listHeadingEl) listHeadingEl.textContent = `📋 ${district} 已建立活動列表`;
+    const filterEl = document.getElementById('district-events-filter');
+    if (filterEl) {
+        filterEl.value = presetDistrict || 'all';
+    }
 
-    window.resetDistrictEventForm();
-    await window.loadDistrictEventsAdminList(district);
+    window.resetDistrictEventForm(presetDistrict);
+    await window.loadDistrictEventsAdminList();
 };
 
-window.loadDistrictEventsAdminList = async function(districtName) {
-    const district = districtName || window.currentEditingEventDistrict || '成人牧區';
+window.loadDistrictEventsAdminList = async function() {
     const listEl = document.getElementById('district-events-admin-list');
     if (!listEl) return;
     listEl.innerHTML = '<div class="text-center text-xs text-slate-400 py-10">正在同步雲端活動資料...</div>';
 
     try {
         await window.fetchAllDistrictEvents();
-        window.renderDistrictEventsAdminList(district);
+        window.renderDistrictEventsAdminList();
     } catch (err) {
         console.error('讀取後台活動清單失敗:', err);
         listEl.innerHTML = '<div class="text-center text-xs text-red-500 py-10">讀取失敗，請檢查網路或權限。</div>';
     }
 };
 
-window.renderDistrictEventsAdminList = function(districtName) {
-    const district = districtName || window.currentEditingEventDistrict || '成人牧區';
+window.renderDistrictEventsAdminList = function() {
     const listEl = document.getElementById('district-events-admin-list');
     const summaryEl = document.getElementById('district-events-summary');
+    const filterVal = document.getElementById('district-events-filter')?.value || 'all';
     if (!listEl) return;
 
-    const items = (window.districtEventsCache || []).filter((ev) => ev.district === district);
+    const allItems = window.districtEventsCache || [];
+    const items = filterVal === 'all' ? allItems : allItems.filter((ev) => ev.district === filterVal);
     const visibleCount = items.filter((ev) => ev.visible !== false).length;
     if (summaryEl) {
         summaryEl.textContent = `共 ${items.length} 筆（前台顯示 ${visibleCount} 筆）`;
     }
 
     if (!items.length) {
-        listEl.innerHTML = `<div class="text-center text-xs text-slate-400 py-12 bg-slate-50/60 rounded-2xl border border-dashed border-slate-200">${district} 目前尚未建立任何活動資訊，請由左側表單新增。</div>`;
+        const emptyLabel = filterVal === 'all' ? '目前尚未建立任何活動資訊' : `${filterVal} 目前尚未建立任何活動資訊`;
+        listEl.innerHTML = `<div class="text-center text-xs text-slate-400 py-12 bg-slate-50/60 rounded-2xl border border-dashed border-slate-200">${emptyLabel}，請由左側表單選擇牧區並新增。</div>`;
         return;
     }
+
+    const distTagStyle = {
+        '成人牧區': 'bg-amber-100 text-amber-800',
+        '青年牧區': 'bg-pink-100 text-pink-700',
+        '兒童牧區': 'bg-emerald-100 text-emerald-700'
+    };
 
     listEl.innerHTML = items.map((ev) => {
         const isVisible = ev.visible !== false;
         const safeDesc = window.escapeHtmlText(ev.description).replace(/\n/g, '<br>');
+        const distBadgeCls = distTagStyle[ev.district] || 'bg-slate-200 text-slate-700';
         const visibilityBtn = isVisible
             ? `<button type="button" onclick="window.toggleDistrictEventVisibility('${ev.id}', true)" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer">👁️ 前台顯示中</button>`
             : `<button type="button" onclick="window.toggleDistrictEventVisibility('${ev.id}', false)" class="bg-slate-100 hover:bg-slate-200 text-slate-500 border border-slate-200 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer">🙈 已隱藏</button>`;
@@ -4316,6 +4351,7 @@ window.renderDistrictEventsAdminList = function(districtName) {
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 ${ev.pinned ? '<span class="text-xs" title="置頂">📌</span>' : ''}
+                                <span class="text-[11px] ${distBadgeCls} px-2 py-0.5 rounded-md font-bold">${window.escapeHtmlText(ev.district || '成人牧區')}</span>
                                 <span class="font-bold text-sm text-slate-800">${window.escapeHtmlText(ev.title)}</span>
                                 ${ev.eventDate ? `<span class="text-[11px] bg-pink-50 text-pink-600 px-2 py-0.5 rounded font-semibold">📅 ${window.escapeHtmlText(ev.eventDate)}</span>` : ''}
                                 ${ev.location ? `<span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">📍 ${window.escapeHtmlText(ev.location)}</span>` : ''}
@@ -4335,8 +4371,11 @@ window.renderDistrictEventsAdminList = function(districtName) {
     }).join('');
 };
 
-window.resetDistrictEventForm = function() {
+window.resetDistrictEventForm = function(presetDistrict) {
+    const distSelect = document.getElementById('event-district-select');
+    const keepDist = presetDistrict || distSelect?.value || '成人牧區';
     document.getElementById('form-district-event')?.reset();
+    if (distSelect) distSelect.value = keepDist;
     window.clearEventPoster();
     const editIdEl = document.getElementById('event-edit-id');
     const headingEl = document.getElementById('event-form-heading');
@@ -4373,6 +4412,8 @@ window.editDistrictEvent = function(docId) {
     if (!ev) return;
 
     document.getElementById('event-edit-id').value = ev.id;
+    const distSelect = document.getElementById('event-district-select');
+    if (distSelect) distSelect.value = ev.district || '成人牧區';
     document.getElementById('event-title').value = ev.title || '';
 
     let rawDate = ev.rawDate || '';
@@ -4426,7 +4467,8 @@ window.editDistrictEvent = function(docId) {
 window.submitDistrictEvent = async function(e) {
     if (e) e.preventDefault();
 
-    const district = window.currentEditingEventDistrict || '成人牧區';
+    const district = document.getElementById('event-district-select')?.value || '成人牧區';
+    window.currentEditingEventDistrict = district;
     const editId = document.getElementById('event-edit-id')?.value?.trim() || '';
     const title = document.getElementById('event-title')?.value?.trim() || '';
     const rawDate = document.getElementById('event-date-picker')?.value?.trim() || '';
