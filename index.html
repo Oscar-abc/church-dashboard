@@ -150,38 +150,13 @@
       </div>
 
       <div class="relative">
-        <button class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">
-          成人牧區 <span class="text-xs ml-1">▼</span>
+        <button type="button" id="btn-districts-nav" class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">
+          牧區資訊 <span class="text-xs ml-1">▼</span>
         </button>
         <div class="dropdown-menu absolute left-0 mt-1 w-36 bg-white border border-slate-200 rounded-md shadow-lg hidden z-50">
-          <a href="#" class="sub-meeting-info block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-t-md" data-district="成人牧區">聚會資訊</a>
-<a href="#" class="admin-only sub-member-list block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100" data-district="成人牧區">會友名單</a>
-<a href="#" class="sub-service-team block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100" data-district="成人牧區">服事團隊</a>
-<button type="button" onclick="window.openDistrictScheduleView('成人牧區')" class="w-full text-left block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-b-md focus:outline-none">服事表</button>
-        </div>
-      </div>
-
-      <div class="relative">
-        <button class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">
-          青年牧區 <span class="text-xs ml-1">▼</span>
-        </button>
-        <div class="dropdown-menu absolute left-0 mt-1 w-36 bg-white border border-slate-200 rounded-md shadow-lg hidden z-50">
-          <a href="#" class="sub-meeting-info block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-t-md" data-district="青年牧區">聚會資訊</a>
-<a href="#" class="admin-only sub-member-list block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100" data-district="青年牧區">會友名單</a>
-<a href="#" class="sub-service-team block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100" data-district="青年牧區">服事團隊</a>
-<button type="button" onclick="window.openDistrictScheduleView('青年牧區')" class="w-full text-left block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-b-md focus:outline-none">服事表</button>
-        </div>
-      </div>
-
-      <div class="relative">
-        <button class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">
-          兒童牧區 <span class="text-xs ml-1">▼</span>
-        </button>
-        <div class="dropdown-menu absolute left-0 mt-1 w-36 bg-white border border-slate-200 rounded-md shadow-lg hidden z-50">
-          <a href="#" class="sub-meeting-info block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-t-md" data-district="兒童牧區">聚會資訊</a>
-<a href="#" class="admin-only sub-member-list block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100" data-district="兒童牧區">會友名單</a>
-<a href="#" class="sub-service-team block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100" data-district="兒童牧區">服事團隊</a>
-<button type="button" onclick="window.openDistrictScheduleView('兒童牧區')" class="w-full text-left block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-b-md focus:outline-none">服事表</button>
+          <button type="button" onclick="window.openDistrictWorkspace('成人牧區')" class="district-dropdown-item w-full text-left block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-t-md focus:outline-none" data-district="成人牧區">成人牧區</button>
+          <button type="button" onclick="window.openDistrictWorkspace('青年牧區')" class="district-dropdown-item w-full text-left block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 focus:outline-none" data-district="青年牧區">青年牧區</button>
+          <button type="button" onclick="window.openDistrictWorkspace('兒童牧區')" class="district-dropdown-item w-full text-left block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-b-md focus:outline-none" data-district="兒童牧區">兒童牧區</button>
         </div>
       </div>
 <a href="#" id="btn-prayer" class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">禱告會</a>
@@ -207,9 +182,7 @@
     <button type="button" data-mobile-tab="home" onclick="window.selectMobileMainTab('home')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#e62e8a] text-white transition-colors">首頁</button>
     <button type="button" data-mobile-tab="manage" onclick="window.selectMobileMainTab('manage')" class="admin-only mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">管理</button>
     <button type="button" data-mobile-tab="usher" onclick="window.selectMobileMainTab('usher')" class="admin-only mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">招待專區</button>
-    <button type="button" data-mobile-tab="成人牧區" onclick="window.selectMobileMainTab('成人牧區')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">成人牧區</button>
-    <button type="button" data-mobile-tab="青年牧區" onclick="window.selectMobileMainTab('青年牧區')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">青年牧區</button>
-    <button type="button" data-mobile-tab="兒童牧區" onclick="window.selectMobileMainTab('兒童牧區')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">兒童牧區</button>
+    <button type="button" data-mobile-tab="districts" onclick="window.selectMobileMainTab('districts')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">牧區資訊</button>
     <button type="button" data-mobile-tab="prayer" onclick="window.selectMobileMainTab('prayer')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">禱告會</button>
     <button type="button" data-mobile-tab="baptism" onclick="window.selectMobileMainTab('baptism')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">💧 受洗報名</button>
     <button type="button" data-mobile-tab="calendar" onclick="window.selectMobileMainTab('calendar')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">📅 行事曆</button>
@@ -227,11 +200,23 @@
     </div>
   </div>
   <div id="mobile-district-subtabs" class="hidden border-t border-slate-100 bg-slate-50/90 px-3 py-2">
-    <div class="flex items-center gap-1.5 overflow-x-auto">
-      <button type="button" data-mobile-subtab="info" onclick="window.selectMobileSubTab('info')" class="mobile-sub-tab flex-1 min-w-[78px] py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition-colors whitespace-nowrap">📍 聚會資訊</button>
-      <button type="button" data-mobile-subtab="members" onclick="window.selectMobileSubTab('members')" class="admin-only mobile-sub-tab flex-1 min-w-[78px] py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition-colors whitespace-nowrap">👥 會友名單</button>
-      <button type="button" data-mobile-subtab="teams" onclick="window.selectMobileSubTab('teams')" class="mobile-sub-tab flex-1 min-w-[78px] py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition-colors whitespace-nowrap">🤝 服事團隊</button>
-      <button type="button" data-mobile-subtab="schedule" onclick="window.selectMobileSubTab('schedule')" class="mobile-sub-tab flex-1 min-w-[78px] py-1.5 px-2 rounded-lg text-xs font-semibold text-pink-600 bg-pink-50 border border-pink-200 transition-colors whitespace-nowrap">📋 服事表</button>
+    <div class="grid grid-cols-3 gap-1.5">
+      <button type="button" data-mobile-district="成人牧區" onclick="window.openDistrictWorkspace('成人牧區')" class="mobile-district-tab py-1.5 px-2 rounded-lg text-xs font-semibold text-pink-600 bg-pink-50 border border-pink-200 transition-colors whitespace-nowrap">成人牧區</button>
+      <button type="button" data-mobile-district="青年牧區" onclick="window.openDistrictWorkspace('青年牧區')" class="mobile-district-tab py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition-colors whitespace-nowrap">青年牧區</button>
+      <button type="button" data-mobile-district="兒童牧區" onclick="window.openDistrictWorkspace('兒童牧區')" class="mobile-district-tab py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition-colors whitespace-nowrap">兒童牧區</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🏛️ 牧區共用頂部標題與子分頁列（進入任一牧區頁面時自動顯示） -->
+<div id="district-workspace-header" class="no-print hidden max-w-7xl mx-auto px-4 md:px-6 pt-5 pb-1">
+  <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+    <h2 id="district-workspace-name" class="text-xl md:text-2xl font-extrabold text-slate-800 tracking-tight mr-1">成人牧區</h2>
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" data-district-tab="info" onclick="window.switchDistrictSubTab('info')" class="district-subtab-btn px-4 py-2 rounded-lg text-sm font-semibold border transition-colors cursor-pointer bg-[#0f172a] text-white border-[#0f172a] shadow-sm">聚會資訊</button>
+      <button type="button" data-district-tab="members" onclick="window.switchDistrictSubTab('members')" class="admin-only district-subtab-btn px-4 py-2 rounded-lg text-sm font-semibold border transition-colors cursor-pointer bg-white text-slate-600 border-slate-200 hover:bg-slate-50">會友名單</button>
+      <button type="button" data-district-tab="teams" onclick="window.switchDistrictSubTab('teams')" class="district-subtab-btn px-4 py-2 rounded-lg text-sm font-semibold border transition-colors cursor-pointer bg-white text-slate-600 border-slate-200 hover:bg-slate-50">服事團隊</button>
+      <button type="button" data-district-tab="schedule" onclick="window.switchDistrictSubTab('schedule')" class="district-subtab-btn px-4 py-2 rounded-lg text-sm font-semibold border transition-colors cursor-pointer bg-white text-slate-600 border-slate-200 hover:bg-slate-50">服事表</button>
     </div>
   </div>
 </div>
@@ -1140,7 +1125,7 @@
   </div>
 </main>
 
-<main id="view-meeting-info" class="max-w-4xl mx-auto p-4 md:p-6 hidden">
+<main id="view-meeting-info" class="max-w-7xl mx-auto px-4 md:px-6 pb-6 pt-3 hidden">
   <div class="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-slate-100">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-6 border-b border-slate-100">
       <div>
@@ -1289,7 +1274,7 @@
   </div>
 </main>
 
-<main id="view-service-schedule" class="max-w-7xl mx-auto p-6 hidden">
+<main id="view-service-schedule" class="max-w-7xl mx-auto px-4 md:px-6 pb-6 pt-3 hidden">
   
   <div class="flex justify-center mb-6">
     <div class="bg-slate-100 p-1 rounded-xl flex space-x-1 shadow-inner">
@@ -1571,7 +1556,7 @@
   </div>
 </main>
 
-<main id="view-member-list" class="max-w-7xl mx-auto p-6 hidden">
+<main id="view-member-list" class="max-w-7xl mx-auto px-4 md:px-6 pb-6 pt-3 hidden">
   <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
     
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
@@ -1619,7 +1604,7 @@
   </div>
 </main>
 
-<main id="service-team-view" class="max-w-7xl mx-auto p-6 hidden">
+<main id="service-team-view" class="max-w-7xl mx-auto px-4 md:px-6 pb-6 pt-3 hidden">
   <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
     
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
@@ -2042,6 +2027,26 @@ function switchView(viewId) {
   const target = document.getElementById(viewId);
   if (target) target.classList.remove('hidden');
 
+  // 🏛️ 進入任一牧區分頁時自動顯示共用標題與子分頁列，離開時隱藏
+  const districtViewToTab = {
+    'view-meeting-info': 'info',
+    'view-member-list': 'members',
+    'service-team-view': 'teams',
+    'view-service-schedule': 'schedule'
+  };
+  const workspaceHeader = document.getElementById('district-workspace-header');
+  if (districtViewToTab[viewId]) {
+    if (workspaceHeader) workspaceHeader.classList.remove('hidden');
+    if (typeof window.syncDistrictWorkspaceHeader === 'function') {
+      window.syncDistrictWorkspaceHeader(window.currentDistrict || '成人牧區', districtViewToTab[viewId]);
+    }
+    if (typeof window.highlightDesktopNavTab === 'function') {
+      window.highlightDesktopNavTab('btn-districts-nav');
+    }
+  } else {
+    if (workspaceHeader) workspaceHeader.classList.add('hidden');
+  }
+
   if (viewId === 'view-home') {
     if (typeof window.loadHomeWeeklySchedule === 'function') window.loadHomeWeeklySchedule();
     if (typeof window.loadHomePrayerWall === 'function') window.loadHomePrayerWall();
@@ -2107,95 +2112,9 @@ window.toggleScheduleView = function(viewType) {
       btnHome.addEventListener('click', function(e) {
         e.preventDefault();
         switchView('view-home');
+        if (typeof window.syncMobileNavUI === 'function') window.syncMobileNavUI('home');
       });
     }
-
-    // 點擊各牧區下的「聚會資訊」
-    document.querySelectorAll('.sub-meeting-info').forEach(link => {
-      link.addEventListener('click', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-
-        const district = this.getAttribute('data-district') || '成人牧區';
-        currentDistrict = district;
-        window.currentDistrict = district;
-        if (typeof window.openDistrictMeetingInfo === 'function') {
-          window.openDistrictMeetingInfo(district);
-        }
-        const menu = this.closest('.dropdown-menu');
-        if (menu) menu.classList.add('hidden');
-      });
-    });
-
-    // 點擊各牧區下的「活動資訊」（僅後台）
-    document.querySelectorAll('.sub-district-events').forEach(link => {
-      link.addEventListener('click', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-
-        const district = this.getAttribute('data-district') || '成人牧區';
-        currentDistrict = district;
-        window.currentDistrict = district;
-        if (typeof window.openDistrictEventsAdmin === 'function') {
-          window.openDistrictEventsAdmin(district);
-        }
-        const menu = this.closest('.dropdown-menu');
-        if (menu) menu.classList.add('hidden');
-      });
-    });
-
-    // 點擊各牧區下的「會友名單」 ➔ 記憶牧區並從雲端抓取資料
-    document.querySelectorAll('.sub-member-list').forEach(link => {
-      link.addEventListener('click', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-
-        switchView('view-member-list');
-
-// 🔒 手動強力隱藏服事團隊管理，防止畫面疊加短路
-        document.getElementById('service-team-view')?.classList.add('hidden');
-
-        currentDistrict = this.getAttribute('data-district') || '成人牧區';
-        window.currentDistrict = currentDistrict;
-        const titleEl = document.getElementById('member-list-title');
-        if (titleEl) titleEl.innerText = `${currentDistrict} 會友名單管理`;
-
-        // 核心：從資料庫撈出該牧區的專屬名單！
-        loadMembersFromFirebase(currentDistrict);
-        if (typeof window.syncMobileNavUI === 'function') window.syncMobileNavUI(currentDistrict, 'members');
-
-        const menu = this.closest('.dropdown-menu');
-        if (menu) menu.classList.add('hidden');
-      });
-    });
-// 控制服事團隊選單點擊切換
-document.querySelectorAll('.sub-service-team').forEach(link => {
-    link.addEventListener('click', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-
-        // 切換到我們剛剛做好的服事團隊 HTML 區塊
-        switchView('service-team-view');
-
-// 🔒 手動強力隱藏常規會友名單，防止畫面疊加短路
-        document.getElementById('view-member-list')?.classList.add('hidden');
-
-        // 設定目前牧區，並更新服事團隊的標題文字
-        currentDistrict = this.getAttribute('data-district') || '成人牧區';
-        window.currentDistrict = currentDistrict;
-        const canEdit = typeof window.canUseAdminUI === 'function' && window.canUseAdminUI();
-        const titleEl = document.getElementById('service-team-district-title');
-        if (titleEl) titleEl.innerText = canEdit ? `${currentDistrict} 服事團隊管理` : `${currentDistrict} 服事團隊`;
-
-        // 🎯 呼叫等等步驟 2 要寫的，專屬抓取服事團隊 Firebase 資料的函式
-        loadServiceTeamMembers(currentDistrict);
-        if (typeof window.syncMobileNavUI === 'function') window.syncMobileNavUI(currentDistrict, 'teams');
-
-        // 點擊後自動把下拉選單藏起來
-        const menu = this.closest('.dropdown-menu');
-        if (menu) menu.classList.add('hidden');
-    });
-});
 
     // 點擊「禱告會」➔ 進入代禱事項管理後台
     const btnPrayer = document.getElementById('btn-prayer');
@@ -2213,6 +2132,7 @@ document.querySelectorAll('.sub-service-team').forEach(link => {
       btnCalendar.addEventListener('click', function(e) {
         e.preventDefault();
         switchView('view-calendar');
+        if (typeof window.syncMobileNavUI === 'function') window.syncMobileNavUI('calendar');
       });
     }
 
@@ -2352,16 +2272,12 @@ alert('✨ 成功！新會友已安全加入雲端資料庫！');
           fetchMembers();
         }
         
-        // 2. ⚡ 終極保險線路：自動去抓選單並模擬點擊！
+        // 2. 重新載入目前牧區會友名單
         setTimeout(() => {
-const targetButton = document.querySelector(`.sub-member-list[data-district="${currentDistrict}"]`)
-                               document.querySelector('.sub-member-list') || 
-                               document.getElementById('btn-member-list');
-          if (targetButton) {
-            console.log("🚀 偵測到新增成功，大腦全自動模擬點擊選單更新畫面！");
-            targetButton.click();
-          } else {
-            window.location.reload();
+          if (typeof loadMembersFromFirebase === 'function') {
+            loadMembersFromFirebase(currentDistrict);
+          } else if (typeof window.switchDistrictSubTab === 'function') {
+            window.switchDistrictSubTab('members', currentDistrict);
           }
         }, 100);
       }
@@ -3278,26 +3194,121 @@ window.toggleScheduleConfirmStatus = async function(docId, currentConfirmed) {
 };
 
 window.mobileCurrentMainTab = 'home';
-window.mobileCurrentSubTab = 'schedule';
+window.mobileCurrentSubTab = 'info';
+window.mobileCurrentDistrict = '成人牧區';
+window.currentDistrictTab = 'info';
 
 window.mobileCurrentAdminSubTab = 'events';
 
+window.highlightDesktopNavTab = function(activeBtnId) {
+    document.querySelectorAll('.nav-tab').forEach((t) => {
+        t.classList.remove('bg-[#e62e8a]', 'text-white');
+        t.classList.add('text-slate-700', 'hover:text-slate-900');
+    });
+    const activeBtn = document.getElementById(activeBtnId);
+    if (activeBtn) {
+        activeBtn.classList.remove('text-slate-700', 'hover:text-slate-900');
+        activeBtn.classList.add('bg-[#e62e8a]', 'text-white');
+    }
+};
+
+window.syncDistrictWorkspaceHeader = function(districtName, tabKey) {
+    const district = districtName || window.currentDistrict || '成人牧區';
+    const tab = tabKey || window.currentDistrictTab || 'info';
+    window.currentDistrictTab = tab;
+    window.mobileCurrentDistrict = district;
+
+    const nameEl = document.getElementById('district-workspace-name');
+    if (nameEl) nameEl.textContent = district;
+
+    document.querySelectorAll('.district-subtab-btn').forEach((btn) => {
+        const isActive = btn.getAttribute('data-district-tab') === tab;
+        const isAdminOnly = btn.classList.contains('admin-only');
+        btn.className = (isAdminOnly ? 'admin-only ' : '') + (isActive
+            ? 'district-subtab-btn px-4 py-2 rounded-lg text-sm font-semibold border transition-colors cursor-pointer bg-[#0f172a] text-white border-[#0f172a] shadow-sm'
+            : 'district-subtab-btn px-4 py-2 rounded-lg text-sm font-semibold border transition-colors cursor-pointer bg-white text-slate-600 border-slate-200 hover:bg-slate-50');
+    });
+
+    document.querySelectorAll('.district-dropdown-item').forEach((item) => {
+        const isActive = item.getAttribute('data-district') === district;
+        item.classList.toggle('bg-amber-50', isActive);
+        item.classList.toggle('font-semibold', isActive);
+        item.classList.toggle('text-slate-900', isActive);
+    });
+};
+
+window.switchDistrictSubTab = function(tabKey, districtName) {
+    const district = districtName || window.currentDistrict || '成人牧區';
+    const canEdit = typeof window.canUseAdminUI === 'function' && window.canUseAdminUI();
+    const resolvedTab = (!canEdit && tabKey === 'members') ? 'info' : (tabKey || 'info');
+
+    currentDistrict = district;
+    window.currentDistrict = district;
+    window.currentDistrictTab = resolvedTab;
+    window.mobileCurrentDistrict = district;
+
+    document.querySelectorAll('.dropdown-menu').forEach((m) => m.classList.add('hidden'));
+    window.syncMobileNavUI('districts', district);
+    window.syncDistrictWorkspaceHeader(district, resolvedTab);
+
+    if (resolvedTab === 'info') {
+        window.openDistrictMeetingInfo(district);
+    } else if (resolvedTab === 'members') {
+        switchView('view-member-list');
+        const titleEl = document.getElementById('member-list-title');
+        if (titleEl) titleEl.innerText = `${district} 會友名單管理`;
+        if (typeof loadMembersFromFirebase === 'function') loadMembersFromFirebase(district);
+    } else if (resolvedTab === 'teams') {
+        switchView('service-team-view');
+        const titleEl = document.getElementById('service-team-district-title');
+        if (titleEl) titleEl.innerText = canEdit ? `${district} 服事團隊管理` : `${district} 服事團隊`;
+        if (typeof loadServiceTeamMembers === 'function') loadServiceTeamMembers(district);
+    } else {
+        window.openDistrictScheduleView(district);
+    }
+};
+
+window.openDistrictWorkspace = function(districtName, tabKey) {
+    const district = districtName || window.currentDistrict || '成人牧區';
+    const districtViewIds = ['view-meeting-info', 'view-member-list', 'service-team-view', 'view-service-schedule'];
+    const isAlreadyInDistrict = districtViewIds.some((id) => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+    });
+    const targetTab = tabKey || (isAlreadyInDistrict ? (window.currentDistrictTab || 'info') : 'info');
+    window.switchDistrictSubTab(targetTab, district);
+};
+
 window.syncMobileNavUI = function(mainTab, subTab) {
-    if (mainTab) window.mobileCurrentMainTab = mainTab;
+    const districtNames = ['成人牧區', '青年牧區', '兒童牧區'];
+    if (mainTab) {
+        if (districtNames.includes(mainTab)) {
+            window.mobileCurrentMainTab = 'districts';
+            window.mobileCurrentDistrict = mainTab;
+        } else {
+            window.mobileCurrentMainTab = mainTab;
+        }
+    }
     if (subTab) {
-        if (window.mobileCurrentMainTab === 'manage') window.mobileCurrentAdminSubTab = subTab;
-        else window.mobileCurrentSubTab = subTab;
+        if (window.mobileCurrentMainTab === 'manage') {
+            window.mobileCurrentAdminSubTab = subTab;
+        } else if (districtNames.includes(subTab)) {
+            window.mobileCurrentDistrict = subTab;
+        } else {
+            window.mobileCurrentSubTab = subTab;
+        }
     }
 
-    const isDistrict = ['成人牧區', '青年牧區', '兒童牧區'].includes(window.mobileCurrentMainTab);
+    const isDistrict = window.mobileCurrentMainTab === 'districts';
     const isManage = window.mobileCurrentMainTab === 'manage';
     const isUsher = window.mobileCurrentMainTab === 'usher';
 
     document.querySelectorAll('.mobile-main-tab').forEach((btn) => {
         const active = btn.getAttribute('data-mobile-tab') === window.mobileCurrentMainTab;
-        btn.className = active
+        const isAdminOnly = btn.classList.contains('admin-only');
+        btn.className = (isAdminOnly ? 'admin-only ' : '') + (active
             ? 'mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#e62e8a] text-white shadow-sm transition-colors'
-            : 'mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors';
+            : 'mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors');
     });
 
     const subBar = document.getElementById('mobile-district-subtabs');
@@ -3318,11 +3329,11 @@ window.syncMobileNavUI = function(mainTab, subTab) {
         else usherSubBar.classList.add('hidden');
     }
 
-    document.querySelectorAll('.mobile-sub-tab').forEach((btn) => {
-        const active = btn.getAttribute('data-mobile-subtab') === window.mobileCurrentSubTab;
+    document.querySelectorAll('.mobile-district-tab').forEach((btn) => {
+        const active = btn.getAttribute('data-mobile-district') === (window.mobileCurrentDistrict || window.currentDistrict || '成人牧區');
         btn.className = active
-            ? 'mobile-sub-tab flex-1 min-w-[78px] py-1.5 px-2 rounded-lg text-xs font-semibold text-pink-600 bg-pink-50 border border-pink-200 transition-colors whitespace-nowrap'
-            : 'mobile-sub-tab flex-1 min-w-[78px] py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition-colors whitespace-nowrap';
+            ? 'mobile-district-tab py-1.5 px-2 rounded-lg text-xs font-semibold text-pink-600 bg-pink-50 border border-pink-200 transition-colors whitespace-nowrap'
+            : 'mobile-district-tab py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition-colors whitespace-nowrap';
     });
 
     document.querySelectorAll('.mobile-admin-sub-tab').forEach((btn) => {
@@ -3365,13 +3376,11 @@ window.selectMobileMainTab = function(tabKey) {
         return;
     }
 
-    // 選擇三大牧區之一
-    const district = tabKey;
-    currentDistrict = district;
-    window.currentDistrict = district;
-    const targetSub = window.mobileCurrentSubTab || 'schedule';
-    window.syncMobileNavUI(district, targetSub);
-    window.selectMobileSubTab(targetSub);
+    // 選擇「牧區資訊」或指定牧區
+    const district = ['成人牧區', '青年牧區', '兒童牧區'].includes(tabKey)
+        ? tabKey
+        : (window.mobileCurrentDistrict || window.currentDistrict || '成人牧區');
+    window.openDistrictWorkspace(district);
 };
 
 window.DEFAULT_MEETING_INFO = {
@@ -3498,38 +3507,12 @@ window.openDistrictScheduleView = function(districtName) {
 };
 
 window.selectMobileSubTab = function(subKey) {
-    const district = ['成人牧區', '青年牧區', '兒童牧區'].includes(window.mobileCurrentMainTab)
-        ? window.mobileCurrentMainTab
-        : (window.currentDistrict || '成人牧區');
-
-    // 前台未登入時若子分頁停留在純後台項目（「會友名單」或「活動資訊」），自動導向「服事表」
-    const canEdit = typeof window.canUseAdminUI === 'function' && window.canUseAdminUI();
-    const resolvedSub = (!canEdit && (subKey === 'members' || subKey === 'events')) ? 'schedule' : subKey;
-
-    currentDistrict = district;
-    window.currentDistrict = district;
-    window.syncMobileNavUI(district, resolvedSub);
-
-    if (resolvedSub === 'info') {
-        window.openDistrictMeetingInfo(district);
-    } else if (resolvedSub === 'events') {
+    const district = window.mobileCurrentDistrict || window.currentDistrict || '成人牧區';
+    if (subKey === 'events') {
         window.openDistrictEventsAdmin(district);
-    } else if (resolvedSub === 'members') {
-        switchView('view-member-list');
-        const titleEl = document.getElementById('member-list-title');
-        if (titleEl) titleEl.innerText = `${district} 會友名單管理`;
-        if (typeof loadMembersFromFirebase === 'function') loadMembersFromFirebase(district);
-    } else if (resolvedSub === 'teams') {
-        switchView('service-team-view');
-        const titleEl = document.getElementById('service-team-district-title');
-        if (titleEl) titleEl.innerText = canEdit ? `${district} 服事團隊管理` : `${district} 服事團隊`;
-        if (typeof loadServiceTeamMembers === 'function') loadServiceTeamMembers(district);
-    } else {
-        if (typeof window.refreshServiceScheduleHeader === 'function') {
-            window.refreshServiceScheduleHeader(district);
-        }
-        switchView('view-service-schedule');
+        return;
     }
+    window.switchDistrictSubTab(subKey, district);
 };
 
 window.goToDistrictQuarterlySchedule = function(district) {
@@ -4265,6 +4248,10 @@ window.applyAuthUIState = function() {
     }
 
     // 同步更新各頁面的前後台唯讀／可編輯狀態
+    const stTitleEl = document.getElementById('service-team-district-title');
+    if (stTitleEl && window.currentDistrict) {
+        stTitleEl.innerText = showAdmin ? `${window.currentDistrict} 服事團隊管理` : `${window.currentDistrict} 服事團隊`;
+    }
     if (typeof window.applyScheduleReadOnlyState === 'function') window.applyScheduleReadOnlyState();
     if (typeof window.renderPrayerAdminList === 'function') window.renderPrayerAdminList();
     if (typeof window.loadHomeWeeklySchedule === 'function') window.loadHomeWeeklySchedule();
