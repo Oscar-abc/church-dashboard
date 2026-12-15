@@ -31,9 +31,14 @@
       font-size: 14px;
       white-space: nowrap;
     }
-    #font-size-switcher .font-size-btn {
-      font-size: 12px;
-      line-height: 1.1;
+    #btn-font-size-cycle {
+      width: 34px;
+      height: 34px;
+      line-height: 1;
+    }
+    #font-size-toast {
+      font-size: 11px;
+      line-height: 1.2;
     }
 
     /* 🔐 前後台分離控制：未登入同工後台（或預覽前台時），所有 .admin-only 元件預設完全隱藏 */
@@ -187,11 +192,12 @@
     </nav>
 
 <div class="flex items-center space-x-2 shrink-0">
-<!-- 🔠 字體大小切換按鈕（標準 / 大 / 特大） -->
-<div id="font-size-switcher" class="inline-flex items-center bg-white/85 border border-amber-300/80 rounded-full p-0.5 shadow-sm shrink-0" title="調整系統字體大小">
-  <button type="button" data-font-size="md" onclick="window.setAppFontSize('md')" class="font-size-btn px-2 py-1 rounded-full font-bold transition-colors cursor-pointer bg-[#1e293b] text-white whitespace-nowrap" title="標準字體 (100%)">標準</button>
-  <button type="button" data-font-size="lg" onclick="window.setAppFontSize('lg')" class="font-size-btn px-2 py-1 rounded-full font-bold transition-colors cursor-pointer text-slate-700 hover:bg-amber-100/80 whitespace-nowrap" title="大字體 (112.5%)">大</button>
-  <button type="button" data-font-size="xl" onclick="window.setAppFontSize('xl')" class="font-size-btn px-2 py-1 rounded-full font-bold transition-colors cursor-pointer text-slate-700 hover:bg-amber-100/80 whitespace-nowrap" title="特大字體 (125%)">特大</button>
+<!-- 🔠 單一循環字體大小按鈕（100% → 112.5% → 125% → 100%） -->
+<div class="relative shrink-0">
+  <button type="button" id="btn-font-size-cycle" onclick="window.cycleAppFontSize()" class="flex items-center justify-center rounded-full bg-white/90 hover:bg-white text-slate-800 border border-amber-300/90 shadow-sm font-extrabold transition-all cursor-pointer select-none" style="font-size: 14px;" title="字體大小：100%（標準）｜點擊放大" aria-label="切換字體大小">
+    A
+  </button>
+  <span id="font-size-toast" class="pointer-events-none opacity-0 transition-opacity duration-200 absolute left-1/2 -translate-x-1/2 top-full mt-1.5 px-2.5 py-1 rounded-full bg-[#1e293b] text-white font-semibold whitespace-nowrap shadow-md z-50">字體 100%</span>
 </div>
 <button class="admin-only text-slate-700 hover:text-slate-900 relative p-1 shrink-0">
     <span class="text-xl">🔔</span>
@@ -1947,25 +1953,72 @@
 </div>
 
 <script>
-// 🔠 全站字體大小切換控制（自動記憶於 localStorage）
-window.setAppFontSize = function(sizeKey) {
+// 🔠 全站字體大小循環切換控制（100% → 112.5% → 125% → 100%，自動記憶於 localStorage）
+window.currentAppFontSize = 'md';
+window._fontSizeToastTimer = null;
+
+window.setAppFontSize = function(sizeKey, showToast) {
   const allowed = ['md', 'lg', 'xl'];
   const resolved = allowed.includes(sizeKey) ? sizeKey : 'md';
+  window.currentAppFontSize = resolved;
+
   const root = document.documentElement;
   root.classList.remove('font-size-lg', 'font-size-xl');
   if (resolved === 'lg') root.classList.add('font-size-lg');
   if (resolved === 'xl') root.classList.add('font-size-xl');
 
-  document.querySelectorAll('#font-size-switcher .font-size-btn').forEach((btn) => {
-    const isActive = btn.getAttribute('data-font-size') === resolved;
-    btn.className = isActive
-      ? 'font-size-btn px-2 py-1 rounded-full font-bold transition-colors cursor-pointer bg-[#1e293b] text-white whitespace-nowrap'
-      : 'font-size-btn px-2 py-1 rounded-full font-bold transition-colors cursor-pointer text-slate-700 hover:bg-amber-100/80 whitespace-nowrap';
-  });
+  const btn = document.getElementById('btn-font-size-cycle');
+  const meta = {
+    md: {
+      btnFontSize: '14px',
+      btnClass: 'flex items-center justify-center rounded-full bg-white/90 hover:bg-white text-slate-800 border border-amber-300/90 shadow-sm font-extrabold transition-all cursor-pointer select-none',
+      title: '字體大小：100%（標準）｜點擊放大至 112.5%',
+      toast: '字體 100%（標準）'
+    },
+    lg: {
+      btnFontSize: '16px',
+      btnClass: 'flex items-center justify-center rounded-full bg-pink-50 hover:bg-white text-[#e62e8a] border border-pink-300 shadow-sm font-extrabold transition-all cursor-pointer select-none',
+      title: '字體大小：112.5%（大）｜點擊放大至 125%',
+      toast: '字體 112.5%（大）'
+    },
+    xl: {
+      btnFontSize: '18px',
+      btnClass: 'flex items-center justify-center rounded-full bg-[#1e293b] hover:bg-slate-800 text-white border border-slate-700 shadow-sm font-extrabold transition-all cursor-pointer select-none',
+      title: '字體大小：125%（特大）｜再點一次恢復 100%',
+      toast: '字體 125%（特大）'
+    }
+  }[resolved];
+
+  if (btn && meta) {
+    btn.className = meta.btnClass;
+    btn.style.fontSize = meta.btnFontSize;
+    btn.title = meta.title;
+  }
+
+  if (showToast) {
+    const toast = document.getElementById('font-size-toast');
+    if (toast && meta) {
+      toast.textContent = meta.toast;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      if (window._fontSizeToastTimer) clearTimeout(window._fontSizeToastTimer);
+      window._fontSizeToastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 1300);
+    }
+  }
 
   try {
     localStorage.setItem('tccic_font_size', resolved);
   } catch (e) {}
+};
+
+window.cycleAppFontSize = function() {
+  const order = ['md', 'lg', 'xl'];
+  const idx = order.indexOf(window.currentAppFontSize || 'md');
+  const next = order[(idx + 1) % order.length];
+  window.setAppFontSize(next, true);
 };
 
 // ⚡️ 終極防禦：確保網頁所有 HTML 元件全部載入完畢後，才啟動按鈕監聽，徹底防止點擊失效！
