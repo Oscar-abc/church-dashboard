@@ -149,6 +149,15 @@
         </div>
       </div>
 
+      <div class="relative admin-only">
+        <button type="button" id="btn-members-nav" class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">
+          會友專區 <span class="text-xs ml-1">▼</span>
+        </button>
+        <div class="dropdown-menu absolute left-0 mt-1 w-36 bg-white border border-slate-200 rounded-md shadow-lg hidden z-50">
+          <button type="button" id="btn-members-directory" onclick="window.openMembersDirectory('全部')" class="w-full text-left block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-md focus:outline-none">👥 會友名單</button>
+        </div>
+      </div>
+
       <div class="relative">
         <button type="button" id="btn-districts-nav" class="nav-tab px-4 py-2 text-slate-700 hover:text-slate-900 text-sm flex items-center rounded-full transition-colors">
           牧區資訊 <span class="text-xs ml-1">▼</span>
@@ -182,6 +191,7 @@
     <button type="button" data-mobile-tab="home" onclick="window.selectMobileMainTab('home')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#e62e8a] text-white transition-colors">首頁</button>
     <button type="button" data-mobile-tab="manage" onclick="window.selectMobileMainTab('manage')" class="admin-only mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">管理</button>
     <button type="button" data-mobile-tab="usher" onclick="window.selectMobileMainTab('usher')" class="admin-only mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">招待專區</button>
+    <button type="button" data-mobile-tab="members" onclick="window.selectMobileMainTab('members')" class="admin-only mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">會友專區</button>
     <button type="button" data-mobile-tab="districts" onclick="window.selectMobileMainTab('districts')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">牧區資訊</button>
     <button type="button" data-mobile-tab="prayer" onclick="window.selectMobileMainTab('prayer')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">禱告會</button>
     <button type="button" data-mobile-tab="baptism" onclick="window.selectMobileMainTab('baptism')" class="mobile-main-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 transition-colors">💧 受洗報名</button>
@@ -199,6 +209,11 @@
       <button type="button" onclick="window.openUsherAttendanceView()" class="py-1.5 px-3 rounded-lg text-xs font-semibold text-pink-600 bg-pink-50 border border-pink-200 transition-colors whitespace-nowrap">📋 聚會點名</button>
     </div>
   </div>
+  <div id="mobile-members-subtabs" class="admin-only hidden border-t border-slate-100 bg-slate-50/90 px-3 py-2">
+    <div class="flex items-center gap-1.5">
+      <button type="button" onclick="window.openMembersDirectory('全部')" class="py-1.5 px-3 rounded-lg text-xs font-semibold text-pink-600 bg-pink-50 border border-pink-200 transition-colors whitespace-nowrap">👥 會友名單</button>
+    </div>
+  </div>
   <div id="mobile-district-subtabs" class="hidden border-t border-slate-100 bg-slate-50/90 px-3 py-2">
     <div class="grid grid-cols-3 gap-1.5">
       <button type="button" data-mobile-district="成人牧區" onclick="window.openDistrictWorkspace('成人牧區')" class="mobile-district-tab py-1.5 px-2 rounded-lg text-xs font-semibold text-pink-600 bg-pink-50 border border-pink-200 transition-colors whitespace-nowrap">成人牧區</button>
@@ -214,7 +229,6 @@
     <h2 id="district-workspace-name" class="text-xl md:text-2xl font-extrabold text-slate-800 tracking-tight mr-1">成人牧區</h2>
     <div class="flex flex-wrap items-center gap-2">
       <button type="button" data-district-tab="info" onclick="window.switchDistrictSubTab('info')" class="district-subtab-btn px-4 py-2 rounded-lg text-sm font-semibold border transition-colors cursor-pointer bg-[#0f172a] text-white border-[#0f172a] shadow-sm">聚會資訊</button>
-      <button type="button" data-district-tab="members" onclick="window.switchDistrictSubTab('members')" class="admin-only district-subtab-btn px-4 py-2 rounded-lg text-sm font-semibold border transition-colors cursor-pointer bg-white text-slate-600 border-slate-200 hover:bg-slate-50">會友名單</button>
       <button type="button" data-district-tab="teams" onclick="window.switchDistrictSubTab('teams')" class="district-subtab-btn px-4 py-2 rounded-lg text-sm font-semibold border transition-colors cursor-pointer bg-white text-slate-600 border-slate-200 hover:bg-slate-50">服事團隊</button>
       <button type="button" data-district-tab="schedule" onclick="window.switchDistrictSubTab('schedule')" class="district-subtab-btn px-4 py-2 rounded-lg text-sm font-semibold border transition-colors cursor-pointer bg-white text-slate-600 border-slate-200 hover:bg-slate-50">服事表</button>
     </div>
@@ -1556,51 +1570,73 @@
   </div>
 </main>
 
-<main id="view-member-list" class="max-w-7xl mx-auto px-4 md:px-6 pb-6 pt-3 hidden">
-  <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
-    
+<main id="view-member-list" class="max-w-7xl mx-auto px-4 md:px-6 py-5 space-y-4 hidden">
+  <!-- 頂部專區標題與牧區整合篩選列 -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+      <h2 class="text-xl md:text-2xl font-extrabold text-slate-800 tracking-tight mr-1">會友專區</h2>
+      <span class="px-4 py-2 rounded-lg text-sm font-semibold border bg-[#0f172a] text-white border-[#0f172a] shadow-sm">👥 會友名單</span>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" data-member-filter="全部" onclick="window.setMemberDistrictFilter('全部')" class="member-district-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer bg-[#e62e8a] text-white shadow-sm">
+        全部會友 <span id="member-count-all" class="ml-1 opacity-90">0</span>
+      </button>
+      <button type="button" data-member-filter="成人牧區" onclick="window.setMemberDistrictFilter('成人牧區')" class="member-district-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
+        成人牧區 <span id="member-count-成人牧區" class="ml-1 text-slate-400">0</span>
+      </button>
+      <button type="button" data-member-filter="青年牧區" onclick="window.setMemberDistrictFilter('青年牧區')" class="member-district-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
+        青年牧區 <span id="member-count-青年牧區" class="ml-1 text-slate-400">0</span>
+      </button>
+      <button type="button" data-member-filter="兒童牧區" onclick="window.setMemberDistrictFilter('兒童牧區')" class="member-district-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
+        兒童牧區 <span id="member-count-兒童牧區" class="ml-1 text-slate-400">0</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 md:p-6">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
       <div class="flex items-center space-x-2">
         <span class="text-xl">👥</span>
-        <h2 id="member-list-title" class="text-lg font-bold text-slate-800">會友名單管理</h2>
-        <span class="bg-pink-100 text-pink-600 text-xs font-semibold px-2.5 py-0.5 rounded-full">共1人</span>
+        <h3 id="member-list-title" class="text-lg font-bold text-slate-800">全教會 會友名單管理</h3>
+        <span id="member-list-count-badge" class="bg-pink-100 text-pink-600 text-xs font-semibold px-2.5 py-0.5 rounded-full">共 0 人</span>
       </div>
       
-      <div class="flex items-center space-x-3">
-        <button id="btn-add-member" class="bg-[#e62e8a] text-white px-4 py-2 rounded-xl font-medium text-sm hover:bg-[#c92477] transition-colors shadow-sm focus:outline-none">
-          + 新增
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="btn-add-member" type="button" class="bg-[#e62e8a] text-white px-4 py-2 rounded-xl font-medium text-sm hover:bg-[#c92477] transition-colors shadow-sm focus:outline-none cursor-pointer">
+          + 新增會友
         </button>
         <div class="relative">
-          <input type="text" id="search-input" placeholder="搜尋姓名或小組..." 
+          <input type="text" id="search-input" placeholder="搜尋姓名、牧區或小組..." 
                  class="border border-slate-200 rounded-lg pl-9 pr-4 py-2 text-sm bg-white text-slate-800 shadow-sm focus:outline-none focus:border-pink-500 w-64" />
           <span class="absolute left-3 top-2.5 text-slate-400 text-sm">🔍</span>
         </div>
       </div>
-    </div> <div class="overflow-x-auto rounded-lg border border-slate-100">
-      <table class="w-full text-left border-collapse">
+    </div>
 
+    <div class="overflow-x-auto rounded-lg border border-slate-100">
+      <table class="w-full text-left border-collapse">
         <thead>
           <tr class="bg-[#0f172a] text-white text-sm font-semibold tracking-wide">
             <th class="p-3.5 pl-6">姓名</th>
+            <th class="p-3.5">所屬牧區</th>
             <th class="p-3.5">稱謂</th>
             <th class="p-3.5">聯絡電話</th>
             <th class="p-3.5">所屬小組</th>
             <th class="p-3.5">教會職分</th>
             <th class="p-3.5">受洗狀態</th>
             <th class="p-3.5">生命培育進度</th>
-            <th class="p-3.5 pr-6">操作</th>
+            <th class="p-3.5 pr-6 text-center">操作</th>
           </tr>
         </thead>
-<tbody id="member-table-body">
+        <tbody id="member-table-body">
           <tr>
-            <td colspan="8" class="text-center text-slate-400 py-16 text-sm bg-slate-50/50">
-              暫無此牧區會友數據。
+            <td colspan="9" class="text-center text-slate-400 py-16 text-sm bg-slate-50/50">
+              暫無會友數據。
             </td>
           </tr>
         </tbody>
       </table>
     </div>
-
   </div>
 </main>
 
@@ -1811,10 +1847,21 @@
     </div>
 
     <form id="form-add-member" class="p-6 space-y-4">
-      <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">會友姓名 <span class="text-red-500">*</span></label>
-        <input type="text" id="m-name" required placeholder="請輸入姓名" 
-               class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white text-slate-800 shadow-sm focus:outline-none focus:border-pink-500" />
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">會友姓名 <span class="text-red-500">*</span></label>
+          <input type="text" id="m-name" required placeholder="請輸入姓名" 
+                 class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white text-slate-800 shadow-sm focus:outline-none focus:border-pink-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">所屬牧區 <span class="text-red-500">*</span></label>
+          <select id="m-district" required
+                  class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white text-slate-800 shadow-sm focus:outline-none focus:border-pink-500">
+            <option value="成人牧區">成人牧區</option>
+            <option value="青年牧區">青年牧區</option>
+            <option value="兒童牧區">兒童牧區</option>
+          </select>
+        </div>
       </div>
 
       <div class="grid grid-cols-2 gap-4">
@@ -1948,6 +1995,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // 2. 將撈出來的舊資料，一秒自動塞滿彈窗的各個輸入框
         document.getElementById('m-name').value = data.name || '';
+        const districtEl = document.getElementById('m-district');
+        if (districtEl) districtEl.value = data.district || '成人牧區';
         document.getElementById('m-title').value = data.title || '弟兄';
         document.getElementById('m-phone').value = data.phone || '';
         document.getElementById('m-group').value = data.group || '';
@@ -1957,8 +2006,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // 3. 細緻細節：把彈窗標題改成藍色「✏️修改會友資料」，按鈕改成「儲存修改」
         document.getElementById('modal-district-title').innerHTML = `<span class="text-blue-600 mr-1.5">✏️</span>修改會友資料`;
-        const submitBtn = document.querySelector('#form-add-member button[type="submit"]');
-        if (submitBtn) submitBtn.textContent = '儲存修改';
+        const saveBtn = document.getElementById('btn-save-member');
+        if (saveBtn) saveBtn.textContent = '儲存修改';
 
         // 4. 鎖定目前修改的 ID，並讓霧面彈窗優雅掀開 (移除 hidden 類別)
         editingMemberId = id;
@@ -1974,9 +2023,9 @@ document.addEventListener('DOMContentLoaded', function() {
       document.getElementById('modal-add-member').classList.add('hidden');
       document.getElementById('form-add-member').reset();
       editingMemberId = null; // 解鎖 ID
-      document.getElementById('modal-district-title').innerHTML = `<span class="text-pink-600 mr-1.5">＋</span>新增會友資料 (成人牧區)`;
-      const submitBtn = document.querySelector('#form-add-member button[type="submit"]');
-      if (submitBtn) submitBtn.textContent = '儲存至雲端';
+      document.getElementById('modal-district-title').innerHTML = `<span class="text-pink-600 mr-1.5">＋</span>新增會友資料`;
+      const saveBtn = document.getElementById('btn-save-member');
+      if (saveBtn) saveBtn.textContent = '儲存至雲端';
     }
 
     // 點擊 ✕ 或 取消時，執行重置關閉
@@ -2030,7 +2079,6 @@ function switchView(viewId) {
   // 🏛️ 進入任一牧區分頁時自動顯示共用標題與子分頁列，離開時隱藏
   const districtViewToTab = {
     'view-meeting-info': 'info',
-    'view-member-list': 'members',
     'service-team-view': 'teams',
     'view-service-schedule': 'schedule'
   };
@@ -2045,6 +2093,9 @@ function switchView(viewId) {
     }
   } else {
     if (workspaceHeader) workspaceHeader.classList.add('hidden');
+    if (viewId === 'view-member-list' && typeof window.highlightDesktopNavTab === 'function') {
+      window.highlightDesktopNavTab('btn-members-nav');
+    }
   }
 
   if (viewId === 'view-home') {
@@ -2137,72 +2188,182 @@ window.toggleScheduleView = function(viewType) {
     }
 
     // ----------------------------------------------------
-    // 📥 Firebase 雲端資料讀取與渲染機制
+    // 📥 Firebase 雲端資料讀取與渲染機制（整合全教會三大牧區會友名單）
     // ----------------------------------------------------
-    function loadMembersFromFirebase(district) {
+    window.allMembersCache = [];
+    window.currentMemberFilter = '全部';
+
+    function getMemberDistrictBadgeHtml(district) {
+      if (district === '青年牧區') {
+        return `<span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100">青年牧區</span>`;
+      }
+      if (district === '兒童牧區') {
+        return `<span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100">兒童牧區</span>`;
+      }
+      if (district === '成人牧區') {
+        return `<span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-100">成人牧區</span>`;
+      }
+      return `<span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">${district || '未分類'}</span>`;
+    }
+
+    function updateMemberFilterCounts() {
+      const list = window.allMembersCache || [];
+      const counts = { '全部': list.length, '成人牧區': 0, '青年牧區': 0, '兒童牧區': 0 };
+      list.forEach((m) => {
+        if (counts[m.district] !== undefined) counts[m.district]++;
+      });
+      const elAll = document.getElementById('member-count-all');
+      if (elAll) elAll.textContent = counts['全部'];
+      ['成人牧區', '青年牧區', '兒童牧區'].forEach((d) => {
+        const el = document.getElementById(`member-count-${d}`);
+        if (el) el.textContent = counts[d];
+      });
+    }
+
+    function syncMemberFilterUI() {
+      const filter = window.currentMemberFilter || '全部';
+      document.querySelectorAll('.member-district-filter-btn').forEach((btn) => {
+        const isActive = btn.getAttribute('data-member-filter') === filter;
+        btn.className = isActive
+          ? 'member-district-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer bg-[#e62e8a] text-white shadow-sm'
+          : 'member-district-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+        const span = btn.querySelector('span');
+        if (span) span.className = isActive ? 'ml-1 opacity-90' : 'ml-1 text-slate-400';
+      });
+
+      const titleEl = document.getElementById('member-list-title');
+      if (titleEl) {
+        titleEl.innerText = filter === '全部' ? '全教會 會友名單管理' : `${filter} 會友名單管理`;
+      }
+    }
+
+    window.renderMembersTable = function() {
       const tbody = document.getElementById('member-table-body');
       if (!tbody) return;
 
+      const filter = window.currentMemberFilter || '全部';
+      const keyword = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      const districtOrder = { '成人牧區': 1, '青年牧區': 2, '兒童牧區': 3 };
+
+      const filtered = (window.allMembersCache || [])
+        .filter((m) => filter === '全部' || m.district === filter)
+        .filter((m) => {
+          if (!keyword) return true;
+          const haystack = `${m.name || ''} ${m.district || ''} ${m.group || ''} ${m.phone || ''} ${m.role || ''} ${m.progress || ''}`.toLowerCase();
+          return haystack.includes(keyword);
+        })
+        .sort((a, b) => {
+          const oa = districtOrder[a.district] || 99;
+          const ob = districtOrder[b.district] || 99;
+          if (oa !== ob) return oa - ob;
+          return (a.name || '').localeCompare(b.name || '', 'zh-Hant');
+        });
+
+      tbody.innerHTML = '';
+      if (filtered.length === 0) {
+        const emptyText = keyword
+          ? `查無符合「${keyword}」的會友資料。`
+          : (filter === '全部' ? '目前尚無任何會友數據，請點擊「+ 新增會友」建立資料。' : `暫無${filter}會友數據。`);
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center text-slate-400 py-16 text-sm bg-slate-50/50">${emptyText}</td></tr>`;
+        updateCountBadge(0);
+        return;
+      }
+
+      filtered.forEach((member) => {
+        const safeNameAttr = String(member.name || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const tr = document.createElement('tr');
+        tr.className = "border-b border-slate-100 hover:bg-slate-50/50 text-slate-700 text-sm transition-colors";
+        tr.innerHTML = `
+          <td class="p-3.5 pl-6 font-semibold text-slate-900">${member.name || ''}</td>
+          <td class="p-3.5">${getMemberDistrictBadgeHtml(member.district)}</td>
+          <td class="p-3.5">${member.title || ''}</td>
+          <td class="p-3.5">${member.phone || ''}</td>
+          <td class="p-3.5">${member.group || ''}</td>
+          <td class="p-3.5">
+            <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-pink-50 text-pink-600 border border-pink-100">${member.role || ''}</span>
+          </td>
+          <td class="p-3.5">${member.baptism || ''}</td>
+          <td class="p-3.5">${member.progress || '無'}</td>
+          <td class="p-3.5 pr-6 text-center">
+            <div class="flex items-center justify-center space-x-3">
+              <button type="button" onclick="openEditModal('${member.id}')" 
+                      class="text-slate-500 hover:text-blue-600 transition-colors focus:outline-none cursor-pointer" title="修改資料">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
+                </svg>
+              </button>
+              <button type="button" onclick="deleteMemberFromFirebase('${member.id}', '${safeNameAttr}')" 
+                      class="text-slate-400 hover:text-red-500 transition-colors focus:outline-none cursor-pointer" title="刪除會友">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.34 6.14m-4.08 0L10 9m4.34-3.65m2.81 0A48.11 48.11 0 0 0 12 4.5c-2.38 0-4.707.05-6.957.148M14.74 5.67l-.34 6.14M18 19.75a2.25 2.25 0 0 1-2.25 2.25H8.25A2.25 2.25 0 0 1 6 19.75V7.25h12v12.5Z" />
+                </svg>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      updateCountBadge(filtered.length);
+    };
+
+    window.setMemberDistrictFilter = function(filterDistrict) {
+      window.currentMemberFilter = filterDistrict || '全部';
+      if (['成人牧區', '青年牧區', '兒童牧區'].includes(window.currentMemberFilter)) {
+        currentDistrict = window.currentMemberFilter;
+        window.currentDistrict = window.currentMemberFilter;
+      }
+      syncMemberFilterUI();
+      window.renderMembersTable();
+    };
+
+    window.openMembersDirectory = function(filterDistrict) {
+      document.querySelectorAll('.dropdown-menu').forEach((m) => m.classList.add('hidden'));
+      window.currentMemberFilter = filterDistrict || '全部';
+      if (typeof window.syncMobileNavUI === 'function') window.syncMobileNavUI('members');
+      switchView('view-member-list');
+      syncMemberFilterUI();
+      loadMembersFromFirebase(window.currentMemberFilter);
+    };
+
+    function loadMembersFromFirebase(districtFilter) {
+      const tbody = document.getElementById('member-table-body');
+      if (!tbody) return;
+
+      if (districtFilter) {
+        window.currentMemberFilter = districtFilter;
+      }
+      syncMemberFilterUI();
+
       // 顯示載入中骨架狀態
-      tbody.innerHTML = `<tr><td colspan="8" class="text-center text-slate-400 py-16 text-sm bg-slate-50/50">☁️ 雲端資料安全載入中...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="9" class="text-center text-slate-400 py-16 text-sm bg-slate-50/50">☁️ 雲端資料安全載入中...</td></tr>`;
 
       db.collection('members')
-        .where('district', '==', district)
         .get()
         .then((querySnapshot) => {
-          tbody.innerHTML = '';
-          let count = 0;
-
-          if (querySnapshot.empty) {
-            tbody.innerHTML = `<tr><td colspan="8" class="text-center text-slate-400 py-16 text-sm bg-slate-50/50">暫無此牧區會友數據。</td></tr>`;
-            updateCountBadge(0);
-            return;
-          }
-
+          const list = [];
           querySnapshot.forEach((doc) => {
-            count++;
-            const member = doc.data();
-            const tr = document.createElement('tr');
-            tr.className = "border-b border-slate-100 hover:bg-slate-50/50 text-slate-700 text-sm transition-colors";
-            tr.innerHTML = `
-              <td class="p-3.5 pl-6 font-semibold text-slate-900">${member.name || ''}</td>
-              <td class="p-3.5">${member.title || ''}</td>
-              <td class="p-3.5">${member.phone || ''}</td>
-              <td class="p-3.5">${member.group || ''}</td>
-              <td class="p-3.5">
-                <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-pink-50 text-pink-600 border border-pink-100">${member.role || ''}</span>
-              </td>
-              <td class="p-3.5">${member.baptism || ''}</td>
-              <td class="p-3.5">${member.progress || '無'}</td>
-<td class="p-3.5 pr-6 text-center flex items-center justify-center space-x-3">
-  <button type="button" onclick="openEditModal('${doc.id}')" 
-          class="text-slate-500 hover:text-blue-600 transition-colors focus:outline-none" title="修改資料">
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
-      <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
-    </svg>
-  </button>
-
-  <button type="button" onclick="deleteMemberFromFirebase('${doc.id}', '${member.name}')" 
-          class="text-slate-400 hover:text-red-500 transition-colors focus:outline-none" title="刪除會友">
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
-      <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.34 6.14m-4.08 0L10 9m4.34-3.65m2.81 0A48.11 48.11 0 0 0 12 4.5c-2.38 0-4.707.05-6.957.148M14.74 5.67l-.34 6.14M18 19.75a2.25 2.25 0 0 1-2.25 2.25H8.25A2.25 2.25 0 0 1 6 19.75V7.25h12v12.5Z" />
-    </svg>
-  </button>
-</td>
-            `;
-            tbody.appendChild(tr);
+            list.push({ id: doc.id, ...doc.data() });
           });
-
-          updateCountBadge(count);
+          window.allMembersCache = list;
+          updateMemberFilterCounts();
+          window.renderMembersTable();
         })
         .catch((error) => {
           console.error("讀取失敗:", error);
-          tbody.innerHTML = `<tr><td colspan="8" class="text-center text-red-500 py-16 text-sm bg-slate-50/50">❌ 雲端資料載入失敗，請檢查金鑰或網路設定。</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="9" class="text-center text-red-500 py-16 text-sm bg-slate-50/50">❌ 雲端資料載入失敗，請檢查金鑰或網路設定。</td></tr>`;
         });
     }
 
+    const memberSearchInput = document.getElementById('search-input');
+    if (memberSearchInput) {
+      memberSearchInput.addEventListener('input', () => {
+        if (typeof window.renderMembersTable === 'function') window.renderMembersTable();
+      });
+    }
+
     function updateCountBadge(count) {
-      const badge = document.querySelector('#view-member-list .bg-pink-100');
+      const badge = document.getElementById('member-list-count-badge') || document.querySelector('#view-member-list .bg-pink-100');
       if (badge) badge.innerText = `共 ${count} 人`;
     }
 
@@ -2217,8 +2378,17 @@ window.toggleScheduleView = function(viewType) {
 
     if (btnAddMember && modal) {
       btnAddMember.addEventListener('click', function() {
+        editingMemberId = null;
+        if (formAddMember) formAddMember.reset();
+        const defaultDistrict = ['成人牧區', '青年牧區', '兒童牧區'].includes(window.currentMemberFilter)
+          ? window.currentMemberFilter
+          : '成人牧區';
+        const districtEl = document.getElementById('m-district');
+        if (districtEl) districtEl.value = defaultDistrict;
         const modalTitle = document.getElementById('modal-district-title');
-        if (modalTitle) modalTitle.innerHTML = `<span class="text-pink-600 mr-1.5">＋</span>新增會友資料 (${currentDistrict})`;
+        if (modalTitle) modalTitle.innerHTML = `<span class="text-pink-600 mr-1.5">＋</span>新增會友資料`;
+        const saveBtn = document.getElementById('btn-save-member');
+        if (saveBtn) saveBtn.textContent = '儲存至雲端';
         modal.classList.remove('hidden');
       });
     }
@@ -2228,70 +2398,47 @@ window.toggleScheduleView = function(viewType) {
         modal.classList.add('hidden');
         if (formAddMember) formAddMember.reset();
       }
+      editingMemberId = null;
+      const saveBtn = document.getElementById('btn-save-member');
+      if (saveBtn) saveBtn.textContent = '儲存至雲端';
     }
 
     if (btnCloseModal) btnCloseModal.addEventListener('click', closeModal);
     if (btnCancelModal) btnCancelModal.addEventListener('click', closeModal);
 
-    // 【新增】攔截表單提交，發送至 Firebase
-// ----------------------------------------------------
+    // ----------------------------------------------------
     // ✨ 智慧型表單提交：自動判斷是「新增」還是「修改」並寫入 Firebase
     // ----------------------------------------------------
     if (formAddMember) {
       formAddMember.addEventListener('submit', async (e) => {
         e.preventDefault();
-        
+
+        const selectedDistrict = document.getElementById('m-district')?.value || '成人牧區';
         // 抓取網頁輸入框當前填寫的最新內容
         const memberData = {
-          name: document.getElementById('m-name').value,
+          name: document.getElementById('m-name').value.trim(),
+          district: selectedDistrict,
           title: document.getElementById('m-title').value,
-          phone: document.getElementById('m-phone').value,
-          group: document.getElementById('m-group').value,
+          phone: document.getElementById('m-phone').value.trim(),
+          group: document.getElementById('m-group').value.trim(),
           role: document.getElementById('m-role').value,
           baptism: document.getElementById('m-baptism').value,
-          progress: document.getElementById('m-progress').value,
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp() // 紀錄最後異動時間
+          progress: document.getElementById('m-progress').value.trim() || '無',
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         };
 
         try {
           if (editingMemberId) {
-            // 【分支 A：修改模式】直接覆蓋更新雲端這張指定 ID 的卡片
             await db.collection('members').doc(editingMemberId).update(memberData);
             alert('✏️ 太棒了！會友資料已成功更新並即時同步！');
           } else {
-            // 【分支 B：新增模式】在雲端建立全新隨機文件
-memberData.district = currentDistrict;            
-memberData.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+            memberData.createdAt = firebase.firestore.FieldValue.serverTimestamp();
             await db.collection('members').add(memberData);
-alert('✨ 成功！新會友已安全加入雲端資料庫！');
-        
-        // 🎯 補上這 3 行安全防護指令：新增成功時，自動叫網頁重新抓一次最新名單
-// 1. 呼叫原本的重新撈取函式
-// 1. 呼叫原本的重新撈取函式
-        if (typeof fetchMembers === 'function') {
-          fetchMembers();
-        }
-        
-        // 2. 重新載入目前牧區會友名單
-        setTimeout(() => {
-          if (typeof loadMembersFromFirebase === 'function') {
-            loadMembersFromFirebase(currentDistrict);
-          } else if (typeof window.switchDistrictSubTab === 'function') {
-            window.switchDistrictSubTab('members', currentDistrict);
+            alert('✨ 成功！新會友已安全加入雲端資料庫！');
           }
-        }, 100);
-      }
-          
-          // 成功後執行你截圖中的關閉彈窗功能
-          closeModal(); 
-          
-          // 貼心重置：將彈窗標題與按鈕文字恢復成初始狀態
-          editingMemberId = null;
-          const modalTitle = document.getElementById('modal-district-title');
-          if (modalTitle) modalTitle.innerHTML = `<span class="text-pink-600 mr-1.5">＋</span>新增會友資料 (${currentDistrict})`;
-          const submitBtn = document.querySelector('#form-add-member button[type="submit"]');
-          if (submitBtn) submitBtn.textContent = '儲存至雲端';
-          
+
+          closeModal();
+          loadMembersFromFirebase(window.currentMemberFilter || '全部');
         } catch (error) {
           console.error("雲端儲存失敗:", error);
           alert('儲存失敗，請檢查網路或資料庫設定！');
@@ -2305,7 +2452,7 @@ alert('✨ 成功！新會友已安全加入雲端資料庫！');
         db.collection('members').doc(docId).delete()
           .then(() => {
             alert(`已成功將「${name}」從系統內安全移除。`);
-            loadMembersFromFirebase(currentDistrict); // 即時刷新列表
+            loadMembersFromFirebase(window.currentMemberFilter || '全部'); // 即時刷新列表
           })
           .catch((err) => {
             console.error("刪除失敗:", err);
@@ -2630,77 +2777,6 @@ document.getElementById('btn-save-service-team')?.addEventListener('click', asyn
 });
 
 </script>
-
-<div id="modal-add-member" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
-  <div class="bg-white rounded-2xl shadow-xl border border-slate-100 max-w-md w-full overflow-hidden transform transition-all">
-    
-    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/50">
-      <h3 id="modal-district-title" class="font-bold text-slate-800 flex items-center">
-        <span class="text-pink-600 mr-1.5">＋</span>新增會友資料 (成人牧區)
-      </h3>
-      <button id="btn-close-modal" class="text-slate-400 hover:text-slate-600 text-sm focus:outline-none">✕</button>
-    </div>
-
-    <form id="form-add-member" class="p-6 space-y-4">
-      <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">會友姓名 <span class="text-red-500">*</span></label>
-        <input type="text" id="m-name" required placeholder="請輸入姓名" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-pink-500 bg-white" />
-      </div>
-
-      <div class="grid grid-cols-2 gap-4">
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">稱謂</label>
-          <select id="m-title" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-pink-500 bg-white">
-            <option value="弟兄">弟兄</option>
-            <option value="姊妹">姊妹</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">聯絡電話</label>
-          <input type="text" id="m-phone" placeholder="09XX-XXXXXX" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-pink-500 bg-white" />
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-4">
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">所屬小組</label>
-          <input type="text" id="m-group" placeholder="例如：喜樂小組" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-pink-500 bg-white" />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">教會職分</label>
-          <select id="m-role" class="w-full border border-pink-500 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-pink-600 bg-white font-medium text-slate-700">
-            <option value="牧師">牧師</option>
-            <option value="長老">長老</option>
-            <option value="傳道">傳道</option>
-            <option value="輔導">輔導</option>
-            <option value="同工">同工</option>
-            <option value="小組長">小組長</option>
-            <option value="會友">會友</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-4">
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">受洗狀態</label>
-          <select id="m-baptism" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-pink-500 bg-white">
-            <option value="已受洗">已受洗</option>
-            <option value="未受洗">未受洗</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">生命培育進度</label>
-          <input type="text" id="m-progress" placeholder="無" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-pink-500 bg-white" />
-        </div>
-      </div>
-
-      <div class="flex items-center justify-end space-x-3 pt-2 mt-4">
-        <button type="button" id="btn-cancel-modal" class="bg-slate-100 text-slate-600 px-4 py-2 rounded-lg font-medium text-sm hover:bg-slate-200 transition-colors">取消</button>
-        <button type="submit" class="bg-[#e62e8a] text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-[#c92477] transition-colors shadow-sm">儲存至雲端</button>
-      </div>
-    </form>
-  </div>
-</div>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   // 🎯 抓取表格中所有橫排（每一週）
@@ -3239,8 +3315,14 @@ window.syncDistrictWorkspaceHeader = function(districtName, tabKey) {
 
 window.switchDistrictSubTab = function(tabKey, districtName) {
     const district = districtName || window.currentDistrict || '成人牧區';
+    if (tabKey === 'members') {
+        if (typeof window.openMembersDirectory === 'function') {
+            window.openMembersDirectory(district);
+        }
+        return;
+    }
     const canEdit = typeof window.canUseAdminUI === 'function' && window.canUseAdminUI();
-    const resolvedTab = (!canEdit && tabKey === 'members') ? 'info' : (tabKey || 'info');
+    const resolvedTab = ['info', 'teams', 'schedule'].includes(tabKey) ? tabKey : 'info';
 
     currentDistrict = district;
     window.currentDistrict = district;
@@ -3253,11 +3335,6 @@ window.switchDistrictSubTab = function(tabKey, districtName) {
 
     if (resolvedTab === 'info') {
         window.openDistrictMeetingInfo(district);
-    } else if (resolvedTab === 'members') {
-        switchView('view-member-list');
-        const titleEl = document.getElementById('member-list-title');
-        if (titleEl) titleEl.innerText = `${district} 會友名單管理`;
-        if (typeof loadMembersFromFirebase === 'function') loadMembersFromFirebase(district);
     } else if (resolvedTab === 'teams') {
         switchView('service-team-view');
         const titleEl = document.getElementById('service-team-district-title');
@@ -3270,7 +3347,7 @@ window.switchDistrictSubTab = function(tabKey, districtName) {
 
 window.openDistrictWorkspace = function(districtName, tabKey) {
     const district = districtName || window.currentDistrict || '成人牧區';
-    const districtViewIds = ['view-meeting-info', 'view-member-list', 'service-team-view', 'view-service-schedule'];
+    const districtViewIds = ['view-meeting-info', 'service-team-view', 'view-service-schedule'];
     const isAlreadyInDistrict = districtViewIds.some((id) => {
         const el = document.getElementById(id);
         return el && !el.classList.contains('hidden');
@@ -3302,6 +3379,7 @@ window.syncMobileNavUI = function(mainTab, subTab) {
     const isDistrict = window.mobileCurrentMainTab === 'districts';
     const isManage = window.mobileCurrentMainTab === 'manage';
     const isUsher = window.mobileCurrentMainTab === 'usher';
+    const isMembers = window.mobileCurrentMainTab === 'members';
 
     document.querySelectorAll('.mobile-main-tab').forEach((btn) => {
         const active = btn.getAttribute('data-mobile-tab') === window.mobileCurrentMainTab;
@@ -3327,6 +3405,12 @@ window.syncMobileNavUI = function(mainTab, subTab) {
     if (usherSubBar) {
         if (isUsher) usherSubBar.classList.remove('hidden');
         else usherSubBar.classList.add('hidden');
+    }
+
+    const membersSubBar = document.getElementById('mobile-members-subtabs');
+    if (membersSubBar) {
+        if (isMembers) membersSubBar.classList.remove('hidden');
+        else membersSubBar.classList.add('hidden');
     }
 
     document.querySelectorAll('.mobile-district-tab').forEach((btn) => {
@@ -3359,6 +3443,10 @@ window.selectMobileMainTab = function(tabKey) {
     }
     if (tabKey === 'usher') {
         window.openUsherAttendanceView();
+        return;
+    }
+    if (tabKey === 'members') {
+        window.openMembersDirectory('全部');
         return;
     }
     if (tabKey === 'baptism') {
